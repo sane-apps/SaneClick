@@ -275,7 +275,7 @@
         /* Hero */
         .hero { padding: 180px 0 68px; text-align: center; }
         .hero h1 { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(2.75rem, 7vw, 4.5rem); font-weight: 600; margin-bottom: 24px; letter-spacing: -0.03em; line-height: 1.1; }
-        .hero h1 em { font-style: italic; color: var(--accent); }
+        .hero h1 em { font-style: italic; color: var(--accent); padding-right: 0.08em; }
         .hero .subtitle { font-size: 1.25rem; color: var(--text-secondary); max-width: 600px; margin: 0 auto 48px; font-weight: 400; line-height: 1.8; }
 
         .cta-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-bottom: 40px; }
@@ -815,6 +815,7 @@
             font-family: 'Playfair Display', Georgia, serif;
             font-size: 2.618rem;
             font-weight: 700;
+            font-variant-numeric: lining-nums tabular-nums;
             color: var(--text-primary);
             margin-bottom: var(--phi-xs);
             line-height: 1.1;
@@ -974,8 +975,8 @@
                 <a href="#features">Features</a>
                 <a href="/support">Support</a>
                 <a href="https://github.com/sane-apps/SaneClick">GitHub</a>
-                <a href="https://dist.saneclick.com/updates/SaneClick-1.3.6.zip" class="btn btn-primary" data-cta="download_trial">Start 14-Day Trial</a>
-                <a href="https://github.com/sponsors/MrSaneApps" class="btn btn-primary btn-donate" target="_blank" rel="noopener" data-cta="donate"><svg width="16" height="16" viewBox="0 0 24 24" fill="#ea4aaa" stroke="#ffffff" stroke-width="1.5" style="margin-right: 6px;"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>Donate</a>
+                <a href="https://github.com/sponsors/MrSaneApps" target="_blank" rel="noopener" data-cta="donate">Donate</a>
+                <a href="https://dist.saneclick.com/updates/SaneClick-1.3.6.zip" class="btn btn-primary" style="padding: 10px 20px; font-size: 0.95rem;" data-cta="download_trial">Start 14-Day Trial</a>
             </div>
             <button class="hamburger" onclick="toggleMobileNav()" aria-label="Menu">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
@@ -1004,10 +1005,10 @@
             <h1 class="animate-in delay-2">Bring <em>Sanity</em> to your Right-Click</h1>
             <p class="subtitle animate-in delay-3">Copy text out of any image, convert HEIC, turn images into PDFs, resize, rename, run scripts. 62 Finder actions, all 100% on your Mac. No cloud. No subscription. Pay once.</p>
             <div class="trust-badges animate-in delay-3">
-                <span>&#128274; No spying</span>
-                <span>&#128176; No subscription</span>
-                <span>&#128736;&#65039; Actively maintained</span>
-                <a href="https://github.com/sane-apps/SaneClick" target="_blank" rel="noopener">&#128269; 100% Transparent Code</a>
+                <span>No spying</span>
+                <span>No subscription</span>
+                <span>Actively maintained</span>
+                <a href="https://github.com/sane-apps/SaneClick" target="_blank" rel="noopener">100% Transparent Code</a>
             </div>
             <div class="animate-in delay-4" style="margin: 12px auto 14px; text-align: center;">
                 <a href="https://dist.saneclick.com/updates/SaneClick-1.3.6.zip" class="pricing-cta pricing-cta-pro" style="display: inline-flex; align-items: center; justify-content: center; width: auto; min-width: 240px;" data-cta="download_trial">Start 14-Day Trial</a>
@@ -1026,9 +1027,9 @@
                 </div>
             <div class="hero-pricing-grid" id="pricing" style="max-width: 520px; grid-template-columns: 1fr; scroll-margin-top: 120px;">
                 <div class="pricing-card featured">
-                    <p class="pricing-label">Free for 14 days</p>
-                    <p class="pricing-price">$0</p>
-                    <p class="pricing-price-note">Then $14.99 once to keep using SaneClick. No subscription.</p>
+                    <p class="pricing-label">14-day free trial, then</p>
+                    <p class="pricing-price">$14.99</p>
+                    <p class="pricing-price-note">Pay once after your free 14-day trial. No credit card, no subscription.</p>
                     <ul class="pricing-features">
                         <li class="extra">All 62 built-in actions across 5 categories</li>
                         <li class="extra">Coding tools (Git, JSON, VS Code, and more)</li>
