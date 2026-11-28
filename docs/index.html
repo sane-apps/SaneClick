@@ -588,7 +588,7 @@
         }
         .sustainability-option:hover { border-color: var(--accent); transform: translateY(-2px); }
         .sustainability-option.featured { background: var(--accent-subtle); border-color: var(--accent); }
-        .sustainability-option h4 { font-size: 1rem; margin-bottom: 8px; color: var(--text-primary); }
+        .sustainability-option h3, .sustainability-option h4 { font-size: 1rem; margin-bottom: 8px; color: var(--text-primary); }
         .sustainability-option p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; }
 
         /* Support Section */
@@ -651,7 +651,7 @@
         .crypto-how strong { color: var(--text-primary); }
         .crypto-how ol { margin: 12px 0 0; padding-left: 20px; }
         .crypto-how li { margin-bottom: 6px; }
-        .crypto-how a { color: var(--accent); text-decoration: none; }
+        .crypto-how a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
         .crypto-how a:hover { text-decoration: underline; }
         .crypto-faq {
             margin-top: 14px;
@@ -999,6 +999,7 @@
         <a href="https://saneapps.com" data-cta="cross_sell_saneapps_mobile">See all SaneApps &rarr;</a>
         <a href="https://dist.saneclick.com/updates/SaneClick-1.3.6.zip" class="mobile-nav-cta" data-cta="download_trial">Start 14-Day Trial</a>
     </div>
+    <main>
 
     <section class="hero">
         <div class="container">
@@ -1020,7 +1021,7 @@
             <!-- Hero: the pitch video front and center, pricing right beside it. -->
             <div class="hero-watch-grid animate-in delay-4" id="watch" style="scroll-margin-top: 110px;">
                 <div class="hero-watch-video">
-                    <video controls preload="metadata" poster="demo/saneclick-pitch-poster.jpg" playsinline width="1920" height="1080" aria-label="SaneClick pitch video: repetitive Finder chores, then a real screen capture of the right-click menu running Duplicate with Timestamp, the on-device feature set, and the one-time price">
+                    <video controls preload="none" poster="demo/saneclick-pitch-poster.jpg" playsinline width="1920" height="1080" aria-label="SaneClick pitch video: repetitive Finder chores, then a real screen capture of the right-click menu running Duplicate with Timestamp, the on-device feature set, and the one-time price">
                         <source src="demo/saneclick-pitch.mp4" type="video/mp4">
                     </video>
                     <p class="watch-after">The short demo &mdash; real right-click menu on screen, no mockups.</p>
@@ -1068,7 +1069,7 @@
             <h2>The right-click menu, unedited</h2>
             <div class="rc-demo">
                 <div class="rc-video-wrap">
-                    <video class="rc-video" autoplay muted loop playsinline preload="metadata" width="880" height="780" poster="demo/saneclick-demo-poster.jpg" aria-label="Screen recording: right-clicking a file in Finder shows SaneClick's action categories, and Duplicate with Timestamp instantly creates a timestamped copy">
+                    <video class="rc-video" autoplay muted loop playsinline preload="none" width="880" height="780" poster="demo/saneclick-demo-poster.jpg" aria-label="Screen recording: right-clicking a file in Finder shows SaneClick's action categories, and Duplicate with Timestamp instantly creates a timestamped copy">
                         <source src="demo/saneclick-finder-demo.mp4" type="video/mp4">
                     </video>
                     <p class="rc-video-caption">Right-click &rarr; Essentials &rarr; Duplicate with Timestamp &mdash; straight from Finder.</p>
@@ -1099,7 +1100,7 @@
             <div class="proof-shell">
                 <article class="proof-hero-card animate-in delay-4">
                     <div class="proof-image-wrap">
-                        <img src="screenshots/ocr-finder-menu.png" alt="SaneClick actions grouped into folders in the Finder right-click menu, with the Images and Media submenu open">
+                        <picture><source srcset="screenshots/ocr-finder-menu.webp" type="image/webp"><img src="screenshots/ocr-finder-menu.png" alt="SaneClick actions grouped into folders in the Finder right-click menu, with the Images and Media submenu open" width="990" height="800" fetchpriority="high" decoding="async"></picture>
                     </div>
                     <div class="proof-overlay">
                         <span class="proof-kicker">&#9889; 62 built-in actions across 5 categories</span>
@@ -1150,7 +1151,7 @@
             <div class="use-case-grid">
                 <article class="use-case-card animate-in delay-2">
                     <div class="use-case-image">
-                        <img src="screenshots/ocr-finder-menu.png" alt="Finder menu showing SaneClick actions grouped into clear categories">
+                        <picture><source srcset="screenshots/ocr-finder-menu.webp" type="image/webp"><img src="screenshots/ocr-finder-menu.png" alt="Finder menu showing SaneClick actions grouped into clear categories" width="990" height="800" fetchpriority="high" decoding="async"></picture>
                     </div>
                     <div class="use-case-copy">
                         <h3>Finder Essentials</h3>
@@ -1164,7 +1165,7 @@
                 </article>
                 <article class="use-case-card animate-in delay-3">
                     <div class="use-case-image">
-                        <img src="screenshots/script-library.png" alt="SaneClick script library showing categories like Images and Media, Coding, and Advanced">
+                        <picture><source srcset="screenshots/script-library.webp" type="image/webp"><img src="screenshots/script-library.png" alt="SaneClick script library showing categories like Images and Media, Coding, and Advanced" width="1152" height="844" loading="lazy" decoding="async"></picture>
                     </div>
                     <div class="use-case-copy">
                         <h3>Copy Text, Convert Images, Make PDFs</h3>
@@ -1180,7 +1181,7 @@
                 </article>
                 <article class="use-case-card animate-in delay-4">
                     <div class="use-case-image">
-                        <img src="screenshots/main-window.png" alt="SaneClick main window showing enabled scripts and category filtering">
+                        <picture><source srcset="screenshots/main-window.webp" type="image/webp"><img src="screenshots/main-window.png" alt="SaneClick main window showing enabled scripts and category filtering" width="1152" height="832" loading="lazy" decoding="async"></picture>
                     </div>
                     <div class="use-case-copy">
                         <h3>Coding and Power User Workflows</h3>
@@ -1386,11 +1387,11 @@
                 <p style="color: var(--text-secondary); max-width: 600px; margin: 0 auto 30px;">Download starts a 14-day trial. After the trial, buy once to keep using SaneClick.</p>
                 <div class="sustainability-options">
                     <a href="https://dist.saneclick.com/updates/SaneClick-1.3.6.zip" class="sustainability-option" data-cta="download_trial">
-                        <h4>Start 14-Day Trial</h4>
+                        <h3>Start 14-Day Trial</h3>
                         <p>All Finder actions for 14 days. No credit card required; buy once after the trial.</p>
                     </a>
                     <a href="https://go.saneapps.com/buy/saneclick?ref=website-sustainability" class="sustainability-option featured" data-cta="buy_pro">
-                        <h4>Buy SaneClick — $14.99</h4>
+                        <h3>Buy SaneClick — $14.99</h3>
                         <p>After your trial, buy once to keep all 62 actions, the custom editor, and import/export.</p>
                     </a>
                 </div>
@@ -1422,7 +1423,7 @@
             <div class="more-apps-grid">
                 <a href="https://saneclip.com" class="app-card reveal" data-cta="cross_sell_saneclip_card">
                     <div class="app-card-header">
-                        <img src="images/saneclip-icon.png" alt="SaneClip" class="app-card-icon">
+                        <picture><source srcset="images/saneclip-icon.webp" type="image/webp"><img src="images/saneclip-icon.png" alt="SaneClip" class="app-card-icon" width="256" height="256" loading="lazy" decoding="async"></picture>
                         <div class="app-card-name">SaneClip</div>
                     </div>
                     <p class="app-card-tagline">Save clipboard history privately. Touch ID protection, instant search, and quick text tools.</p>
@@ -1430,7 +1431,7 @@
                 </a>
                 <a href="https://sanehosts.com" class="app-card reveal" data-cta="cross_sell_sanehosts_card">
                     <div class="app-card-header">
-                        <img src="images/sanehosts-icon.png" alt="SaneHosts" class="app-card-icon">
+                        <picture><source srcset="images/sanehosts-icon.webp" type="image/webp"><img src="images/sanehosts-icon.png" alt="SaneHosts" class="app-card-icon" width="256" height="256" loading="lazy" decoding="async"></picture>
                         <div class="app-card-name">SaneHosts</div>
                     </div>
                     <p class="app-card-tagline">Block ads and trackers across your Mac with a simple local app. No Terminal. No commands.</p>
@@ -1572,6 +1573,7 @@
             }
         }
     </style>
+    </main>
 
     <footer>
         <div class="container">
