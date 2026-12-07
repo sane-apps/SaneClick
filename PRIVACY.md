@@ -35,7 +35,7 @@ SaneClick uses the network only when:
 
 - It checks for app updates, if update checks are enabled
 - It sends privacy-preserving aggregate app counts, such as trial or licensed launches, purchase flow, license activation, app version, build, and update status
-- It validates your license key with Lemon Squeezy when you activate, and rechecks periodically afterward (the app keeps working offline for up to 30 days between checks)
+- It validates your license key with SaneApps’ license server (`license.saneapps.com`) when you activate, and rechecks periodically afterward (the app keeps working offline for up to 30 days between checks)
 
 Your files and script contents are not sent to SaneApps.
 
@@ -55,7 +55,8 @@ Your files and script contents are not sent to SaneApps.
 SaneClick uses:
 
 - **Sparkle** for update checks
-- **Lemon Squeezy** to validate license keys on activation and recheck them periodically
+- **Stripe (Stripe Managed Payments)** as Merchant of Record to process direct purchases and tax
+- **SaneApps license server (`license.saneapps.com`)** to issue and validate license keys on activation and recheck them periodically
 - **SaneApps distribution service** for privacy-preserving aggregate app counts
 - **Cloudflare Web Analytics** on public website pages for cookie-free aggregate traffic stats, such as page views and referrers
 
