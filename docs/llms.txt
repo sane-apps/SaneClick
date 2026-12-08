@@ -3,8 +3,8 @@
 > SaneClick adds 62 actions to the Mac Finder right-click menu: copy text out of an image (OCR), convert HEIC and other images, turn images into a PDF and split PDFs, resize, batch rename, remove photo metadata, open in VS Code, and run your own scripts. Everything runs on your Mac. $14.99 once after a 14-day trial. macOS 14 or later, Apple silicon. Made by SaneApps.
 
 ## Facts
-- Current version: 1.3.5
-- Price: $14.99 one-time after a free 14-day trial. No subscription. Also in the SaneApps Bundle ($34.99 once).
+- Current version: 1.3.6
+- Price: $14.99 one-time after a free 14-day trial. No subscription. Also in the SaneApps Everything Bundle ($34.99 once, with SaneClip and SaneHosts).
 - Requirements: macOS 14.0 or later, Apple silicon (arm64) only
 - Mac App Store version: free with 13 built-in actions; SaneClick Pro Access ($9.99 in-app purchase) adds 24 more. Custom scripts are only in the direct download.
 - Privacy: Finder actions process files on your Mac. SaneClick does not upload file contents.
