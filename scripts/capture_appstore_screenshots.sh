@@ -10,7 +10,8 @@ TEST_FILTER="SaneClickAppStoreScreenshotTests/AppStoreScreenshotRenderTests"
 MINI_HOST="${MINI_HOST:-mini}"
 ALLOW_LOCAL_CAPTURE="${ALLOW_LOCAL_CAPTURE:-0}"
 DERIVED_DATA_PATH="${DERIVED_DATA_PATH:-/tmp/SaneClickAppStoreShots}"
-SECRETS_ENV_FILE="${SECRETS_ENV_FILE:-$HOME/.config/saneprocess/secrets.env}"
+SECRETS_ENV_FILE="${SECRETS_ENV_FILE:-}"
+SIGNING_SECRET_HELPER="${SIGNING_SECRET_HELPER:-$HOME/.local/bin/sane-secret-get}"
 OUTPUT_HINT_FILE="${OUTPUT_HINT_FILE:-/tmp/saneclick_screenshot_dir.txt}"
 
 log() {
@@ -53,11 +54,21 @@ run_xcodebuild() {
 }
 
 load_signing_env() {
-  if [[ -f "${SECRETS_ENV_FILE}" ]]; then
+  # An explicitly named env file still works; by default the signing password comes from the Keychain helper.
+  if [[ -n "${SECRETS_ENV_FILE}" && -f "${SECRETS_ENV_FILE}" ]]; then
     # shellcheck disable=SC1090
     set -a
     . "${SECRETS_ENV_FILE}"
     set +a
+    return 0
+  fi
+
+  if [[ -z "${SANEBAR_KEYCHAIN_PASSWORD:-${KEYCHAIN_PASSWORD:-${KEYCHAIN_PASS:-}}}" && -x "${SIGNING_SECRET_HELPER}" ]]; then
+    local value
+    value="$("${SIGNING_SECRET_HELPER}" SANEBAR_KEYCHAIN_PASSWORD 2>/dev/null || true)"
+    if [[ -n "${value}" ]]; then
+      export SANEBAR_KEYCHAIN_PASSWORD="${value}"
+    fi
   fi
 }
 
