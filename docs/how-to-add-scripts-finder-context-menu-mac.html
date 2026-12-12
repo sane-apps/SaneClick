@@ -438,6 +438,7 @@
         .related { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
         .related a { color: var(--accent); text-decoration: none; padding: 10px 16px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.95rem; }
     </style>
+    <link rel="stylesheet" href="/reading.css">
 </head>
 <body>
     <div class="gradient-bg"></div>
@@ -459,16 +460,16 @@
     </nav>
 
     <article class="container">
-        <h1>How to Add Custom Scripts to Mac Right-Click Menu</h1>
-        <p>You have a shell script (<code>.sh</code>) or a Python script that you use constantly. Opening Terminal, navigating to the folder, and typing the command is tedious. You want to just <strong>right-click a file and run it</strong>.</p>
+        <h1>How to Add Custom Scripts to Mac <span class="compound">Right-Click</span> Menu</h1>
+        <p>You have a shell script (<code>.sh</code>) or a Python script that you use constantly. Opening Terminal, navigating to the folder, and typing the command is tedious. You want to just <strong><span class="compound">right-click</span> a file and run it</strong>.</p>
 
-        <p>Here are the two ways to do it on macOS: the "Hard Way" (Apple's built-in Automator) and the "Sane Way" (SaneClick).</p>
+        <p>Here are the two ways to do it on macOS: the "Hard Way" (Apple's <span class="compound">built-in</span> Automator) and the "Sane Way" (SaneClick).</p>
 
         <div class="comparison">
             <!-- Option 1 -->
             <div class="option-card">
                 <h3>Option 1: The Hard Way (Automator)</h3>
-                <p>Free, built-in, but fragile and complex.</p>
+                <p>Free, <span class="compound">built-in</span>, but fragile and complex.</p>
                 <ul class="step-list">
                     <li><span class="icon icon-num">1</span> <div>Open <strong>Automator</strong> app</div></li>
                     <li><span class="icon icon-num">2</span> <div>Create a new "Quick Action"</div></li>
@@ -477,7 +478,7 @@
                     <li><span class="icon icon-num">5</span> <div>Change "Pass input" to "as arguments"</div></li>
                     <li><span class="icon icon-num">6</span> <div>Paste your script code (hope you handle spaces in filenames correctly!)</div></li>
                     <li><span class="icon icon-num">7</span> <div>Save it with a specific name</div></li>
-                    <li><span class="icon icon-num">8</span> <div>Find it in the right-click menu under Quick Actions (More &gt; Customize shows or hides it)</div></li>
+                    <li><span class="icon icon-num">8</span> <div>Find it in the <span class="compound">right-click</span> menu under Quick Actions (More &gt; Customize shows or hides it)</div></li>
                 </ul>
                 <p style="margin-top: 16px; font-size: 14px; color: var(--text-muted);"><em>Result: one item inside the Quick Actions submenu. Every change means reopening Automator.</em></p>
             </div>
@@ -485,10 +486,10 @@
             <!-- Option 2 -->
             <div class="option-card winner-card">
                 <h3>Option 2: The Sane Way (SaneClick)</h3>
-                <p>Paste your script, test it, right-click it. Built for developers.</p>
+                <p>Paste your script, test it, <span class="compound">right-click</span> it. Built for developers.</p>
                 <ul class="step-list">
                     <li><span class="icon icon-check">&#10003;</span> <div><strong>Write Custom Action</strong> (under More Options) and paste your script</div></li>
-                    <li><span class="icon icon-check">&#10003;</span> <div><strong>Instant access</strong> in right-click menu</div></li>
+                    <li><span class="icon icon-check">&#10003;</span> <div><strong>Instant access</strong> in <span class="compound">right-click</span> menu</div></li>
                     <li><span class="icon icon-check">&#10003;</span> <div><strong>Smart filters:</strong> Only show for specific file types (e.g. .jpg, .ts)</div></li>
                     <li><span class="icon icon-check">&#10003;</span> <div><strong>Paths as arguments:</strong> each selected item arrives as its own argument, so <code>"$@"</code> keeps names with spaces intact</div></li>
                     <li><span class="icon icon-check">&#10003;</span> <div><strong>No Subscription:</strong> $14.99 once after a 14-day trial</div></li>
@@ -508,12 +509,12 @@
 
         <section class="faq">
         <h2>Questions</h2>
-        <h3>Can I run a Python script from the right-click menu?</h3>
+        <h3>Can I run a Python script from the <span class="compound">right-click</span> menu?</h3>
         <p>Yes. Make a shell custom action that calls it, such as <code>python3 ~/scripts/tidy.py "$@"</code>, if python3 is installed. SaneClick passes each selected file as its own argument.</p>
         <h3>Can I test an action before it goes in the menu?</h3>
         <p>Yes. In the custom action editor, click Test to run a shell or AppleScript action on files you choose and see its output before you save. Test isn't available for Automator workflows.</p>
         <h3>Are custom scripts in the Mac App Store version?</h3>
-        <p>No. Custom actions are only in the download from saneclick.com. The Mac App Store version has built-in actions only.</p>
+        <p>No. Custom actions are only in the download from saneclick.com. The Mac App Store version has <span class="compound">built-in</span> actions only.</p>
         </section>
 
         <h2>Related guides</h2>

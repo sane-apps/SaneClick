@@ -438,6 +438,7 @@
         .related { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
         .related a { color: var(--accent); text-decoration: none; padding: 10px 16px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.95rem; }
     </style>
+    <link rel="stylesheet" href="/reading.css">
 </head>
 <body>
     <div class="gradient-bg"></div>
@@ -460,9 +461,9 @@
 
     <article class="container">
         <h1>How to Open Files in VS Code from Finder on Mac</h1>
-        <p>You're browsing files in Finder and spot a project folder you want to open in your editor. But there's no "Open in VS Code" option in the right-click menu. You have to open Terminal, <code>cd</code> to the folder, and type <code>code .</code> every single time.</p>
+        <p>You're browsing files in Finder and spot a project folder you want to open in your editor. But there's no "Open in VS Code" option in the <span class="compound">right-click</span> menu. You have to open Terminal, <code>cd</code> to the folder, and type <code>code .</code> every single time.</p>
 
-        <p>Here are two ways to add "Open in Editor" to your Finder right-click menu &mdash; the manual way and the instant way.</p>
+        <p>Here are two ways to add "Open in Editor" to your Finder <span class="compound">right-click</span> menu &mdash; the manual way and the instant way.</p>
 
         <div class="comparison">
             <!-- Option 1 -->
@@ -476,7 +477,7 @@
                     <li><span class="icon icon-num">4</span> <div>Set "Pass input" to "as arguments"</div></li>
                     <li><span class="icon icon-num">5</span> <div>Type <code>code "$@"</code> as the script</div></li>
                     <li><span class="icon icon-num">6</span> <div>Save as "Open in VS Code"</div></li>
-                    <li><span class="icon icon-num">7</span> <div>Find it in the right-click menu under Quick Actions (More &gt; Customize shows or hides it)</div></li>
+                    <li><span class="icon icon-num">7</span> <div>Find it in the <span class="compound">right-click</span> menu under Quick Actions (More &gt; Customize shows or hides it)</div></li>
                     <li><span class="icon icon-x">&#10007;</span> <div>Repeat entire process for Cursor, Xcode, etc.</div></li>
                 </ul>
                 <p style="margin-top: 16px; font-size: 14px; color: var(--text-muted);"><em>Result: one Quick Action per editor, inside a submenu.</em></p>
@@ -490,7 +491,7 @@
                     <li><span class="icon icon-check">&#10003;</span> <div><strong>Open in VS Code:</strong> Works on files and folders</div></li>
                     <li><span class="icon icon-check">&#10003;</span> <div><strong>Open in Cursor:</strong> Same one-click experience</div></li>
                     <li><span class="icon icon-check">&#10003;</span> <div><strong>Open in Xcode:</strong> Filters to .swift, .xcodeproj, .xcworkspace, .playground</div></li>
-                    <li><span class="icon icon-check">&#10003;</span> <div><strong>Multi-select:</strong> Open several files at once in any editor</div></li>
+                    <li><span class="icon icon-check">&#10003;</span> <div><strong><span class="compound">Multi-select</span>:</strong> Open several files at once in any editor</div></li>
                     <li><span class="icon icon-check">&#10003;</span> <div><strong>No setup:</strong> Toggle on from the script library, done</div></li>
                 </ul>
                 <div class="cta-box">
@@ -501,13 +502,13 @@
         </div>
 
         <h2>What About the <code>code</code> Shell Command?</h2>
-        <p>VS Code has a built-in shell command: open Terminal, type <code>code .</code> to open the current folder. It works, but you need Terminal open and you need to navigate to the right directory first. If you're already looking at the folder in Finder, that's two extra steps every time. SaneClick puts the action right where you are &mdash; in the right-click menu.</p>
+        <p>VS Code has a <span class="compound">built-in</span> shell command: open Terminal, type <code>code .</code> to open the current folder. It works, but you need Terminal open and you need to navigate to the right directory first. If you're already looking at the folder in Finder, that's two extra steps every time. SaneClick puts the action right where you are &mdash; in the <span class="compound">right-click</span> menu.</p>
 
         <h2>Smart File Filtering</h2>
-        <p>SaneClick's "Open in Xcode" script only appears when you right-click <code>.swift</code>, <code>.xcodeproj</code>, <code>.xcworkspace</code>, or <code>.playground</code> files. The VS Code and Cursor scripts appear for all files and folders. This keeps your context menu clean &mdash; you only see what's relevant.</p>
+        <p>SaneClick's "Open in Xcode" script only appears when you <span class="compound">right-click</span> <code>.swift</code>, <code>.xcodeproj</code>, <code>.xcworkspace</code>, or <code>.playground</code> files. The VS Code and Cursor scripts appear for all files and folders. This keeps your context menu clean &mdash; you only see what's relevant.</p>
 
         <h2>Conclusion</h2>
-        <p>If you use one editor and don't mind Terminal, the <code>code</code> command is fine. If you switch between VS Code, Cursor, and Xcode and want instant right-click access from Finder, <strong>SaneClick</strong> gives you all three out of the box.</p>
+        <p>If you use one editor and don't mind Terminal, the <code>code</code> command is fine. If you switch between VS Code, Cursor, and Xcode and want instant <span class="compound">right-click</span> access from Finder, <strong>SaneClick</strong> gives you all three out of the box.</p>
 
         <section class="faq">
         <h2>Questions</h2>
@@ -521,7 +522,7 @@
 
         <h2>Related guides</h2>
         <div class="related">
-            <a href="how-to-add-scripts-finder-context-menu-mac.html">Add scripts to the right-click menu</a>
+            <a href="how-to-add-scripts-finder-context-menu-mac.html">Add scripts to the <span class="compound">right-click</span> menu</a>
             <a href="how-to-batch-rename-files-finder-mac.html">Batch rename files</a>
             <a href="service-station-magicmenu-alternative-mac.html">MagicMenu and Service Station compared</a>
         </div>

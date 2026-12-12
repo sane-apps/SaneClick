@@ -433,6 +433,7 @@
         .related { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
         .related a { color: var(--accent); text-decoration: none; padding: 10px 16px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.95rem; }
     </style>
+    <link rel="stylesheet" href="/reading.css">
 </head>
 <body>
     <div class="gradient-bg"></div>
@@ -455,20 +456,20 @@
 
     <article class="container">
         <h1>How to Copy Text from an Image in Finder on Mac</h1>
-        <p>A screenshot of an error, a photo of a receipt, a scanned page: the text is right there, but you can't select it. With SaneClick you right-click the image in Finder and copy its text without opening it. Text recognition runs on your Mac with Apple's Vision framework, so nothing is uploaded.</p>
+        <p>A screenshot of an error, a photo of a receipt, a scanned page: the text is right there, but you can't select it. With SaneClick you <span class="compound">right-click</span> the image in Finder and copy its text without opening it. Text recognition runs on your Mac with Apple's Vision framework, so nothing is uploaded.</p>
         <div class="comparison">
             <div class="option-card">
                 <h3>Built in: Live Text in Preview</h3>
                 <p>Free, one image at a time.</p>
                 <ul class="step-list">
                     <li><span class="icon icon-num">1</span><div>Open the image in <strong>Preview</strong>.</div></li>
-                    <li><span class="icon icon-num">2</span><div>Drag across the text, Control-click it and choose <strong>Copy Text</strong>.</div></li>
+                    <li><span class="icon icon-num">2</span><div>Drag across the text, <span class="compound">Control-click</span> it and choose <strong>Copy Text</strong>.</div></li>
                 </ul>
                 <p><a href="https://support.apple.com/guide/preview/interact-with-text-in-a-photo-prvw625a5b2c/mac">Apple's Live Text guide</a></p>
             </div>
             <div class="option-card winner-card">
                 <h3>From Finder: SaneClick</h3>
-                <p>Right-click one image or many, without opening them.</p>
+                <p><span class="compound">Right-click</span> one image or many, without opening them.</p>
                 <ul class="step-list">
                     <li><span class="icon icon-check">&#10003;</span><div><strong>Copy Text from Image:</strong> puts the text on your clipboard.</div></li>
                     <li><span class="icon icon-check">&#10003;</span><div><strong>Save Text from Image:</strong> writes a .txt file next to each image.</div></li>
@@ -486,15 +487,15 @@
 
         <h2>Copy the text</h2>
         <ul class="step-list">
-            <li><span class="icon icon-num">1</span><div>In Finder, Control-click (or right-click) an image. Select several first to do them all at once.</div></li>
+            <li><span class="icon icon-num">1</span><div>In Finder, <span class="compound">Control-click</span> (or <span class="compound">right-click</span>) an image. Select several first to do them all at once.</div></li>
             <li><span class="icon icon-num">2</span><div>Choose <strong>Images &amp; Media &gt; Copy Text from Image</strong>.</div></li>
-            <li><span class="icon icon-num">3</span><div>Paste the text anywhere with <strong>Command-V</strong>.</div></li>
+            <li><span class="icon icon-num">3</span><div>Paste the text anywhere with <strong><span class="compound">Command-V</span></strong>.</div></li>
         </ul>
         <figure style="margin: 24px 0 32px;">
             <img src="screenshots/ocr-finder-menu.png" alt="Finder right-click menu with SaneClick's Images and Media folder open" width="990" height="800" loading="lazy" style="width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border);">
-            <figcaption style="font-size: 0.9rem; color: var(--text-muted); margin-top: 8px;">SaneClick's folders in the Finder right-click menu, with Images &amp; Media open. Both text actions sit in this folder, further down the list.</figcaption>
+            <figcaption style="font-size: 0.9rem; color: var(--text-muted); margin-top: 8px;">SaneClick's folders in the Finder <span class="compound">right-click</span> menu, with Images &amp; Media open. Both text actions sit in this folder, further down the list.</figcaption>
         </figure>
-        <p>With several images, SaneClick reads them in file-name order and joins the text into one block. <strong>Save Text from Image</strong> instead writes a .txt file beside each image with the same name, such as receipt.txt next to receipt.png. It never replaces an existing file, and images with no text get no file.</p>
+        <p>With several images, SaneClick reads them in <span class="compound">file-name</span> order and joins the text into one block. <strong>Save Text from Image</strong> instead writes a .txt file beside each image with the same name, such as receipt.txt next to receipt.png. It never replaces an existing file, and images with no text get no file.</p>
 
         <h2>Supported images</h2>
         <p>The actions appear for JPG, JPEG, PNG, HEIC, TIFF, GIF, BMP and WebP files.</p>
@@ -502,7 +503,7 @@
         <h2>What it can't do</h2>
         <ul class="step-list">
             <li><span class="icon icon-num">&bull;</span><div><strong>PDFs:</strong> a PDF is not an image, so the actions don't appear for it.</div></li>
-            <li><span class="icon icon-num">&bull;</span><div><strong>Animations and multi-page files:</strong> only the first frame of an animated GIF or the first page of a TIFF is read.</div></li>
+            <li><span class="icon icon-num">&bull;</span><div><strong>Animations and <span class="compound">multi-page</span> files:</strong> only the first frame of an animated GIF or the first page of a TIFF is read.</div></li>
             <li><span class="icon icon-num">&bull;</span><div><strong>Messy text:</strong> there is no language setting. Clear printed text works best; handwriting, tiny print and some languages may come out wrong.</div></li>
             <li><span class="icon icon-num">&bull;</span><div><strong>No text found:</strong> your clipboard stays as it was.</div></li>
         </ul>
@@ -519,16 +520,16 @@
         <h3>Does SaneClick upload my images?</h3>
         <p>No. Copy Text from Image uses Apple's Vision framework on your Mac. It works without an internet connection.</p>
         <h3>Can I copy text from several images at once?</h3>
-        <p>Yes. Select them all, then choose Copy Text from Image. SaneClick reads them in file-name order and puts all the text on the clipboard together.</p>
+        <p>Yes. Select them all, then choose Copy Text from Image. SaneClick reads them in <span class="compound">file-name</span> order and puts all the text on the clipboard together.</p>
         <h3>Where does Save Text from Image put the text?</h3>
         <p>In a .txt file next to each image, with the same name, such as receipt.txt beside receipt.png. If that name is taken, it picks a new name instead of replacing the file.</p>
         </section>
 
         <h2>Related guides</h2>
         <div class="related">
-            <a href="how-to-convert-images-right-click-mac.html">Convert images with right-click</a>
+            <a href="how-to-convert-images-right-click-mac.html">Convert images with <span class="compound">right-click</span></a>
             <a href="how-to-remove-exif-data-photos-mac.html">Remove photo location data</a>
-            <a href="how-to-add-scripts-finder-context-menu-mac.html">Add scripts to the right-click menu</a>
+            <a href="how-to-add-scripts-finder-context-menu-mac.html">Add scripts to the <span class="compound">right-click</span> menu</a>
         </div>
     </article>
 

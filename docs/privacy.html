@@ -191,6 +191,7 @@
             .footer-links { flex-direction: column; gap: 12px; align-items: center; }
         }
     </style>
+    <link rel="stylesheet" href="/reading.css">
 </head>
 <body>
     <div class="gradient-bg"></div>
@@ -213,7 +214,7 @@
         <p class="updated">Last updated: September 20, 2026</p>
 
         <h2>The Short Version</h2>
-        <p>SaneClick keeps your scripts, files, and automations on your Mac. I do not receive your script contents or files. The app may send privacy-preserving aggregate counts, such as whether it opened during a trial or with a license, whether a purchase button was clicked, whether a license was activated, app version, build, and update status.</p>
+        <p>SaneClick keeps your scripts, files, and automations on your Mac. I do not receive your script contents or files. The app may send <span class="compound">privacy-preserving</span> aggregate counts, such as whether it opened during a trial or with a license, whether a purchase button was clicked, whether a license was activated, app version, build, and update status.</p>
 
         <h2>Data Collection</h2>
         <p>SaneClick does not upload your files or script contents. Specifically:</p>
@@ -228,19 +229,19 @@
         <p>SaneClick stores your scripts and settings locally on your Mac in the app's container. This data never leaves your device unless you explicitly export it.</p>
 
         <h2>Finder Extension</h2>
-        <p>The Finder Sync Extension accesses file paths only when you right-click to show the context menu. These paths are passed to your scripts but are never stored or transmitted anywhere.</p>
+        <p>The Finder Sync Extension accesses file paths only when you <span class="compound">right-click</span> to show the context menu. These paths are passed to your scripts but are never stored or transmitted anywhere.</p>
 
         <h2>Script Execution</h2>
         <p>Scripts you create run locally on your Mac with your user permissions. SaneClick does not modify, monitor, or log script execution beyond showing you the output.</p>
 
         <h2>Updates</h2>
-        <p>SaneClick checks for updates via <a href="https://sparkle-project.org/">Sparkle</a>, the standard macOS update framework. Update checks are made to <code style="background: var(--bg-card); padding: 2px 8px; border-radius: 6px; font-family: 'SF Mono', Monaco, monospace; font-size: 0.9em; color: var(--accent); border: 1px solid var(--border);">saneclick.com/appcast.xml</code> over HTTPS. The app may also send privacy-preserving aggregate counts, such as trial or licensed launches, purchase flow, license activation, app version, build, and update status. These requests do not include your script contents or files.</p>
+        <p>SaneClick checks for updates via <a href="https://sparkle-project.org/">Sparkle</a>, the standard macOS update framework. Update checks are made to <code style="background: var(--bg-card); padding: 2px 8px; border-radius: 6px; font-family: 'SF Mono', Monaco, monospace; font-size: 0.9em; color: var(--accent); border: 1px solid var(--border);">saneclick.com/appcast.xml</code> over HTTPS. The app may also send <span class="compound">privacy-preserving</span> aggregate counts, such as trial or licensed launches, purchase flow, license activation, app version, build, and update status. These requests do not include your script contents or files.</p>
 
         <h2>License Validation</h2>
         <p>Purchases are processed by Stripe (Stripe Managed Payments), which acts as the Merchant of Record. When you enter a license key, the app sends only the key over HTTPS to SaneApps’ license server (<code style="background: var(--bg-card); padding: 2px 8px; border-radius: 6px; font-family: 'SF Mono', Monaco, monospace; font-size: 0.9em; color: var(--accent); border: 1px solid var(--border);">license.saneapps.com</code>) to validate it, and rechecks periodically afterward. The app keeps working offline for up to 30 days between checks. Never your files or script contents.</p>
 
         <h2>Website Analytics</h2>
-        <p>The saneclick.com website may use cookie-free aggregate traffic stats from Cloudflare, such as page views and referrers. Separately, the app may send privacy-preserving aggregate counts. Neither path includes your script contents, files, name, email, advertising identifiers, or data for sale to advertisers or data brokers. (License-key validation is described above and sends only the key.)</p>
+        <p>The saneclick.com website may use <span class="compound">cookie-free</span> aggregate traffic stats from Cloudflare, such as page views and referrers. Separately, the app may send <span class="compound">privacy-preserving</span> aggregate counts. Neither path includes your script contents, files, name, email, advertising identifiers, or data for sale to advertisers or data brokers. (<span class="compound">License-key</span> validation is described above and sends only the key.)</p>
 
         <h2>Contact</h2>
         <p>Questions? Email <a href="mailto:hi@saneapps.com">hi@saneapps.com</a></p>

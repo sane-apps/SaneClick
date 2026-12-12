@@ -1,0 +1,76 @@
+/* Shared by articles, guides and policy pages. */
+:where(a[href]) { color: #80bcff; }
+a:focus-visible { outline: 3px solid #ffd18c; outline-offset: 3px; }
+nav a, footer a, .back-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}
+footer { padding-inline: 16px; }
+h1, h2, h3 { text-wrap: balance; }
+.compound { display: inline-block; max-width: 100%; }
+:where(p, li, .option-title, .guide-title, .related a) { overflow-wrap: anywhere; }
+.option-header { flex-wrap: wrap; gap: 12px; }
+.option-badge { max-width: 100%; }
+.option-card, .guide-card, .quick-answer { padding: clamp(16px, 4vw, 32px); }
+.step-list li > *, .pc-list li > * { min-width: 0; }
+
+/* Keep all competitors visible on narrow screens. Keep the real table
+   headings available to assistive technology when row labels are shown. */
+article.container:has(.cmp) { max-width: 1000px; }
+@media (max-width: 900px) {
+    table.cmp, table.cmp tbody, table.cmp tr, table.cmp tbody th {
+        display: block;
+        min-width: 0;
+    }
+    table.cmp thead tr, table.cmp thead th { display: block; width: max-content; }
+    table.cmp thead {
+        display: block;
+        position: absolute;
+        padding: 0;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+    table.cmp tr { margin-bottom: 18px; }
+    table.cmp tbody th { background: var(--bg-card); border-radius: 8px 8px 0 0; }
+    table.cmp td {
+        display: flow-root;
+        padding-inline-start: 43%;
+    }
+    table.cmp td::before {
+        content: attr(data-app);
+        float: left;
+        margin-inline-start: -72%;
+        width: 65%;
+        color: var(--text-primary);
+        font-weight: 600;
+    }
+}
+
+/* Keep navigation in the flow even when it gains a second row. */
+body > nav { position: sticky; top: 0; padding-block: 10px; }
+nav .container { gap: 12px; }
+nav .logo { flex-shrink: 0; }
+article.container, .content, header.header, .hero { padding-top: clamp(32px, 5vw, 60px) !important; }
+article .btn, body .btn-primary {
+    color: #fff;
+    background: #1463bf;
+    text-align: center;
+    padding-inline: clamp(16px, 4vw, 36px);
+}
+article .btn:hover, body .btn-primary:hover { background: #0b55a9; }
+@media (max-width: 540px) {
+    body > nav { position: static; }
+    .container { padding-inline: 16px; }
+    nav .container { flex-wrap: wrap; gap: 4px 12px; }
+    nav .nav-links { gap: 4px 16px !important; flex-wrap: wrap; justify-content: flex-start; }
+    nav .logo { gap: 8px; font-size: 1.05rem; }
+    .card { padding: 16px; }
+}
+@media (max-width: 420px) {
+    /* The logo already links home. Keep the guide shortcuts on one row. */
+    .nav-links:has(> a:nth-child(4)) > a[href="/"] { display: none; }
+}

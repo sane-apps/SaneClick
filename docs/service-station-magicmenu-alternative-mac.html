@@ -473,6 +473,7 @@
         .related { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
         .related a { color: var(--accent); text-decoration: none; padding: 10px 16px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.95rem; }
     </style>
+    <link rel="stylesheet" href="/reading.css">
 </head>
 <body>
     <div class="gradient-bg"></div>
@@ -495,11 +496,11 @@
 
     <article class="container">
         <h1>Service Station and MagicMenu Alternatives for Mac</h1>
-        <p>Apple's Finder right-click menu is short. Three apps expand it in different ways: iBoysoft MagicMenu, Service Station and SaneClick. This page compares them fairly. Every competitor fact comes from that company's own page and was checked on 17 Oct 2026.</p>
+        <p>Apple's Finder <span class="compound">right-click</span> menu is short. Three apps expand it in different ways: iBoysoft MagicMenu, Service Station and SaneClick. This page compares them fairly. Every competitor fact comes from that company's own page and was checked on 17 Oct 2026.</p>
         <div class="quick-answer">
             <strong>Short answer</strong>
             <ul>
-                <li><strong>Ready-made file actions (text from images, PDFs, image conversion) plus your own scripts, paid once:</strong> SaneClick, $14.99 once after a 14-day trial.</li>
+                <li><strong><span class="compound">Ready-made</span> file actions (text from images, PDFs, image conversion) plus your own scripts, paid once:</strong> SaneClick, $14.99 once after a 14-day trial.</li>
                 <li><strong>Intel Mac or older macOS:</strong> MagicMenu supports macOS back to High Sierra on Intel and Apple silicon.</li>
                 <li><strong>A few "Open with" items and scripts, cheaply:</strong> Service Station is free for up to four rules.</li>
             </ul>
@@ -509,17 +510,17 @@
         <table class="cmp">
             <thead><tr><th></th><th>SaneClick (download)</th><th>SaneClick (Mac App Store)</th><th>iBoysoft MagicMenu</th><th>Service Station</th></tr></thead>
             <tbody>
-                <tr><th>Price</th><td>$14.99 once</td><td>Free; Pro Access $9.99</td><td>$19.95/yr (1 Mac) or $59.95 lifetime</td><td>Free; Pro $14.99</td></tr>
-                <tr><th>Try first</th><td>14 days, everything, no card</td><td>Free tier</td><td>7-day full trial; 14-day money back</td><td>Free for up to 4 rules</td></tr>
-                <tr><th>Requires</th><td>macOS 14+, Apple silicon</td><td>macOS 14+, M1 or later</td><td>macOS 10.13 High Sierra and later; Intel and Apple silicon</td><td>macOS 10.14.4 or later</td></tr>
-                <tr><th>Latest version</th><td>1.3.6</td><td>1.3.3</td><td>—</td><td>2020.9 (Dec 2020)</td></tr>
-                <tr><th>Built-in actions</th><td>62 in 5 categories</td><td>13 free, 24 more with Pro</td><td>18 extensions in 4 categories</td><td>Open-with apps and scripts you add</td></tr>
-                <tr><th>Your own scripts</th><td>Bash, AppleScript, Automator; test before save</td><td>Not included</td><td>User-built items</td><td>AppleScript, JavaScript, Automator, Bash, shell</td></tr>
-                <tr><th>Copy text from image (OCR)</th><td>Yes</td><td>Yes (Pro)</td><td>Not listed</td><td>Not listed</td></tr>
-                <tr><th>PDF tools</th><td>Images to PDF, split, PDF to images</td><td>Yes (Pro)</td><td>Not listed</td><td>Not listed</td></tr>
-                <tr><th>Image conversion</th><td>Yes</td><td>Yes (Pro)</td><td>JPG, PNG, WEBP (ImageConvert add-on)</td><td>Not listed</td></tr>
-                <tr><th>Extras</th><td>Hashing, archives, Git, JSON</td><td>Batch rename, hashing</td><td>Uninstaller, duplicate finder, similar photos, compression, screen capture, new-file templates</td><td>Open Terminal, smart-search rules, network drives</td></tr>
-                <tr><th>Source code</th><td>Public (PolyForm Shield)</td><td>Public (PolyForm Shield)</td><td>—</td><td>—</td></tr>
+                <tr><th>Price</th><td data-app="SaneClick (download)">$14.99 once</td><td data-app="SaneClick (Mac App Store)">Free; Pro Access $9.99</td><td data-app="iBoysoft MagicMenu">$19.95/yr (1 Mac) or $59.95 lifetime</td><td data-app="Service Station">Free; Pro $14.99</td></tr>
+                <tr><th>Try first</th><td data-app="SaneClick (download)">14 days, everything, no card</td><td data-app="SaneClick (Mac App Store)">Free tier</td><td data-app="iBoysoft MagicMenu">7-day full trial; 14-day money back</td><td data-app="Service Station">Free for up to 4 rules</td></tr>
+                <tr><th>Requires</th><td data-app="SaneClick (download)">macOS 14+, Apple silicon</td><td data-app="SaneClick (Mac App Store)">macOS 14+, M1 or later</td><td data-app="iBoysoft MagicMenu">macOS 10.13 High Sierra and later; Intel and Apple silicon</td><td data-app="Service Station">macOS 10.14.4 or later</td></tr>
+                <tr><th>Latest version</th><td data-app="SaneClick (download)">1.3.6</td><td data-app="SaneClick (Mac App Store)">1.3.3</td><td data-app="iBoysoft MagicMenu">—</td><td data-app="Service Station">2020.9 (Dec 2020)</td></tr>
+                <tr><th><span class="compound">Built-in</span> actions</th><td data-app="SaneClick (download)">62 in 5 categories</td><td data-app="SaneClick (Mac App Store)">13 free, 24 more with Pro</td><td data-app="iBoysoft MagicMenu">18 extensions in 4 categories</td><td data-app="Service Station"><span class="compound">Open-with</span> apps and scripts you add</td></tr>
+                <tr><th>Your own scripts</th><td data-app="SaneClick (download)">Bash, AppleScript, Automator; test before save</td><td data-app="SaneClick (Mac App Store)">Not included</td><td data-app="iBoysoft MagicMenu"><span class="compound">User-built</span> items</td><td data-app="Service Station">AppleScript, JavaScript, Automator, Bash, shell</td></tr>
+                <tr><th>Copy text from image (OCR)</th><td data-app="SaneClick (download)">Yes</td><td data-app="SaneClick (Mac App Store)">Yes (Pro)</td><td data-app="iBoysoft MagicMenu">Not listed</td><td data-app="Service Station">Not listed</td></tr>
+                <tr><th>PDF tools</th><td data-app="SaneClick (download)">Images to PDF, split, PDF to images</td><td data-app="SaneClick (Mac App Store)">Yes (Pro)</td><td data-app="iBoysoft MagicMenu">Not listed</td><td data-app="Service Station">Not listed</td></tr>
+                <tr><th>Image conversion</th><td data-app="SaneClick (download)">Yes</td><td data-app="SaneClick (Mac App Store)">Yes (Pro)</td><td data-app="iBoysoft MagicMenu">JPG, PNG, WEBP (ImageConvert add-on)</td><td data-app="Service Station">Not listed</td></tr>
+                <tr><th>Extras</th><td data-app="SaneClick (download)">Hashing, archives, Git, JSON</td><td data-app="SaneClick (Mac App Store)">Batch rename, hashing</td><td data-app="iBoysoft MagicMenu">Uninstaller, duplicate finder, similar photos, compression, screen capture, new-file templates</td><td data-app="Service Station">Open Terminal, <span class="compound">smart-search</span> rules, network drives</td></tr>
+                <tr><th>Source code</th><td data-app="SaneClick (download)">Public (PolyForm Shield)</td><td data-app="SaneClick (Mac App Store)">Public (PolyForm Shield)</td><td data-app="iBoysoft MagicMenu">—</td><td data-app="Service Station">—</td></tr>
             </tbody>
         </table>
         </div>
@@ -527,17 +528,17 @@
         <h2>Which one fits you</h2>
         <div class="option-card">
             <h3>iBoysoft MagicMenu</h3>
-            <p>A broad toolkit: new-file templates, Copy To and Move To folders, quick-open items, plus an app uninstaller, duplicate file finder, similar-photo cleaner, compression and screen capture. It runs on Intel and Apple silicon Macs from High Sierra to the latest macOS, and supports iCloud-synced folders since version 4.2. It's $19.95 a year for one Mac or $59.95 for life, with a 7-day trial.</p>
+            <p>A broad toolkit: new-file templates, Copy To and Move To folders, <span class="compound">quick-open</span> items, plus an app uninstaller, duplicate file finder, <span class="compound">similar-photo</span> cleaner, compression and screen capture. It runs on Intel and Apple silicon Macs from High Sierra to the latest macOS, and supports <span class="compound">iCloud-synced</span> folders since version 4.2. It's $19.95 a year for one Mac or $59.95 for life, with a 7-day trial.</p>
         </div>
         <div class="option-card">
             <h3>Service Station</h3>
-            <p>A focused, sandboxed app that builds your own "Open with" menu of apps and scripts, with Finder smart-search rules to show items only for certain files. It runs AppleScript, JavaScript, Automator, Bash and shell scripts. The free version covers four rules and Pro is $14.99. Its most recent App Store update was version 2020.9 in December 2020.</p>
+            <p>A focused, sandboxed app that builds your own "Open with" menu of apps and scripts, with Finder <span class="compound">smart-search</span> rules to show items only for certain files. It runs AppleScript, JavaScript, Automator, Bash and shell scripts. The free version covers four rules and Pro is $14.99. Its most recent App Store update was version 2020.9 in December 2020.</p>
         </div>
         <div class="option-card winner-card">
             <h3>SaneClick</h3>
             <ul class="step-list">
                 <li><span class="icon icon-check">&#10003;</span> <div><strong>62 ready actions:</strong> Copy Text from Image, HEIC to JPG, Combine Images into PDF, Split PDF, resize and convert, Copy Path, Open in Terminal, Git and JSON tools.</div></li>
-                <li><span class="icon icon-check">&#10003;</span> <div><strong>Your own scripts:</strong> Bash, AppleScript or Automator, with file-type filters and a test run before you save.</div></li>
+                <li><span class="icon icon-check">&#10003;</span> <div><strong>Your own scripts:</strong> Bash, AppleScript or Automator, with <span class="compound">file-type</span> filters and a test run before you save.</div></li>
                 <li><span class="icon icon-check">&#10003;</span> <div><strong>On your Mac:</strong> files and script contents are never sent to SaneApps.</div></li>
                 <li><span class="icon icon-check">&#10003;</span> <div><strong>Pay once:</strong> $14.99 after a 14-day trial with everything included.</div></li>
             </ul>
@@ -549,21 +550,21 @@
         <section class="faq">
 <h2>Questions people ask</h2>
 <h3>What is a good alternative to Service Station for Mac?</h3>
-<p>Service Station is free for up to four rules, and Service Station Pro is a $14.99 in-app purchase. Its last update in the App Store was version 2020.9 in December 2020. SaneClick is $14.99 once after a 14-day trial, with 62 built-in Finder actions plus your own Bash, AppleScript or Automator scripts.</p>
+<p>Service Station is free for up to four rules, and Service Station Pro is a $14.99 in-app purchase. Its last update in the App Store was version 2020.9 in December 2020. SaneClick is $14.99 once after a 14-day trial, with 62 <span class="compound">built-in</span> Finder actions plus your own Bash, AppleScript or Automator scripts.</p>
 <h3>What is a good alternative to iBoysoft MagicMenu?</h3>
 <p>MagicMenu costs $19.95 a year for one Mac or $59.95 for a lifetime license, after a 7-day trial. It supports Intel Macs and macOS back to High Sierra and adds extras like an app uninstaller and duplicate finder. SaneClick is $14.99 once, needs macOS 14 on Apple silicon, and focuses on file actions such as text recognition, PDF tools and image conversion.</p>
-<h3>Can I add my own scripts to the Finder right-click menu?</h3>
-<p>Yes. Service Station runs AppleScript, JavaScript, Automator workflows and shell scripts. The SaneClick download from saneclick.com runs Bash, AppleScript and Automator actions and lets you test them on real files before saving. MagicMenu lets you add user-built items.</p>
-<h3>Which right-click app can copy text out of an image?</h3>
+<h3>Can I add my own scripts to the Finder <span class="compound">right-click</span> menu?</h3>
+<p>Yes. Service Station runs AppleScript, JavaScript, Automator workflows and shell scripts. The SaneClick download from saneclick.com runs Bash, AppleScript and Automator actions and lets you test them on real files before saving. MagicMenu lets you add <span class="compound">user-built</span> items.</p>
+<h3>Which <span class="compound">right-click</span> app can copy text out of an image?</h3>
 <p>SaneClick has a Copy Text from Image action that runs on your Mac. Neither MagicMenu's nor Service Station's page lists text recognition.</p>
-<h3>Is there a free way to customize the Mac right-click menu?</h3>
-<p>Yes. Apple's Automator and Shortcuts can add Quick Actions for free. Service Station is free for up to four rules, and the Mac App Store version of SaneClick is free with 13 built-in actions.</p>
+<h3>Is there a free way to customize the Mac <span class="compound">right-click</span> menu?</h3>
+<p>Yes. Apple's Automator and Shortcuts can add Quick Actions for free. Service Station is free for up to four rules, and the Mac App Store version of SaneClick is free with 13 <span class="compound">built-in</span> actions.</p>
 </section>
 
         <h2>Related guides</h2>
         <div class="related">
             <a href="how-to-open-files-in-vscode-from-finder-mac.html">Open files in VS Code</a>
-            <a href="how-to-add-scripts-finder-context-menu-mac.html">Add scripts to the right-click menu</a>
+            <a href="how-to-add-scripts-finder-context-menu-mac.html">Add scripts to the <span class="compound">right-click</span> menu</a>
             <a href="how-to-convert-images-right-click-mac.html">Convert HEIC to JPEG</a>
         </div>
     </article>
