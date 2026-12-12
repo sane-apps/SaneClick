@@ -1003,6 +1003,46 @@
 }
 </style>
 <style>@media(max-width:360px){#sane-sticky-cta .sane-sticky-cta__text{display:none}#sane-sticky-cta .sane-sticky-cta__actions{justify-content:space-around;width:100%;font-size:14px}}</style>
+    <style>
+        .brew-install {
+            display: flex;
+            align-items: center;
+            box-sizing: border-box;
+            width: fit-content;
+            max-width: 100%;
+            margin: 8px auto 0;
+            padding: 3px;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid #53617a;
+            border-radius: 12px;
+        }
+        .brew-install code {
+            min-width: 0;
+            padding: 12px 18px 12px 10px;
+            mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent);
+            white-space: nowrap;
+            overflow-x: auto;
+            font: 13px/20px ui-monospace, monospace;
+            text-align: left;
+            user-select: all;
+            -webkit-user-select: all;
+        }
+        .brew-install button {
+            flex: none;
+            min-height: 44px;
+            min-width: 72px;
+            padding: 0 8px;
+            border: 0;
+            border-radius: 8px;
+            background: #263c5c;
+            color: #eff6ff;
+            font: 600 14px system-ui, sans-serif;
+            cursor: pointer;
+        }
+        .brew-install button:hover { background: #34527e; }
+        .brew-install :focus-visible { outline: 2px solid #8adfff; outline-offset: -2px; }
+    </style>
 </head>
 <body>
     <div class="gradient-bg"></div>
@@ -1124,7 +1164,10 @@
             </div>
             </div>
             <p class="animate-in delay-5 hero-pricing-footer" style="color: var(--text-muted); font-size: 0.85rem; margin-top: var(--phi-sm); margin-bottom: 14px;">
-                <code style="background: var(--bg-card); padding: 4px 10px; border-radius: 6px; font-size: 0.82rem; border: 1px solid var(--border); color: var(--text-muted); cursor: pointer;" onclick="copyToClipboard(this)" title="Click to copy">brew install --cask sane-apps/tap/saneclick</code>
+                <span class="brew-install">
+                    <code tabindex="0" aria-label="Homebrew install command">brew install --cask sane-apps/tap/saneclick</code>
+                    <button type="button" aria-label="Copy Homebrew command" aria-live="polite">Copy</button>
+                </span>
             </p>
         </div>
     </section>
@@ -1778,5 +1821,32 @@
 function u(){var y=window.scrollY||0,h=window.innerHeight;var nearEnd=f&&f.getBoundingClientRect().top<h;var show=y>h*0.9&&!nearEnd;b.classList.toggle("is-visible",show);b.setAttribute("aria-hidden",show?"false":"true");b.querySelectorAll("a").forEach(function(a){a.tabIndex=show?0:-1})}
 window.addEventListener("scroll",u,{passive:true});window.addEventListener("resize",u);u();})();
 </script>
+    <script>
+        document.querySelectorAll('.brew-install button').forEach(button => {
+            const code = button.previousElementSibling;
+            let reset;
+            button.addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(code.textContent);
+                    button.textContent = 'Copied';
+                } catch {
+                    const range = document.createRange();
+                    range.selectNodeContents(code);
+                    const selection = window.getSelection();
+                    selection.removeAllRanges();
+                    selection.addRange(range);
+                    let copied = false;
+                    try { copied = document.execCommand('copy'); } catch {}
+                    button.textContent = copied ? 'Copied' : 'Selected';
+                }
+                button.setAttribute('aria-label', button.textContent + ' Homebrew command');
+                clearTimeout(reset);
+                reset = setTimeout(() => {
+                    button.textContent = 'Copy';
+                    button.setAttribute('aria-label', 'Copy Homebrew command');
+                }, 2400);
+            });
+        });
+    </script>
 </body>
 </html>
