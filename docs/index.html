@@ -932,15 +932,20 @@
         /* Hero demo: real screen capture of SaneClick in the Finder
            context menu (demo/saneclick-finder-demo.mp4). */
         .rc-demo { display: flex; justify-content: center; margin: 36px auto 6px; pointer-events: none; user-select: none; -webkit-user-select: none; }
-        .hero-watch-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(340px, .65fr); gap: 26px; align-items: start; max-width: 1220px; margin: 10px auto 10px; padding: 0 8px; }
+        .hero-watch-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(340px, .65fr); gap: 26px; align-items: start; max-width: 1220px; margin: 32px auto 10px; padding: 0 8px; }
         .hero { padding-top: 118px; }
         .hero h1 { margin-bottom: 14px; }
         .hero .subtitle { margin-bottom: 20px; }
         .hero .trust-badges { margin-bottom: 14px; font-size: 1.05rem; }
+        .hero-watch-video { min-width: 0; align-self: center; scroll-margin-top: 110px; }
+        .hero-watch-video .kicker { color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+        .hero-watch-video h2 { margin: 8px auto 12px; font: 600 clamp(1.65rem, 3vw, 2.25rem)/1.15 'Playfair Display', Georgia, serif; text-wrap: balance; }
+        .hero-watch-video .hook { max-width: 46ch; margin: 0 auto 20px; color: var(--text-secondary); line-height: 1.55; text-wrap: pretty; }
+        .hero-watch-video a { color: var(--accent); font-weight: 600; text-underline-offset: .2em; }
         .hero-watch-video video { width: 100%; aspect-ratio: 16/9; height: auto; background: #08080c; border-radius: 14px; border: 1px solid rgba(79, 143, 250, 0.35); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); display: block; }
         .hero-watch-video .watch-after { margin: 12px 0 0; font-size: 14.5px; color: var(--text-primary); text-align: center; }
         .hero-watch-grid .hero-pricing-grid { margin: 0 auto; }
-        @media (max-width: 940px) { .hero-watch-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 940px) { .hero-watch-grid { grid-template-columns: minmax(0, 1fr); padding: 0; } }
         .hero { overflow-x: clip; }
         .rc-video-wrap { position: relative; isolation: isolate; max-width: 560px; pointer-events: auto; }
         .rc-video-wrap::before { content: ''; position: absolute; inset: -8% -12%; background: radial-gradient(closest-side, rgba(79, 143, 250, 0.17), transparent 70%); border-radius: 50%; z-index: -1; }
@@ -1029,12 +1034,15 @@
 
             <!-- Hero: the pitch video front and center, pricing right beside it. -->
             <div class="hero-watch-grid animate-in delay-4" id="watch" style="scroll-margin-top: 110px;">
-                <div class="hero-watch-video">
+                <section class="hero-watch-video" id="dave" aria-labelledby="dave-title">
+                    <p class="kicker">Dave vs. the Maze</p>
+                    <h2 id="dave-title">One photo. Nine download buttons.</h2>
+                    <p class="hook">Dave just wanted a JPEG. With SaneClick, he can right-click the photo in Finder and choose Convert to JPEG.</p>
                     <video controls preload="none" poster="demo/saneclick-pitch-poster.jpg" playsinline width="1920" height="1080" aria-label="SaneClick pitch video: repetitive Finder chores, then a real screen capture of the right-click menu running Duplicate with Timestamp, the on-device feature set, and the one-time price">
                         <source src="demo/saneclick-pitch.mp4" type="video/mp4">
                     </video>
-                    <p class="watch-after">See it in 56 seconds: the real right-click menu, no mockups.</p>
-                </div>
+                    <p class="watch-after">Watch the 56-second Finder demo or <a href="/how-to-convert-images-right-click-mac">follow the HEIC to JPEG guide</a>.</p>
+                </section>
             <div class="hero-pricing-grid" id="pricing" style="max-width: 520px; grid-template-columns: 1fr; scroll-margin-top: 120px;">
                 <div class="pricing-card featured">
                     <p class="pricing-label">14-day free trial, then</p>
@@ -1060,38 +1068,8 @@
         </div>
     </section>
 
-    <!-- dave-story: Dave universe brand bible v1 (outputs/marketing/dave-universe/BRAND_BIBLE.md) -->
-    <style>
-.dave-story{background:#EEF2F8;color:#0C0D22;padding:64px 20px;margin:48px 0 0;font-family:inherit}
-.dave-story *{box-sizing:border-box}
-.dave-story .dave-inner{max-width:1040px;margin:0 auto;text-align:center}
-.dave-story .dave-kicker{display:inline-block;font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#1E2C59;background:#DCE5F0;border-radius:999px;padding:6px 14px;margin:0 0 12px}
-.dave-story h2{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.15;margin:0 0 32px;color:#0C0D22}
-.dave-story .dave-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;list-style:none;margin:0;padding:0}
-.dave-story .dave-panel{background:#F6F2E7;border:2px solid #1E2C59;border-radius:18px;padding:18px 16px 20px;display:flex;flex-direction:column;align-items:center}
-.dave-story .dave-art{height:230px;display:flex;align-items:flex-end;justify-content:center;gap:6px;margin-bottom:14px}
-.dave-story .dave-art img{max-height:230px;width:auto;height:auto}
-.dave-story .dave-art img.dave-cat{max-height:120px}
-.dave-story .dave-panel p{margin:0;font-size:1.02rem;line-height:1.45;color:#1E2C59}
-.dave-story .dave-num{font-weight:800;color:#FF7A66;margin-bottom:6px}
-.dave-story .dave-panel.dave-win{border-color:#FF7A66}
-@media (max-width:760px){.dave-story .dave-strip{grid-template-columns:1fr}.dave-story .dave-art{height:190px}.dave-story .dave-art img{max-height:190px}}
-</style>
-    <section class="dave-story" id="dave" aria-labelledby="dave-title">
-      <div class="dave-inner">
-        <p class="dave-kicker">Dave vs the Maze</p>
-        <h2 id="dave-title">Right-click. Done.</h2>
-        <ol class="dave-strip">
-          <li class="dave-panel"><div class="dave-art"><img src="/images/dave/dave-keen.webp" alt="Dave, keen, thumbs up" loading="lazy" decoding="async"></div><div class="dave-num">1</div><p>Dave wanted to do one small thing to one file.</p></li>
-          <li class="dave-panel"><div class="dave-art"><img src="/images/dave/dave-hypno.webp" alt="Dave, hypnotised" loading="lazy" decoding="async"></div><div class="dave-num">2</div><p>He is now on a website with nine download buttons.</p></li>
-          <li class="dave-panel dave-win"><div class="dave-art"><img src="/images/dave/dave-calm.webp" alt="Dave, calm" loading="lazy" decoding="async"><img src="/images/dave/mr-sane-paw.webp" alt="Mr. Sane the cat, monocle on, one paw raised" loading="lazy" decoding="async" class="dave-cat"></div><div class="dave-num">3</div><p>Mr. Sane puts a paw on the Finder menu. The actions Dave actually uses, one right-click away.</p></li>
-        </ol>
-      </div>
-    </section>
-
-
     <!-- Raw capture: the unedited right-click loop (muted autoplay; guarded by the site's reduced-motion JS) -->
-    <section id="raw-capture" style="padding: 72px 0 10px; scroll-margin-top: 110px; overflow-x: clip;">
+    <section id="raw-capture" style="padding: 0 0 10px; scroll-margin-top: 110px; overflow-x: clip;">
         <style>
             #raw-capture .watch-wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; text-align: center; }
             #raw-capture .watch-kicker { font-size: 14px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
