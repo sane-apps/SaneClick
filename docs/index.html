@@ -1025,6 +1025,7 @@ a[data-cta="cross_sell_saneapps_hub"],.hero a[href*="ref=website-hero"]:not(.btn
         #faq details { margin-top: 8px; }
         #faq summary { padding: 12px 16px; }
     </style>
+  <link rel="preload" as="image" href="/films/d9cb5269/9x16.webp" media="(max-width:600px) and (orientation:portrait)" fetchpriority="high">
 </head>
 <body>
     <div class="gradient-bg"></div>
@@ -1077,11 +1078,11 @@ a[data-cta="cross_sell_saneapps_hub"],.hero a[href*="ref=website-hero"]:not(.btn
             </div>
 
             </div><div class="dave-film" id="watch">
-  <video controls playsinline preload="none" poster="/films/d9cb5269/16x9.jpg" aria-label="Dave vs. The Maze. Dave needs one JPEG. See how he converts a photo with SaneClick in Finder.">
+  <video controls playsinline preload="none" aria-label="Dave vs. The Maze. Dave needs one JPEG. See how he converts a photo with SaneClick in Finder.">
     <source media="(max-width:600px) and (orientation:portrait)" src="/films/d9cb5269/9x16.mp4" type="video/mp4">
     <source src="/films/d9cb5269/16x9.mp4" type="video/mp4">
   </video>
-  <button hidden class="film-cover" type="button" aria-label="Play Dave vs. The Maze · 47 seconds">
+  <button hidden class="film-cover" type="button">
     <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38" fill="#071329" fill-opacity=".85" stroke="currentColor" stroke-width="3"/><path fill="currentColor" d="M32 23L59 40L32 57Z"/></svg>
     <strong>Does this seem familiar?<small>Watch · 47 sec</small></strong>
   </button>
@@ -1094,7 +1095,7 @@ a[data-cta="cross_sell_saneapps_hub"],.hero a[href*="ref=website-hero"]:not(.btn
   const portrait = matchMedia(video.querySelector('source').media);
   function reset() {
     video.controls = false;
-    video.poster = '/films/d9cb5269/' + (portrait.matches ? '9x16' : '16x9') + '.jpg';
+    video.poster = '/films/d9cb5269/' + (portrait.matches ? '9x16.webp' : '16x9.jpg');
     cover.hidden = false;
   }
   reset();
