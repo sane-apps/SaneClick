@@ -1066,7 +1066,7 @@ a[data-cta="cross_sell_saneapps_hub"],.hero a[href*="ref=website-hero"]:not(.btn
 
     <section class="hero">
         <div class="container">
-            <div class="film-lead" id="dave"><div><p class="film-tag">SaneClick for Mac</p><h1 class="animate-in delay-2">62 right-click actions <em>in Finder</em></h1>
+            <div class="film-lead" id="dave"><div><p class="film-tag">SaneClick for Mac</p><h1 class="animate-in delay-2">62 right-click actions <em>in Finder</em></h1><p class="see-all-actions" style="margin:6px 0 14px;font-weight:700"><a href="#all-actions" style="color:#7fd4ff;text-underline-offset:4px">See all 62 actions &rarr;</a></p>
             <p class="subtitle animate-in delay-3">Convert HEIC photos to JPEG, copy text from screenshots or run your own scripts. Works on Apple silicon Macs with macOS 14 or later.</p>
 
             <div id="pricing" class="animate-in delay-4" style="scroll-margin-top:120px; margin: 12px auto 14px; text-align: center;">
@@ -1171,6 +1171,23 @@ a[data-cta="cross_sell_saneapps_hub"],.hero a[href*="ref=website-hero"]:not(.btn
         </div>
     </section>
 
+    <!-- 14 Dec 2026: the full list of the 62 actions, from the shipping v1.3.6 build (owner: the 62 were never listed) -->
+    <section class="all-actions" id="all-actions" style="scroll-margin-top: 110px;">
+        <div class="container">
+            <h2 class="section-title reveal">All 62 actions</h2>
+            <p class="all-actions-lede">Every action in the direct download, straight from the app. Turn on the ones you want and they appear in your Finder right-click menu. You can add your own scripts too.</p>
+            <div class="all-actions-grid"><div class="all-actions-group"><h3>Everyday files <span>14</span></h3><ul><li>Copy Path</li><li>Copy Filename</li><li>Open in Terminal</li><li>New Text File</li><li>Show Hidden Files</li><li>Delete .DS_Store Files</li><li>Duplicate with Timestamp</li><li>Get File Info</li><li>Reveal in Finder</li><li>Make Executable</li><li>Copy as File URL</li><li>Copy Filename without Extension</li><li>Copy Parent Folder Path</li><li>Copy as Markdown Link</li></ul></div><div class="all-actions-group"><h3>Organize folders <span>9</span></h3><ul><li>Move to Folder...</li><li>Create Folder from Selection</li><li>Flatten Folder</li><li>Remove Empty Folders</li><li>Organize by Extension</li><li>Organize by Date</li><li>Rename with Sequence</li><li>Lowercase Filenames</li><li>Replace Spaces with Underscores</li></ul></div><div class="all-actions-group"><h3>Images and PDFs <span>15</span></h3><ul><li>Copy Text from Image</li><li>Save Text from Image</li><li>HEIC to JPEG</li><li>Combine Images into PDF</li><li>Split PDF into Pages</li><li>PDF to Images</li><li>Convert to PNG</li><li>Convert to JPEG</li><li>Resize 50%</li><li>Resize to 1920px</li><li>Create Thumbnail (256px)</li><li>Remove Photo Info</li><li>Get Image Dimensions</li><li>Rotate 90° Clockwise</li><li>Create @2x Copy</li></ul></div><div class="all-actions-group"><h3>Power tools <span>12</span></h3><ul><li>MD5 Hash</li><li>SHA256 Hash</li><li>Create SHA256 File</li><li>Compress to ZIP</li><li>Extract ZIP Here</li><li>Create TAR.GZ</li><li>Extract TAR.GZ Here</li><li>Lock File</li><li>Unlock File</li><li>Secure Delete</li><li>View Raw Data</li><li>Force Close Apps Using File</li></ul></div><div class="all-actions-group"><h3>For developers <span>12</span></h3><ul><li>Git Init</li><li>Open in VS Code</li><li>Open in Cursor</li><li>Open in Xcode</li><li>Run npm install</li><li>Format JSON</li><li>Minify JSON</li><li>Generate UUID</li><li>Base64 Encode</li><li>Count Lines of Code</li><li>Create .gitignore</li><li>Start Python Server</li></ul></div></div>
+        </div>
+    </section>
+    <style>
+    .all-actions { padding: 40px 0 60px; }
+    .all-actions-lede { text-align: center; max-width: 62ch; margin: 0 auto 28px; opacity: .85; }
+    .all-actions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 18px; }
+    .all-actions-group { border: 1px solid rgba(127,127,127,.3); border-radius: 16px; padding: 18px 20px; }
+    .all-actions-group h3 { font-size: 1.05rem; margin: 0 0 10px; display: flex; justify-content: space-between; gap: 8px; }
+    .all-actions-group h3 span { opacity: .6; font-weight: 600; }
+    .all-actions-group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: .95rem; }
+    </style>
     <section class="faq-section" id="faq">
         <details class="container">
             <summary>Questions about SaneClick</summary>
