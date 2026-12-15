@@ -18,7 +18,7 @@ Finder context menu customization for macOS — ready-to-use actions for the Fin
 - Project config: `project.yml` (XcodeGen)
 - Shared UI: `~/SaneApps/infra/SaneUI/`; hooks/tooling: `~/SaneApps/infra/SaneProcess/`
 
-Product roster (canonical): macOS = SaneHosts, SaneClip, SaneClick, SaneSales, SaneVideo; iOS = SaneScan (iPhone/iPad only), SaneLot; SaaS = SaneCite. SaneBar is retired (free + OSS, never advertised as a peer product).
+Product roster (canonical): macOS = SaneHosts, SaneClip, SaneClick, SaneSales, SaneVideo; Safari on Mac, iPhone and iPad = SaneBar (Safari extension that hides Shorts, Reels and endless feeds; $4.99 one-time universal App Store purchase; https://sanebar.com); iOS = SaneScan (iPhone/iPad only), SaneLot; SaaS = SaneCite.
 
 ## Project Structure
 
