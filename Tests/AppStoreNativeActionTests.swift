@@ -61,6 +61,9 @@ struct AppStoreNativeActionTests {
         #expect(throws: (any Error).self) {
             try AppStoreNativeActionExecutor.execute(.flattenFolder, paths: [bundle.path])
         }
+        #expect(throws: (any Error).self) {
+            try AppStoreNativeActionExecutor.execute(.flattenFolder, paths: [contents.path])
+        }
         #expect(try Data(contentsOf: file) == Data("package".utf8))
     }
 

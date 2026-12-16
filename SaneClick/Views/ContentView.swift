@@ -439,7 +439,7 @@ struct ContentView: View {
                         .font(.system(size: 13, weight: .semibold))
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(.saneAccent)
+                .tint(.saneAccentDeep)
             }
             .padding(.top, 8)
         }

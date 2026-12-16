@@ -85,7 +85,7 @@ struct ScriptLibraryView: View {
                 dismiss()
             }
             .buttonStyle(.borderedProminent)
-            .tint(.saneAccent)
+            .tint(.saneAccentDeep)
         }
         .padding()
     }
@@ -375,7 +375,7 @@ struct ScriptLibraryView: View {
                                     .font(.system(size: 13, weight: .semibold))
                             }
                             .buttonStyle(.borderedProminent)
-                            .tint(.saneAccent)
+                            .tint(.saneAccentDeep)
                         }
                     }
                 } else {

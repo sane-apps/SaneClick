@@ -1,5 +1,6 @@
 import AppKit
 import CryptoKit
+import Darwin
 import Foundation
 
 enum AppStoreNativeAction: String, CaseIterable {
@@ -405,6 +406,13 @@ enum AppStoreNativeActionExecutor {
         guard attributes.isDirectory == true, attributes.isPackage == false, attributes.isSymbolicLink != true else {
             throw ScriptError.executionFailed("Choose a regular folder, not an app, package or link.")
         }
+        var ancestor = rootURL.resolvingSymlinksInPath()
+        while ancestor.path != "/" {
+            if NSWorkspace.shared.isFilePackage(atPath: ancestor.path) {
+                throw ScriptError.executionFailed("Choose a folder outside an app or document package.")
+            }
+            ancestor.deleteLastPathComponent()
+        }
         let nestedFiles = try collectNestedRegularFiles(in: rootURL)
         var moved = 0
 
@@ -494,7 +502,7 @@ enum AppStoreNativeActionExecutor {
             for source in ordered {
                 let temporary = uniqueDestinationURL(
                     in: source.deletingLastPathComponent(),
-                    preferredName: "SaneClick-Recover-\(UUID().uuidString)",
+                    preferredName: "SaneClick-Recover-\(source.deletingPathExtension().lastPathComponent)",
                     pathExtension: source.pathExtension
                 )
                 try move(source, temporary)
@@ -680,9 +688,10 @@ enum AppStoreNativeActionExecutor {
         for directoryURL in directories where directoryURL != rootURL {
             let values = try directoryURL.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey, .isSymbolicLinkKey])
             guard values.isDirectory == true, values.isPackage == false, values.isSymbolicLink != true else { continue }
-            let contents = try FileManager.default.contentsOfDirectory(at: directoryURL, includingPropertiesForKeys: nil)
-            if contents.isEmpty {
-                try FileManager.default.removeItem(at: directoryURL)
+            // The kernel checks emptiness atomically. Never recursively remove a folder during cleanup.
+            _ = directoryURL.withUnsafeFileSystemRepresentation { path in
+                guard let path else { return Int32(-1) }
+                return Darwin.rmdir(path)
             }
         }
     }

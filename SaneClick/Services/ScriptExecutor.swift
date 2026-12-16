@@ -258,7 +258,11 @@ final class ScriptExecutor: @unchecked Sendable {
                             if self.currentLicenseService().hasExpiredProTrial {
                                 WindowActionStorage.shared.showMainWindow()
                             }
-                            Self.lastResult = .failure(scriptName: script.name, error: "This action requires a SaneClick purchase.")
+                            let failure = ScriptExecutionResult.failure(scriptName: script.name, error: "This action requires a SaneClick purchase. Open Settings > License to buy or restore it.")
+                            Self.lastResult = failure
+                            #if APP_STORE
+                                ResultWindowPresenter.shared.present(failure)
+                            #endif
                             NotificationCenter.default.post(name: Self.executionCompletedNotification, object: nil)
                         }
                         return
@@ -395,7 +399,7 @@ final class ScriptExecutor: @unchecked Sendable {
             // Finder may be the only visible app, and notification delivery is optional.
             if !result.success { return .window(result.error ?? "The action could not be completed.") }
         #endif
-        switch script.outputMode {
+        return switch script.outputMode {
         case .standard:
             // Keep today's behavior: scripts that raise their own notification
             // (display notification / osascript -e) stay silent so we don't

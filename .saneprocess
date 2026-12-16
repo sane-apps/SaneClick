@@ -187,7 +187,7 @@ appstore:
 
       Business model: The app includes 13 actions. A one-time App Store purchase adds 24 more actions. There is no external checkout and no license key; everything is handled by the App Store.
 
-      To reach the optional Full Access purchase, open SaneClick, go to Settings > License (the Buy SaneClick / Restore Purchases path), or tap any locked paid action (such as Copy Text from Image in the Images and Media submenu); either route shows the App Store in-app purchase prompt. Image, text, and PDF actions create a new file next to the original or copy to the clipboard. No subscription or account is required, and no login, sign-in, API key, password, or other credentials are needed to review the app.
+      To reach the optional Full Access purchase, open SaneClick, go to Settings > License (the Buy SaneClick / Restore Purchases path), or tap any locked paid action (such as Copy Text from Image in the Images and Media submenu); on the upgrade sheet, choose Buy SaneClick to open the App Store purchase prompt. Image, text, and PDF actions create a new file next to the original or copy to the clipboard. No subscription or account is required, and no login, sign-in, API key, password, or other credentials are needed to review the app.
   iap:
     display_name: "SaneClick Full Access"
     price_usd: 9.99
