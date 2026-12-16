@@ -11,7 +11,7 @@ private final class MenuActionTarget: NSObject {
 
 @MainActor
 struct AppStoreReviewGuardrailTests {
-    private let everythingBundleSaneUIRevision = "98f620a1d90c72cd13c9bb1c7c7b13a490d1953f"
+    private let everythingBundleSaneUIRevision = "2c85bc4696e9a95efcbb05091b76820fe9bd67fb"
 
     @Test("Everything Bundle entitlement uses the pinned SaneUI policy")
     func everythingBundleEntitlementUsesPinnedSaneUIPolicy() throws {
