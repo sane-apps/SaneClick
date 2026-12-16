@@ -131,7 +131,7 @@ struct ContentView: View {
             Section {
                 QuickActionRow(
                     title: "Try in Finder",
-                    subtitle: "Check setup and make a dated copy",
+                    subtitle: "Try a dated copy",
                     icon: "cursorarrow.click.2",
                     color: .saneAccent
                 ) {

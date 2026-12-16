@@ -1567,7 +1567,7 @@
 			repositoryURL = "https://github.com/sane-apps/SaneUI.git";
 			requirement = {
 				kind = revision;
-				revision = f0199d2ca48d32baa334bdf28e8ef6787c46d014;
+				revision = af3255f063b8b90037987bafdc7d91319bb00b05;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

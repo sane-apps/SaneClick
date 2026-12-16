@@ -100,7 +100,7 @@ cd SaneClick
 # Build + test (preferred)
 ./scripts/SaneMaster.rb verify
 
-# Launch with logs (builds, installs, streams the app log)
+# Start test mode
 ./scripts/SaneMaster.rb test_mode
 ```
 SaneMaster runs XcodeGen when needed; only run `xcodegen generate` manually if you add files and want to refresh immediately.
@@ -108,6 +108,8 @@ SaneMaster runs XcodeGen when needed; only run `xcodegen generate` manually if y
 ### First Launch
 
 On first launch, follow the setup screen to enable the Finder extension, then start the free 14-day trial or enter a license key. In the main window, use **Browse Library** to choose actions and **Manage Folders** to choose where SaneClick appears in Finder.
+
+Choose **Try in Finder** to create Draft.txt in a new sample folder. Right-click it and choose **Duplicate with Timestamp**. Check the copy, then preview batch rename.
 
 ### Enable the Extension
 
@@ -119,7 +121,7 @@ On first launch, follow the setup screen to enable the Finder extension, then st
 
 Check extension status in **Settings > General**:
 - **Green** = Active and working
-- **Orange** = Enabled but Finder needs restart (use the "Restart Finder" button)
+- **Orange** = Finder has not confirmed the extension yet. Choose **Try in Finder** and **Check Again**. Use **Restart Finder** on direct builds or **How to Relaunch** in the Store edition.
 - **Red** = Disabled — enable in System Settings
 
 Library toggles do nothing until Settings > General shows Extension Active — check the badge first when actions don't appear in Finder.
