@@ -1559,7 +1559,7 @@
 			repositoryURL = "https://github.com/sparkle-project/Sparkle";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 2.9.4;
+				minimumVersion = 2.9.6;
 			};
 		};
 		AF778DBEAA6553F8AC1165A8 /* XCRemoteSwiftPackageReference "SaneUI" */ = {

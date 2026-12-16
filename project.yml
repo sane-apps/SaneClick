@@ -14,7 +14,7 @@ options:
 packages:
   Sparkle:
     url: https://github.com/sparkle-project/Sparkle
-    from: 2.9.4
+    from: 2.9.6
   SaneUI:
     url: https://github.com/sane-apps/SaneUI.git
     revision: 2c70c1cc161e8f063b4277cfe8fbbd7de9f4e73d
