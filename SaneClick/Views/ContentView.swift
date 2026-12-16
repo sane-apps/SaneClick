@@ -12,6 +12,7 @@ struct ContentView: View {
     @Environment(MonitoredFolderService.self) private var monitoredFolderService
     @State private var selectedCategory: ScriptLibrary.ScriptCategory? = .universal
     @State private var showLibrary = false
+    @State private var showFinderGuide = false
     @State private var showCustomScriptEditor = false
     @State private var showCustomActionsManager = false
     @State private var showMoreOptions = false
@@ -32,6 +33,12 @@ struct ContentView: View {
         .frame(minWidth: 800, minHeight: 500)
         .navigationTitle("SaneClick")
         .saneWindowContentSize(CGSize(width: 1040, height: 720), hugging: false)
+        .sheet(isPresented: $showFinderGuide) {
+            FinderWalkthrough(licenseService: licenseService)
+                .environment(scriptStore)
+                .environment(monitoredFolderService)
+                .preferredColorScheme(.dark)
+        }
         .sheet(isPresented: $showLibrary) {
             ScriptLibraryView(licenseService: licenseService)
                 .environment(scriptStore)
@@ -122,7 +129,16 @@ struct ContentView: View {
         List(selection: $selectedCategory) {
             // Quick Actions section
             Section {
-                // Primary action: Browse Library
+                QuickActionRow(
+                    title: "Try in Finder",
+                    subtitle: "Check setup and make a dated copy",
+                    icon: "cursorarrow.click.2",
+                    color: .saneAccent
+                ) {
+                    showFinderGuide = true
+                }
+                .accessibilityIdentifier("openFinderGuide")
+
                 QuickActionRow(
                     title: "Browse Library",
                     subtitle: librarySubtitle,
@@ -136,7 +152,9 @@ struct ContentView: View {
                     if !licenseService.isPro {
                         QuickActionRow(
                             title: "Buy SaneClick",
-                            subtitle: "Get 24 more built-in file actions • \(licenseService.displayPriceLabel) once",
+                            subtitle: licenseService.usesAppStorePurchase && licenseService.appStoreDisplayPrice == nil
+                                ? "Get 24 more built-in file actions"
+                                : "Get 24 more built-in file actions • \(licenseService.displayPriceLabel) once",
                             icon: "lock.open.fill",
                             color: .saneAccent
                         ) {
@@ -424,24 +442,6 @@ struct ContentView: View {
                     }
                 )
             }
-
-            HStack {
-                Text("\(libraryScripts.count) scripts included with SaneClick")
-                    .font(.subheadline)
-                    .foregroundStyle(Color.white.opacity(0.9))
-
-                Spacer()
-
-                Button {
-                    proUpsellFeature = proFeatureForCategory(category)
-                } label: {
-                    Label("Buy SaneClick — \(licenseService.displayPriceLabel)", systemImage: "lock.fill")
-                        .font(.system(size: 13, weight: .semibold))
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(.saneAccentDeep)
-            }
-            .padding(.top, 8)
         }
     }
 

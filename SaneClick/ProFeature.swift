@@ -17,10 +17,10 @@ enum ProFeature: String, ProFeatureDescribing, CaseIterable {
 
     var featureDescription: String {
         switch self {
-        case .codingScripts: "12 developer tools for coding workflows"
-        case .imageScripts: "15 scripts for image resizing, conversion, and editing"
-        case .advancedScripts: "12 power tools for compression, hashing, and system tasks"
-        case .organizationScripts: "9 scripts for sorting, renaming, and file management"
+        case .codingScripts: "\(ScriptLibrary.availableScripts(for: .developer).count) developer tools for working with source files in Finder."
+        case .imageScripts: "\(ScriptLibrary.availableScripts(for: .designer).count) actions to resize images, convert HEIC photos to JPEG and extract text."
+        case .advancedScripts: "\(ScriptLibrary.availableScripts(for: .powerUser).count) actions including SHA256 and MD5 checksums to compare files."
+        case .organizationScripts: "\(ScriptLibrary.availableScripts(for: .organization).count) actions to number a batch of files, sort by date or group by file type."
         case .scriptEditor: "Create your own custom Finder scripts"
         case .importExport: "Share and back up your script collection"
         }

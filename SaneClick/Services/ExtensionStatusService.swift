@@ -1,4 +1,6 @@
+import FinderSync
 import Foundation
+import os
 #if canImport(SwiftUI)
     import SwiftUI
 #endif
@@ -36,12 +38,36 @@ enum ExtensionStatusService {
         }
     }
 
-    /// Check if the extension is registered and enabled
     static func isExtensionEnabled() -> Bool {
-        guard let output = pluginKitOutput() else {
-            return false
+        #if !APP_STORE
+            if let output = pluginKitOutput(), parsePluginKitEnabled(output) { return true }
+        #endif
+        return FIFinderSyncController.isExtensionEnabled
+    }
+
+    /// A registered extension may not be serving Finder yet. The sandbox cannot
+    /// query other processes. Ask the extension directly and bound the wait.
+    static func liveStatus() async -> ExtensionStatus {
+        let center = DistributedNotificationCenter.default()
+        let answered = OSAllocatedUnfairLock(initialState: false)
+        let observer = center.addObserver(forName: FinderExtensionProbe.response, object: nil, queue: .main) { _ in
+            answered.withLock { $0 = true }
         }
-        return parsePluginKitEnabled(output)
+        defer { center.removeObserver(observer) }
+        center.postNotificationName(FinderExtensionProbe.request, object: nil, userInfo: nil, deliverImmediately: true)
+        try? await Task.sleep(for: .milliseconds(600))
+        return resolvedStatus(enabled: isExtensionEnabled(), responded: answered.withLock { $0 })
+    }
+
+    static func resolvedStatus(enabled: Bool, responded: Bool) -> ExtensionStatus {
+        if responded { return .active }
+        if enabled { return .enabledNotRunning }
+        #if APP_STORE
+            // FinderSync has reported false while enabled. Avoid a false denial.
+            return .unconfirmed
+        #else
+            return .disabled
+        #endif
     }
 
     /// pgrep pattern for the extension process. The bracket form matches
@@ -70,22 +96,14 @@ enum ExtensionStatusService {
                 return false
             }
         #else
-            return true
+            // Synchronous callers have no live probe result.
+            return false
         #endif
     }
 
     /// Combined status check
     static func checkStatus() -> ExtensionStatus {
-        let enabled = isExtensionEnabled()
-        let running = isExtensionRunning()
-
-        if enabled, running {
-            return .active
-        } else if enabled, !running {
-            return .enabledNotRunning
-        } else {
-            return .disabled
-        }
+        resolvedStatus(enabled: isExtensionEnabled(), responded: isExtensionRunning())
     }
 
     #if canImport(SwiftUI)
@@ -99,6 +117,7 @@ enum ExtensionStatusService {
 enum ExtensionStatus: Equatable {
     case active // Enabled and running
     case enabledNotRunning // Enabled but Finder hasn't loaded it yet
+    case unconfirmed
     case disabled // Not enabled in System Settings
 
     var isUsable: Bool {
@@ -111,6 +130,8 @@ enum ExtensionStatus: Equatable {
             "Extension Active"
         case .enabledNotRunning:
             "Extension Enabled (Restart Finder)"
+        case .unconfirmed:
+            "Check Finder Settings"
         case .disabled:
             "Extension Disabled"
         }
@@ -122,7 +143,7 @@ enum ExtensionStatus: Equatable {
             "checkmark.circle.fill"
         case .enabledNotRunning:
             "clock.fill"
-        case .disabled:
+        case .unconfirmed, .disabled:
             "exclamationmark.triangle.fill"
         }
     }
@@ -131,7 +152,7 @@ enum ExtensionStatus: Equatable {
         switch self {
         case .active:
             "green"
-        case .enabledNotRunning:
+        case .enabledNotRunning, .unconfirmed:
             "orange"
         case .disabled:
             "red"

@@ -198,3 +198,41 @@ struct ExtensionStatusTests {
         #expect(workflowError.errorDescription?.contains("/path/to/workflow") == true)
     }
 }
+
+struct FinderWalkthroughTests {
+    @Test("Registration alone never means the live extension is responding")
+    func distinguishesRegistrationAndResponse() {
+        #expect(ExtensionStatusService.resolvedStatus(enabled: true, responded: false) == .enabledNotRunning)
+        #expect(ExtensionStatusService.resolvedStatus(enabled: true, responded: true) == .active)
+        #expect(ExtensionStatusService.resolvedStatus(enabled: false, responded: true) == .active)
+        #if APP_STORE
+            #expect(ExtensionStatusService.resolvedStatus(enabled: false, responded: false) == .unconfirmed)
+        #else
+            #expect(ExtensionStatusService.resolvedStatus(enabled: false, responded: false) == .disabled)
+        #endif
+    }
+
+    @Test("Sample verifies a genuine timestamped copy and preserves existing files")
+    func datedSample() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let existing = directory.appendingPathComponent("Draft.txt")
+        try Data("Customer file".utf8).write(to: existing)
+        let sample = try FinderSample.create(in: directory)
+        let second = try FinderSample.create(in: directory)
+        #expect(sample.file != second.file)
+        #expect(try sample.verifiedCopy() == nil)
+        _ = try AppStoreNativeActionExecutor.execute(.duplicateWithTimestamp, paths: [sample.file.path])
+        let result = try sample.verifiedCopy()
+        let duplicate = try #require(result)
+        #expect(duplicate != sample.file)
+        #expect(try Data(contentsOf: existing) == Data("Customer file".utf8))
+        #expect(try second.verifiedCopy() == nil)
+        try Data("modified".utf8).write(to: duplicate)
+        #expect(try sample.verifiedCopy() == nil)
+        try FileManager.default.removeItem(at: duplicate)
+        try FileManager.default.createSymbolicLink(at: duplicate, withDestinationURL: sample.file)
+        #expect(try sample.verifiedCopy() == nil)
+    }
+}

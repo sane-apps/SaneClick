@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		0227BF1EF92C137AF9F4E394 /* ProFeature.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7561E69DFD12512C70D2215B /* ProFeature.swift */; };
+		04E7BFF7F307F35DCFEAE755 /* FinderWalkthrough.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FBB16375FE2F8A04ABE48EE /* FinderWalkthrough.swift */; };
 		069D968637A1F3C0CFF84CF7 /* ScriptStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73CAB9648AF325258DC7FE8E /* ScriptStore.swift */; };
 		09CF4C3970618994C1F4AD74 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = DCCDF70371884D3762E05659 /* Sparkle */; };
 		0D111DBAB50E53218731BCAB /* CategoryEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 901F888200D7C1EC63210408 /* CategoryEditorView.swift */; };
@@ -58,6 +59,7 @@
 		A32EFFBFF6ED1304526BF32F /* SaneClickApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2315CC9340FA3A69BDDE3F79 /* SaneClickApp.swift */; };
 		A4AFD157125E508753899D83 /* ProFeature.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7561E69DFD12512C70D2215B /* ProFeature.swift */; };
 		A726DD3ADC8BE00D7F72AB8B /* AppStoreNativeActionExecutor+Media.swift in Sources */ = {isa = PBXBuildFile; fileRef = C548100027AB773FDCB99108 /* AppStoreNativeActionExecutor+Media.swift */; };
+		A79EA93F9825BC4178CD6998 /* FinderWalkthrough.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FBB16375FE2F8A04ABE48EE /* FinderWalkthrough.swift */; };
 		A835726077778654601A5DF6 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C430CF1913F9F056D1C42FD1 /* ContentView.swift */; };
 		ABE641DDFB2FA603A3BF14BD /* ExtensionStatusService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C3B0C60BE7EF0BF925BB1F9 /* ExtensionStatusService.swift */; };
 		AD2450C8572F6E5827CA4DE9 /* DefaultScripts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B2E8E4ABE26901E187A3D14 /* DefaultScripts.swift */; };
@@ -153,6 +155,7 @@
 		11DA736E2B86067B4ED7B3EF /* AppStoreNativeActionMediaTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStoreNativeActionMediaTests.swift; sourceTree = "<group>"; };
 		1306B2DA996D2CA07D8026B4 /* CategoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryTests.swift; sourceTree = "<group>"; };
 		19D6A7A87549AA85929FF95A /* UpdateService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateService.swift; sourceTree = "<group>"; };
+		1FBB16375FE2F8A04ABE48EE /* FinderWalkthrough.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderWalkthrough.swift; sourceTree = "<group>"; };
 		2315CC9340FA3A69BDDE3F79 /* SaneClickApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaneClickApp.swift; sourceTree = "<group>"; };
 		2C3B0C60BE7EF0BF925BB1F9 /* ExtensionStatusService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionStatusService.swift; sourceTree = "<group>"; };
 		33D5A8C9C025AE4FA559E7A8 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -235,6 +238,7 @@
 			children = (
 				901F888200D7C1EC63210408 /* CategoryEditorView.swift */,
 				C430CF1913F9F056D1C42FD1 /* ContentView.swift */,
+				1FBB16375FE2F8A04ABE48EE /* FinderWalkthrough.swift */,
 				037A92156BFEE353DE83DB29 /* ImportExportView.swift */,
 				084DB13A206B60DA377939D4 /* SaneSparkleRow.swift */,
 				A0292252BEA20E38AA9D5AD5 /* ScriptEditorView.swift */,
@@ -589,6 +593,7 @@
 				FAED3702C92DCECD0123044B /* DirectDistributionSupport.swift in Sources */,
 				ABE641DDFB2FA603A3BF14BD /* ExtensionStatusService.swift in Sources */,
 				96FF0C54A60D14A759E109CB /* FinderControl.swift in Sources */,
+				A79EA93F9825BC4178CD6998 /* FinderWalkthrough.swift in Sources */,
 				D2804ED379719BFC7420BA98 /* ImportExportView.swift in Sources */,
 				4158A3FE5FD6BA942AA6ADE7 /* MenuBarController.swift in Sources */,
 				8F04B14A86B9911E8790F68D /* MonitoredFolderService.swift in Sources */,
@@ -623,6 +628,7 @@
 				300E8E5181F1B20D980FFEE1 /* DirectDistributionSupport.swift in Sources */,
 				3AA1657E2507EC25CA62B705 /* ExtensionStatusService.swift in Sources */,
 				C783F29A466DD724C8040AC0 /* FinderControl.swift in Sources */,
+				04E7BFF7F307F35DCFEAE755 /* FinderWalkthrough.swift in Sources */,
 				2FE77C4D19704C748426146B /* ImportExportView.swift in Sources */,
 				208F9AF07BD57E545DFA327C /* MenuBarController.swift in Sources */,
 				B863B7721AC91FC4A31AD179 /* MonitoredFolderService.swift in Sources */,

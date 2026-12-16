@@ -759,7 +759,7 @@ struct AppPreferencesTests {
         ]
         for (feature, category, categoryName) in pairs {
             #expect(category.rawValue == categoryName, "Pairing drifted for \(feature.rawValue)")
-            let expected = ScriptLibrary.scripts(for: category).count
+            let expected = ScriptLibrary.availableScripts(for: category).count
             let leadingNumber = Int(feature.featureDescription.prefix { $0.isNumber })
             #expect(
                 leadingNumber == expected,

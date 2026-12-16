@@ -18,6 +18,12 @@ struct MonitoredFolder: Codable, Identifiable, Hashable {
     }
 }
 
+enum FinderExtensionProbe {
+    // Sandboxed senders may only post the name. No file paths or user data.
+    static let request = Notification.Name("com.saneclick.finderProbe")
+    static let response = Notification.Name("com.saneclick.finderReady")
+}
+
 enum SaneClickSharedDefaults {
     static let showOpenMainWindowMenuItemKey = "showOpenMainWindowMenuItem"
     static let foldersInRightClickMenuKey = "foldersInRightClickMenu"

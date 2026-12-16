@@ -53,6 +53,13 @@ class FinderSync: FIFinderSync {
 
         reloadMonitoredFolders()
 
+        DistributedNotificationCenter.default().addObserver(
+            self,
+            selector: #selector(answerProbe),
+            name: FinderExtensionProbe.request,
+            object: nil
+        )
+
         NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didMountNotification,
             object: nil,
@@ -78,6 +85,12 @@ class FinderSync: FIFinderSync {
 
     deinit {
         DistributedNotificationCenter.default().removeObserver(self)
+    }
+
+    @objc private func answerProbe() {
+        DistributedNotificationCenter.default().postNotificationName(
+            FinderExtensionProbe.response, object: nil, userInfo: nil, deliverImmediately: true
+        )
     }
 
     @objc private func scriptsDidChange() {}

@@ -150,7 +150,7 @@ struct SettingsView: View {
                             HStack(spacing: 8) {
                                 openSystemSettingsButton
                                 refreshStatusButton
-                                if extensionStatus == .enabledNotRunning {
+                                if extensionStatus == .enabledNotRunning || extensionStatus == .unconfirmed {
                                     restartFinderButton
                                 }
                             }
@@ -158,7 +158,7 @@ struct SettingsView: View {
                             VStack(alignment: .trailing, spacing: 8) {
                                 openSystemSettingsButton
                                 refreshStatusButton
-                                if extensionStatus == .enabledNotRunning {
+                                if extensionStatus == .enabledNotRunning || extensionStatus == .unconfirmed {
                                     restartFinderButton
                                 }
                             }
@@ -378,11 +378,12 @@ struct SettingsView: View {
     }
 
     private var restartFinderButton: some View {
-        Button(SaneClickSettingsCopy.restartFinderButtonTitle) {
+        Button(FinderControl.repairLabel) {
             FinderControl.restartFinder()
             refreshExtensionStatus()
         }
         .buttonStyle(SaneActionButtonStyle())
+        .accessibilityIdentifier("repairFinder")
         .help(SaneClickSettingsCopy.restartFinderHelp)
     }
 
@@ -428,7 +429,7 @@ struct SettingsView: View {
         switch extensionStatus {
         case .active:
             .green
-        case .enabledNotRunning:
+        case .enabledNotRunning, .unconfirmed:
             .orange
         case .disabled:
             .red
@@ -453,13 +454,10 @@ struct SettingsView: View {
 
     private func refreshExtensionStatus() {
         isCheckingStatus = true
-        DispatchQueue.global(qos: .userInitiated).async {
-            let status = ExtensionStatusService.checkStatus()
-            DispatchQueue.main.async {
-                extensionStatus = status
-                hasLoadedStatus = true
-                isCheckingStatus = false
-            }
+        Task {
+            extensionStatus = await ExtensionStatusService.liveStatus()
+            hasLoadedStatus = true
+            isCheckingStatus = false
         }
     }
 }

@@ -360,23 +360,6 @@ struct ScriptLibraryView: View {
                                 }
                             )
                         }
-
-                        HStack {
-                            Text("\(totalInCategory) scripts included with SaneClick")
-                                .font(.subheadline)
-                                .foregroundStyle(Color.white.opacity(0.9))
-
-                            Spacer()
-
-                            Button {
-                                proUpsellFeature = proFeatureForCategory(category)
-                            } label: {
-                                Label("Buy SaneClick — \(licenseService.displayPriceLabel)", systemImage: "lock.fill")
-                                    .font(.system(size: 13, weight: .semibold))
-                            }
-                            .buttonStyle(.borderedProminent)
-                            .tint(.saneAccentDeep)
-                        }
                     }
                 } else {
                     VStack(spacing: 8) {
