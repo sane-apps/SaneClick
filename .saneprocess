@@ -174,7 +174,7 @@ appstore:
 
         Files stay on your Mac.
       keywords: "context,menu,batch,rename,ocr,pdf,convert,image,resize,hash,copy,path,terminal,folder,duplicate"
-      whats_new: "Improves fresh-install Finder setup and polishes action browsing and the purchase screen."
+      whats_new: "Check your Finder setup and try a dated copy on a practice file. Preview new filenames before you try batch rename. If checkout is interrupted, you can try again."
       marketing_url: "https://saneclick.com"
   copyright: "2026 SaneApps"
   content_rights_declaration: "DOES_NOT_USE_THIRD_PARTY_CONTENT"
@@ -183,6 +183,8 @@ appstore:
     exemption_reason: "SaneClick does not use encryption beyond Apple's operating-system-provided HTTPS for standard app distribution; no proprietary or non-exempt encryption is included."
   review_notes_by_platform:
     macos: >-
+      Try in Finder checks the extension and offers a practice file. Preview batch rename demonstrates the result without changing your own files.
+
       SaneClick adds actions to the macOS Finder right-click menu; file contents stay on the Mac. Enable SaneClick in System Settings under Finder Extensions. In SaneClick, open Settings > General > Monitored Folders > Add Folder. Select a test folder and grant access. Right-click a file in that folder in Finder and choose Copy Path.
 
       Business model: The app includes 13 actions. A one-time App Store purchase adds 24 more actions. There is no external checkout and no license key; everything is handled by the App Store.

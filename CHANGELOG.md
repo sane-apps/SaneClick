@@ -4,6 +4,10 @@ All notable changes to SaneClick are documented here.
 
 ---
 
+## [1.3.7] - 2026-12-16
+
+Check your Finder setup and try a dated copy on a practice file. Preview new filenames before you try batch rename. If checkout is interrupted, you can try again.
+
 ## [1.3.6] - 2026-11-18
 
 License checks are more reliable. A problem on the license server can no
