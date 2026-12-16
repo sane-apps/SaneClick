@@ -201,7 +201,7 @@ class SaneClickAppDelegate: NSObject, NSApplicationDelegate {
         }
 
         @MainActor @objc private func restartFinder() {
-            FinderControl.restartFinder()
+            Task { await FinderControl.restartFinder() }
         }
     #else
         private var directUpdateAction: Selector? {

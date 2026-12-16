@@ -235,7 +235,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         }
 
         @objc private func restartFinder() {
-            FinderControl.restartFinder()
+            Task { await FinderControl.restartFinder() }
         }
     #endif
 
