@@ -229,15 +229,18 @@
         <p>SaneClick stores your scripts and settings locally on your Mac in the app's container. This data never leaves your device unless you explicitly export it.</p>
 
         <h2>Finder Extension</h2>
-        <p>The Finder Sync Extension accesses file paths only when you <span class="compound">right-click</span> to show the context menu. These paths are passed to your scripts but are never stored or transmitted anywhere.</p>
+        <p>The Finder Sync Extension accesses file paths only when you <span class="compound">right-click</span> to show the context menu. When you choose an action, the extension saves the selected paths in a local request shared with SaneClick. The app reads this request to run the action. SaneClick does not send these paths to SaneApps.</p>
 
-        <h2>Script Execution</h2>
+        <h2>Mac App Store edition</h2>
+        <p>Apple handles updates, purchases and purchase restoration through the Mac App Store. This edition uses built-in actions in folders you authorize. It does not require a license key.</p>
+
+        <h2>Direct download · Script execution</h2>
         <p>Scripts you create run locally on your Mac with your user permissions. SaneClick does not modify, monitor, or log script execution beyond showing you the output.</p>
 
-        <h2>Updates</h2>
+        <h2>Direct download · Updates</h2>
         <p>SaneClick checks for updates via <a href="https://sparkle-project.org/">Sparkle</a>, the standard macOS update framework. Update checks are made to <code style="background: var(--bg-card); padding: 2px 8px; border-radius: 6px; font-family: 'SF Mono', Monaco, monospace; font-size: 0.9em; color: var(--accent); border: 1px solid var(--border);">saneclick.com/appcast.xml</code> over HTTPS. The app may also send <span class="compound">privacy-preserving</span> aggregate counts, such as trial or licensed launches, purchase flow, license activation, app version, build, and update status. These requests do not include your script contents or files.</p>
 
-        <h2>License Validation</h2>
+        <h2>Direct download · License validation</h2>
         <p>Purchases are processed by Stripe (Stripe Managed Payments), which acts as the Merchant of Record. When you enter a license key, the app sends only the key over HTTPS to SaneApps’ license server (<code style="background: var(--bg-card); padding: 2px 8px; border-radius: 6px; font-family: 'SF Mono', Monaco, monospace; font-size: 0.9em; color: var(--accent); border: 1px solid var(--border);">license.saneapps.com</code>) to validate it, and rechecks periodically afterward. The app keeps working offline for up to 30 days between checks. Never your files or script contents.</p>
 
         <h2>Website Analytics</h2>

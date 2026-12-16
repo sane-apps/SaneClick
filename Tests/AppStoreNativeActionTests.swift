@@ -9,6 +9,61 @@ import Testing
 import UniformTypeIdentifiers
 
 struct AppStoreNativeActionTests {
+    @Test("A failed sequence rename restores previously staged files")
+    func sequenceRenameRestoresOriginals() throws {
+        let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let original = root.appendingPathComponent("Alpha.txt")
+        try Data("original".utf8).write(to: original)
+        #expect(throws: (any Error).self) {
+            try AppStoreNativeActionExecutor.execute(.renameWithSequence, paths: [
+                original.path, root.appendingPathComponent("Missing.txt").path
+            ])
+        }
+        #expect(try FileManager.default.contentsOfDirectory(atPath: root.path) == ["Alpha.txt"])
+        #expect(try Data(contentsOf: original) == Data("original".utf8))
+    }
+
+    @Test("Failed final rename rolls back numbered originals without overwriting unrelated files")
+    func sequenceRenameRollsBackFinalNames() throws {
+        let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let files = ["001.txt", "002.txt", "Other.txt"].map { root.appendingPathComponent($0) }
+        for file in files {
+            try Data(file.lastPathComponent.utf8).write(to: file)
+        }
+        var count = 0
+        #expect(throws: CocoaError.self) {
+            try AppStoreNativeActionExecutor.renameWithSequence([files[0], files[2]]) { from, to in
+                count += 1
+                if count == 4 { throw CocoaError(.fileWriteNoPermission) }
+                try FileManager.default.moveItem(at: from, to: to)
+            }
+        }
+        #expect(count == 4)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: root.path).count == 3)
+        for file in files {
+            #expect(try Data(contentsOf: file) == Data(file.lastPathComponent.utf8))
+        }
+    }
+
+    @Test("Flatten leaves application bundles intact and refuses package roots")
+    func flattenSkipsPackages() throws {
+        let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let bundle = root.appendingPathComponent("Nested/Example.app", isDirectory: true)
+        let contents = bundle.appendingPathComponent("Contents", isDirectory: true)
+        try FileManager.default.createDirectory(at: contents, withIntermediateDirectories: true)
+        let file = contents.appendingPathComponent("Example.txt")
+        try Data("package".utf8).write(to: file)
+        _ = try AppStoreNativeActionExecutor.execute(.flattenFolder, paths: [root.path])
+        #expect(FileManager.default.fileExists(atPath: file.path))
+        #expect(throws: (any Error).self) {
+            try AppStoreNativeActionExecutor.execute(.flattenFolder, paths: [bundle.path])
+        }
+        #expect(try Data(contentsOf: file) == Data("package".utf8))
+    }
+
     @Test("App Store action catalog matches library items")
     func actionCatalogMatchesLibrary() {
         let supportedNames = Set(AppStoreNativeAction.allCases.map(\.rawValue))
@@ -35,7 +90,7 @@ struct AppStoreNativeActionTests {
             .copyFileURL,
             .copyFilenameNoExtension,
             .copyParentPath,
-            .copyMarkdownLink,
+            .copyMarkdownLink
         ]
         let nativePreferredImages: Set<AppStoreNativeAction> = [
             .convertToPNG,
@@ -47,7 +102,7 @@ struct AppStoreNativeActionTests {
             .removePhotoInfo,
             .rotate90Clockwise,
             .createRetinaCopy,
-            .getImageDimensions,
+            .getImageDimensions
         ]
         let nativeExecuted = nativeOnly.union(nativePreferredImages)
 
@@ -323,7 +378,7 @@ struct AppStoreNativeActionTests {
         let font = CTFontCreateWithName("Helvetica-Bold" as CFString, 96, nil)
         let attributes: [NSAttributedString.Key: Any] = [
             .font: font,
-            .foregroundColor: CGColor(red: 0, green: 0, blue: 0, alpha: 1),
+            .foregroundColor: CGColor(red: 0, green: 0, blue: 0, alpha: 1)
         ]
         let attributed = NSAttributedString(string: text, attributes: attributes)
         let line = CTLineCreateWithAttributedString(attributed)
@@ -372,7 +427,7 @@ struct AppStoreNativeActionTests {
         let font = CTFontCreateWithName("Helvetica-Bold" as CFString, 96, nil)
         let attributes: [NSAttributedString.Key: Any] = [
             .font: font,
-            .foregroundColor: CGColor(red: 0, green: 0, blue: 0, alpha: 1),
+            .foregroundColor: CGColor(red: 0, green: 0, blue: 0, alpha: 1)
         ]
         let attributed = NSAttributedString(string: text, attributes: attributes)
         let line = CTLineCreateWithAttributedString(attributed)

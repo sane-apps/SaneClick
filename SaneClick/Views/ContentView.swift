@@ -345,7 +345,7 @@ struct ContentView: View {
                             .foregroundStyle(.white)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 6)
-                            .background(Color.saneAccent)
+                            .background(Color.saneAccentDeep)
                             .clipShape(Capsule())
                         }
                         .buttonStyle(.plain)

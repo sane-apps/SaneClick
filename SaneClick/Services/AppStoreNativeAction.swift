@@ -282,7 +282,7 @@ enum AppStoreNativeActionExecutor {
             preferredName: "Untitled",
             pathExtension: "txt"
         )
-        FileManager.default.createFile(atPath: destinationURL.path, contents: Data())
+        try Data().write(to: destinationURL, options: .withoutOverwriting)
         return destinationURL.lastPathComponent
     }
 
@@ -401,6 +401,10 @@ enum AppStoreNativeActionExecutor {
         }
 
         let rootURL = folderURL.standardizedFileURL
+        let attributes = try rootURL.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey, .isSymbolicLinkKey])
+        guard attributes.isDirectory == true, attributes.isPackage == false, attributes.isSymbolicLink != true else {
+            throw ScriptError.executionFailed("Choose a regular folder, not an app, package or link.")
+        }
         let nestedFiles = try collectNestedRegularFiles(in: rootURL)
         var moved = 0
 
@@ -479,32 +483,48 @@ enum AppStoreNativeActionExecutor {
         return "Organized \(moved) file(s) by date."
     }
 
-    private static func renameWithSequence(_ urls: [URL]) throws -> String {
-        let orderedURLs = urls.sorted { $0.lastPathComponent.localizedCaseInsensitiveCompare($1.lastPathComponent) == .orderedAscending }
-        var stagedURLs: [(source: URL, staged: URL)] = []
-
-        for url in orderedURLs {
-            let stagedURL = uniqueDestinationURL(
-                in: url.deletingLastPathComponent(),
-                preferredName: ".saneclick-staged-\(UUID().uuidString)",
-                pathExtension: url.pathExtension
-            )
-            try FileManager.default.moveItem(at: url, to: stagedURL)
-            stagedURLs.append((source: url, staged: stagedURL))
+    static func renameWithSequence(
+        _ urls: [URL],
+        move: (URL, URL) throws -> Void = { try FileManager.default.moveItem(at: $0, to: $1) }
+    ) throws -> String {
+        let ordered = urls.sorted { $0.lastPathComponent.localizedCaseInsensitiveCompare($1.lastPathComponent) == .orderedAscending }
+        // Undo final names before restoring originals, which may themselves be numbered.
+        var moves: [(from: URL, to: URL)] = []
+        do {
+            for source in ordered {
+                let temporary = uniqueDestinationURL(
+                    in: source.deletingLastPathComponent(),
+                    preferredName: "SaneClick-Recover-\(UUID().uuidString)",
+                    pathExtension: source.pathExtension
+                )
+                try move(source, temporary)
+                moves.append((source, temporary))
+            }
+            for (index, source) in ordered.enumerated() {
+                let destination = uniqueDestinationURL(
+                    in: source.deletingLastPathComponent(),
+                    preferredName: String(format: "%03d", index + 1),
+                    pathExtension: source.pathExtension
+                )
+                let temporary = moves[index].to
+                try move(temporary, destination)
+                moves.append((temporary, destination))
+            }
+        } catch {
+            var incomplete = false
+            for step in moves.reversed() {
+                do {
+                    try FileManager.default.moveItem(at: step.to, to: step.from)
+                } catch {
+                    incomplete = true
+                }
+            }
+            if incomplete {
+                throw ScriptError.executionFailed("Rename stopped. Some names could not be restored. Check the selected folders for numbered files and SaneClick-Recover files.")
+            }
+            throw error
         }
-
-        for (index, entry) in stagedURLs.enumerated() {
-            let ext = entry.source.pathExtension
-            let baseName = String(format: "%03d", index + 1)
-            let destinationURL = uniqueDestinationURL(
-                in: entry.source.deletingLastPathComponent(),
-                preferredName: baseName,
-                pathExtension: ext
-            )
-            try FileManager.default.moveItem(at: entry.staged, to: destinationURL)
-        }
-
-        return "Renamed \(stagedURLs.count) file(s)."
+        return "Renamed \(ordered.count) file(s)."
     }
 
     private static func renameItems(_ urls: [URL], transform: (String) -> String) throws -> String {
@@ -628,7 +648,7 @@ enum AppStoreNativeActionExecutor {
         guard let enumerator = FileManager.default.enumerator(
             at: rootURL,
             includingPropertiesForKeys: [.isRegularFileKey, .isDirectoryKey],
-            options: [.skipsHiddenFiles]
+            options: [.skipsHiddenFiles, .skipsPackageDescendants]
         ) else {
             return []
         }
@@ -649,7 +669,7 @@ enum AppStoreNativeActionExecutor {
         guard let enumerator = FileManager.default.enumerator(
             at: rootURL,
             includingPropertiesForKeys: [.isDirectoryKey],
-            options: [.skipsHiddenFiles]
+            options: [.skipsHiddenFiles, .skipsPackageDescendants]
         ) else {
             return
         }
@@ -658,8 +678,8 @@ enum AppStoreNativeActionExecutor {
             .sorted { $0.path.count > $1.path.count }
 
         for directoryURL in directories where directoryURL != rootURL {
-            let values = try directoryURL.resourceValues(forKeys: [.isDirectoryKey])
-            guard values.isDirectory == true else { continue }
+            let values = try directoryURL.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey, .isSymbolicLinkKey])
+            guard values.isDirectory == true, values.isPackage == false, values.isSymbolicLink != true else { continue }
             let contents = try FileManager.default.contentsOfDirectory(at: directoryURL, includingPropertiesForKeys: nil)
             if contents.isEmpty {
                 try FileManager.default.removeItem(at: directoryURL)

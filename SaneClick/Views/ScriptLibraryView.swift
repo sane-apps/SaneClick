@@ -31,11 +31,17 @@ struct ScriptLibraryView: View {
             // All categories as sections
             ScrollView {
                 VStack(spacing: 16) {
-                    // "All" section - shows everything flat
-                    allSection
-
-                    // Individual category sections
-                    ForEach(ScriptLibrary.availableCategories, id: \.self) { category in
+                    if searchText.isEmpty {
+                        allSection
+                    }
+                    let categories = ScriptLibrary.availableCategories.filter {
+                        searchText.isEmpty || !filteredScripts(for: $0).isEmpty
+                    }
+                    if categories.isEmpty {
+                        Text("No matching actions")
+                            .font(.body)
+                    }
+                    ForEach(categories, id: \.self) { category in
                         categorySection(category)
                     }
                 }
@@ -225,7 +231,7 @@ struct ScriptLibraryView: View {
         let enabledInCategory = enabledCount(for: category)
         let totalInCategory = ScriptLibrary.availableScripts(for: category).count
         let allCategoryEnabled = enabledInCategory == totalInCategory && totalInCategory > 0
-        let isExpanded = expandedCategories.contains(category)
+        let isExpanded = !searchText.isEmpty || expandedCategories.contains(category)
         let isProCategory = category != .universal
         let isLocked = isProCategory && !licenseService.isPro
 
@@ -247,6 +253,7 @@ struct ScriptLibraryView: View {
                         Image(systemName: "chevron.right")
                             .font(.system(size: 12, weight: .semibold))
                             .rotationEffect(.degrees(isExpanded ? 90 : 0))
+                            .opacity(searchText.isEmpty ? 1 : 0)
                             .foregroundStyle(Color.white.opacity(0.9))
 
                         Image(systemName: category.icon)
@@ -291,6 +298,7 @@ struct ScriptLibraryView: View {
                     }
                 }
                 .buttonStyle(.plain)
+                .disabled(!searchText.isEmpty)
 
                 Spacer()
 
@@ -308,11 +316,11 @@ struct ScriptLibraryView: View {
                         .foregroundStyle(.white)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
-                        .background(Color.saneAccent)
+                        .background(Color.saneAccentDeep)
                         .clipShape(Capsule())
                     }
                     .buttonStyle(.plain)
-                } else {
+                } else if searchText.isEmpty {
                     // Enable All toggle for this category
                     VStack(alignment: .trailing, spacing: 2) {
                         Toggle("", isOn: Binding(

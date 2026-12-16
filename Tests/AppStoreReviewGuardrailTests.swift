@@ -305,6 +305,15 @@ struct AppStoreReviewGuardrailTests {
             encoding: .utf8
         )
 
+        let listing = try String(contentsOf: projectRoot.appendingPathComponent(".saneprocess"), encoding: .utf8)
+        #expect(!listing.contains("combine or split PDFs"))
+        #expect(listing.contains("Monitored Folders > Add Folder"))
+        #expect(appSource.contains("Monitored Folders and add a folder"))
+        #expect(!appSource.contains("$9.99 once"))
+        #expect(librarySource.contains("No matching actions"))
+        #expect(librarySource.contains("!searchText.isEmpty || expandedCategories.contains(category)"))
+        #expect(librarySource.contains(".background(Color.saneAccentDeep)"))
+        #expect(contentSource.contains(".background(Color.saneAccentDeep)"))
         #expect(appSource.contains("WelcomeGateView("))
         #expect(appSource.contains("proTierPriceOverride: SaneClickWelcomeCopy.proPrice"))
         #expect(contentSource.contains("title: \"Buy SaneClick\""))

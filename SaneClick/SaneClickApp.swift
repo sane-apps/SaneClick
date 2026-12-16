@@ -469,6 +469,11 @@ enum SaneClickWelcomePermission {
         }
     ) -> WelcomeGatePermissionConfig {
         let initialStatus = statusProvider()
+        #if APP_STORE
+            let setupHint = "Open Settings > General > Monitored Folders and add a folder. Right-click a file inside that folder."
+        #else
+            let setupHint = "If actions do not appear, use Restart Finder in Settings > General."
+        #endif
         return WelcomeGatePermissionConfig(
             title: "Finder Extension",
             bullets: [
@@ -482,12 +487,12 @@ enum SaneClickWelcomePermission {
                 ),
                 (
                     "arrow.triangle.2.circlepath",
-                    "If the extension is enabled but actions do not appear, use Restart Finder in Settings > General."
+                    setupHint
                 )
             ],
-            grantedMessage: "Finder extension enabled. If actions do not appear, use Restart Finder in Settings > General.",
+            grantedMessage: "Finder extension enabled. " + setupHint,
             actionLabel: SaneClickSettingsCopy.openSettingsButtonTitle,
-            actionHint: "Enable SaneClick under Finder extensions, then return here. If needed, use Restart Finder in Settings > General.",
+            actionHint: "Enable SaneClick under Finder extensions, then return here. " + setupHint,
             initiallyGranted: initialStatus.isUsable,
             refreshGranted: { statusProvider().isUsable },
             action: openSettings
@@ -508,7 +513,7 @@ enum SaneClickWelcomeCopy {
     }()
     static let proPrice: String = {
         #if APP_STORE
-            "$9.99 once"
+            "One-time purchase"
         #else
             "14 days free. No credit card required."
         #endif

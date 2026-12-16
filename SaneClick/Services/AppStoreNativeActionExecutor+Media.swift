@@ -153,8 +153,11 @@ extension AppStoreNativeActionExecutor {
             }
         }
 
-        guard written > 0 else {
+        guard document.pageCount > 0 else {
             throw ScriptError.executionFailed("The PDF has no pages to split.")
+        }
+        guard written == document.pageCount else {
+            throw ScriptError.executionFailed("Only \(written) of \(document.pageCount) pages were saved. Check the destination folder.")
         }
 
         return "Split into \(written) page(s)."

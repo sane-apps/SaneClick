@@ -137,8 +137,8 @@ appstore:
 
           FREE: 13 actions, such as copy path, new text file, open in Terminal and reveal.
           ONE PURCHASE ADDS 24 MORE:
-          - Copy text out of images and PDFs (OCR)
-          - Merge, split and convert PDFs
+          - Copy text from images (OCR)
+          - Combine images into a PDF, split PDFs and convert pages to images
           - Convert and resize images, make thumbnails
           - Batch rename
           - MD5 and SHA-256 hashes
@@ -170,7 +170,7 @@ appstore:
 
         Start with 13 free actions. Copy a path, create a text file or open a folder in Terminal without leaving Finder to hunt for another tool.
 
-        One purchase unlocks 24 more actions. Rename a batch of files, resize images, make thumbnails, extract text from images, combine or split PDFs and check file hashes.
+        One purchase unlocks 24 more actions. Rename a batch of files, resize images, make thumbnails, extract text from images, combine images into a PDF, split PDFs into pages and check file hashes.
 
         Files stay on your Mac.
       keywords: "context,menu,batch,rename,ocr,pdf,convert,image,resize,hash,copy,path,terminal,folder,duplicate"
@@ -183,11 +183,11 @@ appstore:
     exemption_reason: "SaneClick does not use encryption beyond Apple's operating-system-provided HTTPS for standard app distribution; no proprietary or non-exempt encryption is included."
   review_notes_by_platform:
     macos: >-
-      SaneClick adds actions to the macOS Finder right-click menu; all actions run locally on the user's Mac and nothing is uploaded. After install, enable the SaneClick Finder extension in System Settings > Privacy & Security > Extensions > Added Extensions > Finder, then right-click a file or image in Finder (for example on the Desktop) and choose a SaneClick action.
+      SaneClick adds actions to the macOS Finder right-click menu; file contents stay on the Mac. Enable SaneClick in System Settings under Finder Extensions. In SaneClick, open Settings > General > Monitored Folders > Add Folder. Select a test folder and grant access. Right-click a file in that folder in Finder and choose Copy Path.
 
       Business model: The app includes 13 actions. A one-time App Store purchase adds 24 more actions. There is no external checkout and no license key; everything is handled by the App Store.
 
-      To reach the optional Full Access purchase, open SaneClick, go to Settings > License (the Buy SaneClick / Restore Purchases path), or tap any locked paid action (such as Copy Text from Image in the Images and Media submenu); either route shows the App Store in-app purchase prompt. Image, text, and PDF actions create a new file next to the original or copy to the clipboard. No subscription or account is required, and no login, sign-in, API key, password, or other credentials are needed to review the app — it works immediately after install. SaneClick uses no external provider or merchant accounts; any external accounts would be the user's own existing merchant accounts and do not unlock paid app features or digital content.
+      To reach the optional Full Access purchase, open SaneClick, go to Settings > License (the Buy SaneClick / Restore Purchases path), or tap any locked paid action (such as Copy Text from Image in the Images and Media submenu); either route shows the App Store in-app purchase prompt. Image, text, and PDF actions create a new file next to the original or copy to the clipboard. No subscription or account is required, and no login, sign-in, API key, password, or other credentials are needed to review the app.
   iap:
     display_name: "SaneClick Full Access"
     price_usd: 9.99

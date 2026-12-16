@@ -391,6 +391,10 @@ final class ScriptExecutor: @unchecked Sendable {
     /// Any explicitly chosen mode overrides that suppression and surfaces the
     /// result the way the user asked.
     static func outputSink(for script: Script, result: ScriptExecutionResult) -> OutputSink {
+        #if APP_STORE
+            // Finder may be the only visible app, and notification delivery is optional.
+            if !result.success { return .window(result.error ?? "The action could not be completed.") }
+        #endif
         switch script.outputMode {
         case .standard:
             // Keep today's behavior: scripts that raise their own notification
