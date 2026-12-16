@@ -1,5 +1,9 @@
 # Session Handoff — SaneClick
 
+## 16 December 2026 · Mac 1.3.7 (1307)
+
+The Finder guide checks the live extension before offering a dated copy. Batch rename uses sample names. Verify the signed app and both distribution channels before calling this released.
+
 ## 2026-11-18 4:45 PM ET (Claude helper, Mini) — after the release: sweep rule, keychain access, clearance wording
 
 - Customer UI sweep rule (`1c6387c`, pushed): the runner now refuses only when two or more SaneClick copies run. SaneMaster's customer_ui_sweep launches exactly one before the runner, and the runner never launches or drives the app. This replaces `cfff0e1` (quit the launched copy), matches SaneHosts' runner, and comes with `scripts/customer_ui_action_sweep_instance_test.rb` (0 or 1 allowed, 2 refused; 2 runs, 4 assertions pass). The runner now runs only when executed directly so the test can load it. Sweep rerun from the Air passed with the released app in place (`outputs/license-server-proof-20261117/customer-ui-sweep-air-5.log`); its receipt is committed (`519e329`).

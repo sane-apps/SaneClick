@@ -35,7 +35,7 @@ Product roster (canonical): macOS = SaneHosts, SaneClip, SaneClick, SaneSales, S
 ## Critical Implementation Notes
 
 1. **Extension bundle must be inside the app bundle** — the build system handles this.
-2. **App Group required** — `group.com.saneclick.app` for shared data.
+2. **App Group required** — `M78L6FXD48.group.com.saneclick.app` for shared data.
 3. **User must enable the extension** — System Settings > Privacy & Security > Extensions > Finder.
 4. **Don't cache menus** — rebuild `NSMenu` on each `menu(for:)` call.
 5. **Script execution happens in the host app** — the extension sends a notification, the app executes.

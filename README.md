@@ -1,6 +1,12 @@
 # SaneClick
 
-> 62 ready-to-use actions for your Finder right-click menu
+> Turn a right-click into a dated backup, a resized image or a batch rename.
+
+**Direct download** includes 62 built-in actions and custom scripts. Try Pro for 14 days, then pay once.
+
+**Mac App Store** includes 13 free actions. Unlock 24 more with a one-time Pro purchase. This edition does not run custom scripts.
+
+The guide below covers the direct download.
 
 [![GitHub stars](https://img.shields.io/github/stars/sane-apps/SaneClick?style=flat-square)](https://github.com/sane-apps/SaneClick/stargazers)
 [![License: PolyForm Shield](https://img.shields.io/badge/License-PolyForm%20Shield-blue.svg)](LICENSE)

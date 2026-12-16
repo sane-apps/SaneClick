@@ -483,14 +483,14 @@ enum SaneClickWelcomePermission {
                 ),
                 (
                     "arrow.clockwise",
-                    "Return to SaneClick after changing access. The status refreshes automatically."
+                    "Actions appear only when Finder responds. Choose Try in Finder after setup to check."
                 ),
                 (
                     "arrow.triangle.2.circlepath",
                     setupHint
                 )
             ],
-            grantedMessage: "Finder extension enabled. " + setupHint,
+            grantedMessage: "Access enabled. Use Try in Finder to check the menu. " + setupHint,
             actionLabel: SaneClickSettingsCopy.openSettingsButtonTitle,
             actionHint: "Enable SaneClick under Finder extensions, then return here. " + setupHint,
             initiallyGranted: initialStatus.isUsable,

@@ -104,6 +104,7 @@ struct ExtensionStatusTests {
         let section = try #require(config.sections.first)
 
         #expect(config.title == "Finder Extension")
+        #expect(section.grantedMessage?.contains("Try in Finder") == true)
         #expect(section.initiallyGranted == false)
         #expect(section.actionLabel == "Manage Finder Extension")
         #expect(section.actionHint?.contains("Restart Finder") == true)

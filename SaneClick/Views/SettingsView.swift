@@ -746,7 +746,7 @@ extension SaneDiagnosticsService {
 }
 
 @MainActor
-private func collectSaneClickSettings() -> String {
+private func collectSaneClickSettings() async -> String {
     let defaults = UserDefaults.standard
     let showActionNotifications = defaults.object(forKey: AppPreferences.showActionNotificationsKey) as? Bool ?? true
     let showMenuBarIcon = defaults.object(forKey: AppPreferences.showMenuBarIconKey) as? Bool ?? true
@@ -754,7 +754,7 @@ private func collectSaneClickSettings() -> String {
     let showOpenMainWindowMenuItem = SaneClickSharedDefaults.showOpenMainWindowMenuItem()
     let scriptStore = ScriptStore.shared
     let monitoredFolderCount = MonitoredFolderService.shared.folders.count
-    let extensionStatus = ExtensionStatusService.checkStatus().statusText
+    let extensionStatus = await ExtensionStatusService.liveStatus().statusText
 
     #if APP_STORE
         let updateChecks = "app_store_build"
