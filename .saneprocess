@@ -122,30 +122,58 @@ appstore:
   privacy_policy_url: "https://saneclick.com/privacy"
   support_url: "https://saneclick.com/support"
   marketing_url: "https://saneclick.com"
+  metadata_next:
+    note: Staged 16 Dec 2026 (App Store marketing pass, RELEASE_SOP 0f). Not used by
+      appstore_submit.rb. Review, then move into appstore.metadata for the next version.
+      Subtitle lives on App Information and is shared by every platform of the app.
+    subtitle: Right-Click File Actions
+    platforms:
+      macos:
+        keywords: context,menu,batch,rename,ocr,pdf,convert,image,resize,hash,copy,path,terminal,file,folder,shortcut
+        description: |-
+          Do file chores without leaving Finder: right-click a file and pick an action.
+
+          SaneClick adds actions to the Finder right-click menu, only inside the folders you choose, so the menu stays short everywhere else.
+
+          FREE: 13 actions, such as copy path, new text file, open in Terminal and reveal.
+          ONE PURCHASE ADDS 24 MORE:
+          - Copy text out of images and PDFs (OCR)
+          - Merge, split and convert PDFs
+          - Convert and resize images, make thumbnails
+          - Batch rename
+          - MD5 and SHA-256 hashes
+          - More file and folder tools
+          Restore your purchase on all your Macs.
+
+          Everything runs on your Mac. No account, nothing uploaded.
+    screenshot_plan:
+    - shot: 1
+      screen: Finder right-click menu open on a file with SaneClick actions
+      headline: Right-click. Done.
+      subline: File chores without leaving Finder
+    - shot: 2
+      screen: 'OCR result: text copied from an image'
+      headline: Copy text from any image
+      subline: Read on your Mac, no upload
+    - shot: 3
+      screen: Action library with on/off switches
+      headline: 37 actions, your choice
+      subline: 13 free, 24 with one purchase
   metadata:
     macos:
-      subtitle: "Right-Click File Tools"
-      promotional_text: "Add native Finder actions to the folders you choose. The app includes 13 core actions; a one-time purchase adds OCR, PDF tools, image conversion, batch rename, hashing, and more."
-      description: >-
-        Add native right-click actions to the folders you choose in Finder.
+      subtitle: "Right-Click File Actions"
+      promotional_text: "Keep a dated copy, create a text file or copy a path right in Finder. Get 13 actions free and unlock 24 more with one purchase."
+      description: |-
+        Keep a dated copy before you edit. Right-click the file in Finder and choose Duplicate with Timestamp. Your original stays right where it was.
 
-        SaneClick keeps your Finder context menu focused by only showing actions inside the folders you monitor. Copy paths, create text files, reveal items, rename in batches, hash files, and work faster without leaving Finder.
+        Choose the folders where you want SaneClick to appear. Everywhere else, your Finder menu stays as it was.
 
-        Included at no cost:
-        • 13 built-in Finder actions
-        • Monitored folders
-        • Finder Sync actions inside those selected folders
+        Start with 13 free actions. Copy a path, create a text file or open a folder in Terminal without leaving Finder to hunt for another tool.
 
-        A one-time purchase adds:
-        • 24 more built-in Finder actions
-        • OCR text recognition and PDF tools
-        • Image conversion, resizing, and thumbnails
-        • Batch rename and advanced file and folder tools
-        • MD5 and SHA-256 hashing
-        • Restore purchases across your Macs
+        One purchase unlocks 24 more actions. Rename a batch of files, resize images, make thumbnails, extract text from images, combine or split PDFs and check file hashes.
 
-        Everything runs locally on your Mac.
-      keywords: "context menu,folders,batch rename,hash,copy path,terminal,file info,duplicate,productivity"
+        Files stay on your Mac.
+      keywords: "context,menu,batch,rename,ocr,pdf,convert,image,resize,hash,copy,path,terminal,folder,duplicate"
       whats_new: "Improves fresh-install Finder setup and polishes action browsing and the purchase screen."
       marketing_url: "https://saneclick.com"
   copyright: "2026 SaneApps"
@@ -169,8 +197,9 @@ appstore:
     publish: true
     mac:
       supports_dark_interface: true
+  # Preview uploaded directly to Apple. Verify before submission and retain with --skip-previews.
   screenshots:
-    macos: docs/screenshots/appstore-*.png
+    macos: StoreAssets/Mac-20261216/*.png
   contact:
     name: "Stephan Joseph"
     phone: "+17277589785"

@@ -262,7 +262,7 @@ struct AppStoreReviewGuardrailTests {
         #expect(manifest.localizedCaseInsensitiveContains("whats_new:"))
         #expect(manifest.localizedCaseInsensitiveContains("review_notes_by_platform:"))
         #expect(manifest.localizedCaseInsensitiveContains("display_name: \"SaneClick Full Access\""))
-        #expect(manifest.contains("docs/screenshots/appstore-*.png"))
+        #expect(manifest.contains("StoreAssets/Mac-20261216/*.png"))
 
         // No external-purchase escape hatch in the App Store lane. An in-app
         // "Settings > License / Unlock Pro" path is allowed and expected (App Review
