@@ -70,6 +70,8 @@ enum AppStoreNativeAction: String, CaseIterable {
              .copyFilenameNoExtension,
              .copyParentPath,
              .copyMarkdownLink,
+             .flattenFolder,
+             .renameWithSequence,
              // Image actions: native-preferred (have sips, but run native).
              .convertToPNG,
              .convertToJPEG,
@@ -94,10 +96,8 @@ enum AppStoreNativeAction: String, CaseIterable {
              .md5Hash,
              .sha256Hash,
              .createFolderFromSelection,
-             .flattenFolder,
              .organizeByExtension,
              .organizeByDate,
-             .renameWithSequence,
              .lowercaseFilenames,
              .replaceSpacesWithUnderscores:
             false
@@ -502,8 +502,7 @@ enum AppStoreNativeActionExecutor {
             for source in ordered {
                 let temporary = uniqueDestinationURL(
                     in: source.deletingLastPathComponent(),
-                    preferredName: "SaneClick-Recover-\(source.deletingPathExtension().lastPathComponent)",
-                    pathExtension: source.pathExtension
+                    preferredName: "SaneClick-Recover-\(UUID().uuidString)"
                 )
                 try move(source, temporary)
                 moves.append((source, temporary))

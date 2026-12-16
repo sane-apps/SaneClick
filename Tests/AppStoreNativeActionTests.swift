@@ -9,6 +9,16 @@ import Testing
 import UniformTypeIdentifiers
 
 struct AppStoreNativeActionTests {
+    @Test("Long names can be staged and extensionless files stay extensionless")
+    func sequenceRenameLongName() throws {
+        let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let source = root.appendingPathComponent(String(repeating: "a", count: 244))
+        try Data("demo".utf8).write(to: source)
+        _ = try AppStoreNativeActionExecutor.renameWithSequence([source])
+        #expect(try Data(contentsOf: root.appendingPathComponent("001")) == Data("demo".utf8))
+    }
+
     @Test("A failed sequence rename restores previously staged files")
     func sequenceRenameRestoresOriginals() throws {
         let root = try temporaryDirectory()
@@ -107,11 +117,11 @@ struct AppStoreNativeActionTests {
             .createRetinaCopy,
             .getImageDimensions
         ]
-        let nativeExecuted = nativeOnly.union(nativePreferredImages)
+        let nativeExecuted = nativeOnly.union(nativePreferredImages).union([.flattenFolder, .renameWithSequence])
 
         #expect(nativeOnly.count == 9)
         #expect(nativePreferredImages.count == 10)
-        #expect(nativeExecuted.count == 19)
+        #expect(nativeExecuted.count == 21)
         for action in AppStoreNativeAction.allCases {
             #expect(action.requiresNativeRuntime == nativeExecuted.contains(action))
             // Every native-runtime action must resolve to a matching native action

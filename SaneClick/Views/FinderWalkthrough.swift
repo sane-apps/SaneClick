@@ -239,7 +239,7 @@ struct FinderWalkthrough: View {
         defer { scope?.stop() }
         do {
             copyName = try sample.verifiedCopy()?.lastPathComponent
-            hint = copyName == nil ? "No matching copy yet. Check that Duplicate with Timestamp is enabled in Essentials." : nil
+            hint = copyName == nil ? "No matching copy yet. Check Finder above and enable Duplicate with Timestamp in the library." : nil
         } catch {
             hint = "Couldn’t read the sample. Check the folder and its access in Settings."
         }

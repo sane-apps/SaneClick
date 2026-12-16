@@ -56,7 +56,8 @@ enum ExtensionStatusService {
         defer { center.removeObserver(observer) }
         center.postNotificationName(FinderExtensionProbe.request, object: nil, userInfo: nil, deliverImmediately: true)
         try? await Task.sleep(for: .milliseconds(600))
-        return resolvedStatus(enabled: isExtensionEnabled(), responded: answered.withLock { $0 })
+        if answered.withLock({ $0 }) { return .active }
+        return resolvedStatus(enabled: isExtensionEnabled(), responded: false)
     }
 
     static func resolvedStatus(enabled: Bool, responded: Bool) -> ExtensionStatus {
