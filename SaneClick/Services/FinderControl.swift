@@ -16,7 +16,7 @@ enum FinderControl {
         }
     }
 
-    static func restartFinder() {
+    static func restartFinder() async {
         let alert = NSAlert()
         alert.messageText = "Relaunch Finder?"
         let warning = "Finish any file transfers first. Finder windows may close briefly."
@@ -31,12 +31,41 @@ enum FinderControl {
             guard alert.runModal() == .alertSecondButtonReturn else { return }
             // Ask just the user's Finder to quit normally, never force quit.
             let finder = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.finder").first
-            if finder?.terminate() != true {
+            let accepted = finder?.terminate() ?? true
+            var reopened = false
+            if accepted {
+                reopened = await reopenAfterExit(
+                    exited: { finder?.isTerminated ?? true },
+                    reopen: {
+                        let workspace = NSWorkspace.shared
+                        guard let url = workspace.urlForApplication(withBundleIdentifier: "com.apple.finder") else { return false }
+                        do {
+                            _ = try await workspace.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
+                            return true
+                        } catch {
+                            return false
+                        }
+                    }
+                )
+            }
+            if !reopened {
                 let help = NSAlert()
                 help.messageText = "Finder didn’t restart"
                 help.informativeText = "Hold Option and right-click Finder in the Dock, then choose Relaunch."
                 help.runModal()
             }
         #endif
+    }
+
+    static func reopenAfterExit(
+        attempts: Int = 50,
+        exited: () -> Bool,
+        reopen: () async -> Bool
+    ) async -> Bool {
+        for _ in 0 ..< attempts {
+            if exited() { return await reopen() }
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+        return false
     }
 }

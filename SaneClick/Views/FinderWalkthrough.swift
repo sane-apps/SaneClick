@@ -82,8 +82,14 @@ struct FinderWalkthrough: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await refresh() } }
         }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            Task { await refresh() }
+        }
         .onReceive(NotificationCenter.default.publisher(for: ScriptExecutor.executionCompletedNotification)) { _ in
-            if sample != nil { checkCopy() }
+            if sample != nil {
+                checkCopy()
+                Task { await refresh() }
+            }
         }
         .sheet(isPresented: $showBenefits) {
             ProUpsellView(feature: ProFeature.organizationScripts, licenseService: licenseService)
@@ -109,8 +115,10 @@ struct FinderWalkthrough: View {
                         .accessibilityIdentifier("manageFinderExtension")
                     if status == .enabledNotRunning || status == .unconfirmed {
                         Button(FinderControl.repairLabel) {
-                            FinderControl.restartFinder()
-                            Task { await refresh() }
+                            Task {
+                                await FinderControl.restartFinder()
+                                await refresh()
+                            }
                         }
                         .accessibilityIdentifier("guideRepairFinder")
                     }

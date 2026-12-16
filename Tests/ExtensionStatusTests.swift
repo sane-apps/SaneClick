@@ -5,6 +5,27 @@ import Testing
 @testable import SaneClick
 
 struct ExtensionStatusTests {
+    @MainActor
+    @Test("Restart waits for Finder to quit and requests exactly one relaunch")
+    func finderRelaunch() async {
+        var checks = 0
+        var launches = 0
+        let opened = await FinderControl.reopenAfterExit(attempts: 3, exited: {
+            checks += 1
+            return checks == 2
+        }, reopen: {
+            launches += 1
+            return true
+        })
+        #expect(opened)
+        let blocked = await FinderControl.reopenAfterExit(attempts: 1, exited: { false }, reopen: {
+            launches += 1
+            return true
+        })
+        #expect(!blocked)
+        #expect(launches == 1)
+    }
+
     @Test("pluginkit output parser detects enabled extension")
     func parsePluginkitEnabledOutput() {
         let output = """

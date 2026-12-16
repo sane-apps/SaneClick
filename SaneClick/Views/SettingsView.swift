@@ -379,8 +379,10 @@ struct SettingsView: View {
 
     private var restartFinderButton: some View {
         Button(FinderControl.repairLabel) {
-            FinderControl.restartFinder()
-            refreshExtensionStatus()
+            Task {
+                await FinderControl.restartFinder()
+                refreshExtensionStatus()
+            }
         }
         .buttonStyle(SaneActionButtonStyle())
         .accessibilityIdentifier("repairFinder")
