@@ -266,7 +266,7 @@ struct SetappBuildSourceTests {
             }
         }
         #expect(checked > 20)
-        #expect(try Self.read("project.yml").contains("revision: 389ec1fb266782c8f1419a9ff7636ce9eb621a0e"))
+        #expect(try Self.read("project.yml").contains("revision: 0ad8f600d1c704d79787a909027680659e6c6be1"))
     }
 
     @Test("Setapp targets build 1308, ahead of the in-review 1307; direct and App Store stay 1307")
