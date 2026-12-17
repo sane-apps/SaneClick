@@ -107,8 +107,8 @@ release:
 # no version_id. To enable: set app_id and version_id, add listing screenshots, switch enabled: true.
 setapp:
   enabled: false
-  # app_id: set when the SaneClick app slot is created in the Setapp portal
-  # version_id: set when the first version is saved in the portal
+  app_id: 2279
+  version_id: "01a2852c-11df-766c-bf6b-fabaa1213e49"  # 1.3.7 (1307), submitted 17 Dec 2026, In Review
   scheme: SaneClickSetapp
   configuration: Release-Setapp
   bundle_id: com.saneclick.SaneClick-setapp
