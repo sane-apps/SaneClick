@@ -273,11 +273,17 @@ struct SaneClickApp: App {
     #elseif SETAPP
         /// Setapp manages access and updates: every action is unlocked, with no trial,
         /// licence key or purchase. Its keychain items stay apart from the direct build's.
-        @State private var licenseService = LicenseService(
-            appName: "SaneClick",
-            purchaseBackend: .setapp,
-            keychain: KeychainService(service: "com.saneclick.SaneClick-setapp")
-        )
+        /// checkCachedLicense() runs here so the service is unlocked from the first frame,
+        /// even when Settings opens from the menu bar before the main window ever appears.
+        @State private var licenseService: LicenseService = {
+            let service = LicenseService(
+                appName: "SaneClick",
+                purchaseBackend: .setapp,
+                keychain: KeychainService(service: "com.saneclick.SaneClick-setapp")
+            )
+            service.checkCachedLicense()
+            return service
+        }()
     #else
         @State private var licenseService = LicenseService(
             appName: "SaneClick",

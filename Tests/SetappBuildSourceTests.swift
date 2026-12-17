@@ -168,7 +168,7 @@ struct SetappBuildSourceTests {
     func swiftGuards() throws {
         let app = try Self.read("SaneClick/SaneClickApp.swift")
         #expect(app.contains("#elseif SETAPP\n        /// Setapp manages access and updates"))
-        #expect(app.contains("purchaseBackend: .setapp,\n            keychain: KeychainService(service: \"\(Self.appBundleID)\")"))
+        #expect(app.contains("purchaseBackend: .setapp,\n                keychain: KeychainService(service: \"\(Self.appBundleID)\")\n            )\n            service.checkCachedLicense()\n            return service"))
         #expect(app.contains("#if !DEBUG && !APP_STORE && !SETAPP\n            if SaneAppMover.moveToApplicationsFolderIfNeeded"))
         #expect(app.contains("SetappIntegration.showReleaseNotesIfNeeded()"))
         #expect(app.contains("SetappIntegration.mainWindowOpened()"))
