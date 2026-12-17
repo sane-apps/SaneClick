@@ -232,6 +232,7 @@ struct SetappBuildSourceTests {
         let script = try Self.read("scripts/setapp_public_key_check.sh")
         #expect(script.contains("[ -f \"${KEY}\" ] || fail \"missing ${KEY}\""))
         #expect(script.contains("openssl pkey -pubin -in \"${KEY}\" -noout"))
+        #expect(script.contains("SETAPP-PUBLIC-KEY-PLACEHOLDER"))
         // Keys Setapp issued to SaneBar, SaneHosts and SaneClip (Mac and iOS) are refused.
         for sha in [
             "0060bda18f2078a1374f3584aeedaee0383d1c7792828128faeedd9d0a6c76e9",

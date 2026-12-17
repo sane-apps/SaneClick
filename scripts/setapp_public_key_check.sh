@@ -21,6 +21,11 @@ fail() {
 
 [ -f "${KEY}" ] || fail "missing ${KEY}"
 
+# Marker SaneProcess uses for a committed placeholder key (setapp_upload.rb).
+if /usr/bin/grep -q "SETAPP-PUBLIC-KEY-PLACEHOLDER" "${KEY}"; then
+  fail "${KEY} is the placeholder, not the key the Setapp portal issued"
+fi
+
 /usr/bin/openssl pkey -pubin -in "${KEY}" -noout >/dev/null 2>&1 \
   || fail "${KEY} is not a PEM public key"
 
