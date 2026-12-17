@@ -193,6 +193,9 @@ struct SetappBuildSourceTests {
         #expect(settings.contains("#if !APP_STORE && !SETAPP\n            case updates = \"Updates\""))
         #expect(settings.contains("#if APP_STORE || SETAPP\n                [.general, .visibility, .license, .about]"))
         #expect(settings.contains("#if !APP_STORE && !SETAPP\n        private var updatesTab"))
+        #expect(settings.contains("#if !APP_STORE && !SETAPP\n                automaticallyChecksForUpdates = updateService.automaticallyChecksForUpdates"))
+        // Every UpdateService/updateService use in Settings sits after a SETAPP-excluding guard.
+        #expect(!settings.contains("#if !APP_STORE\n                automaticallyChecksForUpdates"))
         #expect(settings.contains("#if SETAPP\n        // The Setapp build does not include Sparkle"))
 
         let menu = try Self.read("SaneClick/Services/MenuBarController.swift")

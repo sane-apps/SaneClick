@@ -247,7 +247,7 @@ struct SettingsView: View {
         .onAppear {
             monitoredFolderService.refresh()
             refreshExtensionStatus()
-            #if !APP_STORE
+            #if !APP_STORE && !SETAPP
                 automaticallyChecksForUpdates = updateService.automaticallyChecksForUpdates
                 updateCheckFrequency = updateService.updateCheckFrequency
             #endif
