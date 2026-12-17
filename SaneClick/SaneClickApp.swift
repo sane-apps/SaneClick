@@ -412,23 +412,10 @@ struct SaneClickApp: App {
                 licenseService.checkCachedLicense()
                 SetappIntegration.mainWindowOpened()
                 let hasSeenWelcome = WelcomeGateState.hasSeenWelcome()
-                let isPro = licenseService.isPro
                 let isFirstLaunch = !hasSeenWelcome
                 if isFirstLaunch, SaneBackgroundAppDefaults.launchAtLogin {
                     SaneLoginItemPolicy.scheduleDefaultLaunchAtLoginPrompt(appName: "SaneClick")
                 }
-                // Setapp build: no SaneApps launch counters (Setapp review guideline 7.1).
-                #if !SETAPP
-                    Task.detached {
-                        await EventTracker.log(
-                            isPro ? "app_launch_pro" : "app_launch_free",
-                            app: "saneclick"
-                        )
-                        if isFirstLaunch, !isPro {
-                            await EventTracker.log("new_free_user", app: "saneclick")
-                        }
-                    }
-                #endif
             }
     }
 }

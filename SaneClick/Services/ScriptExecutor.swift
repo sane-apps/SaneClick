@@ -389,10 +389,6 @@ final class ScriptExecutor: @unchecked Sendable {
         // touches AppKit/notifications. Acting on a non-standard sink replaces
         // the standard completion notification so we never double-notify.
         await surface(sink: Self.outputSink(for: script, result: executionResult), result: executionResult, script: script)
-
-        if executionResult.success {
-            logFirstValueActionIfNeeded()
-        }
     }
 
     // MARK: - Output Surfacing
@@ -488,17 +484,6 @@ final class ScriptExecutor: @unchecked Sendable {
         guard trimmed.count > notificationOutputLimit else { return trimmed }
         let endIndex = trimmed.index(trimmed.startIndex, offsetBy: notificationOutputLimit)
         return String(trimmed[trimmed.startIndex ..< endIndex]) + "…"
-    }
-
-    private func logFirstValueActionIfNeeded() {
-        // Setapp builds send no usage events, so they keep no "already sent" marker either.
-        guard EventTracker.sendsUsageEvents else { return }
-        let key = "SaneApps.EventTracker.logged.saneclick.first_value_action"
-        guard !UserDefaults.standard.bool(forKey: key) else { return }
-        UserDefaults.standard.set(true, forKey: key)
-        Task.detached {
-            await EventTracker.log("first_value_action", app: "saneclick")
-        }
     }
 
     // MARK: - User Notifications

@@ -19,7 +19,7 @@ packages:
     from: 2.9.6
   SaneUI:
     url: https://github.com/sane-apps/SaneUI.git
-    revision: 61ede3f995794f8ef9c655458ce289c30869034b
+    revision: 389ec1fb266782c8f1419a9ff7636ce9eb621a0e
   # Linked only by the SaneClickSetapp target. Same version as SaneBar 3's Setapp build.
   Setapp:
     url: https://github.com/MacPaw/Setapp-framework.git

@@ -11,7 +11,7 @@ private final class MenuActionTarget: NSObject {
 
 @MainActor
 struct AppStoreReviewGuardrailTests {
-    private let everythingBundleSaneUIRevision = "61ede3f995794f8ef9c655458ce289c30869034b"
+    private let everythingBundleSaneUIRevision = "389ec1fb266782c8f1419a9ff7636ce9eb621a0e"
 
     @Test("Everything Bundle entitlement uses the pinned SaneUI policy")
     func everythingBundleEntitlementUsesPinnedSaneUIPolicy() throws {
@@ -300,8 +300,7 @@ struct AppStoreReviewGuardrailTests {
         // below it; worktrees may sit deeper).
         var saneAppsRoot = projectRoot.deletingLastPathComponent()
         while saneAppsRoot.path != "/",
-              !FileManager.default.fileExists(atPath: saneAppsRoot.appendingPathComponent("infra/SaneUI/Sources").path)
-        {
+              !FileManager.default.fileExists(atPath: saneAppsRoot.appendingPathComponent("infra/SaneUI/Sources").path) {
             saneAppsRoot = saneAppsRoot.deletingLastPathComponent()
         }
         let appSource = try String(contentsOf: projectRoot.appendingPathComponent("SaneClick/SaneClickApp.swift"), encoding: .utf8)
