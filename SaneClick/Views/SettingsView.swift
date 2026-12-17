@@ -5,14 +5,14 @@ struct SettingsView: View {
     enum Tab: String, SaneSettingsTab {
         case general = "General"
         case visibility = "Visibility"
-        #if !APP_STORE
+        #if !APP_STORE && !SETAPP
             case updates = "Updates"
         #endif
         case license = "License"
         case about = "About"
 
         static var allCases: [Tab] {
-            #if APP_STORE
+            #if APP_STORE || SETAPP
                 [.general, .visibility, .license, .about]
             #else
                 [.general, .visibility, .updates, .license, .about]
@@ -23,7 +23,7 @@ struct SettingsView: View {
             switch self {
             case .general: SaneSettingsStrings.generalTabTitle
             case .visibility: SaneClickSettingsCopy.visibilityTabTitle
-            #if !APP_STORE
+            #if !APP_STORE && !SETAPP
                 case .updates: SaneSettingsStrings.softwareUpdatesSectionTitle
             #endif
             case .license: SaneSettingsStrings.licenseTabTitle
@@ -35,7 +35,7 @@ struct SettingsView: View {
             switch self {
             case .general: "gearshape"
             case .visibility: "menubar.rectangle"
-            #if !APP_STORE
+            #if !APP_STORE && !SETAPP
                 case .updates: "arrow.triangle.2.circlepath"
             #endif
             case .license: "key.fill"
@@ -47,7 +47,7 @@ struct SettingsView: View {
             switch self {
             case .general: SaneSettingsIconSemantic.general.color
             case .visibility: SaneSettingsIconSemantic.general.color
-            #if !APP_STORE
+            #if !APP_STORE && !SETAPP
                 case .updates: .saneAccent
             #endif
             case .license: SaneSettingsIconSemantic.license.color
@@ -59,7 +59,7 @@ struct SettingsView: View {
     var licenseService: LicenseService
     @Environment(\.scenePhase) private var scenePhase
     @Environment(MonitoredFolderService.self) private var monitoredFolderService
-    #if !APP_STORE
+    #if !APP_STORE && !SETAPP
         @StateObject private var updateService = UpdateService.shared
         @State private var automaticallyChecksForUpdates = UpdateService.shared.automaticallyChecksForUpdates
         @State private var updateCheckFrequency = UpdateService.shared.updateCheckFrequency
@@ -96,7 +96,7 @@ struct SettingsView: View {
                 generalTab
             case .visibility:
                 visibilityTab
-            #if !APP_STORE
+            #if !APP_STORE && !SETAPP
                 case .updates:
                     updatesTab
             #endif
@@ -299,7 +299,7 @@ struct SettingsView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    #if !APP_STORE
+    #if !APP_STORE && !SETAPP
         private var updatesTab: some View {
             ScrollView(.vertical, showsIndicators: true) {
                 VStack(alignment: .leading, spacing: 16) {
@@ -760,6 +760,8 @@ private func collectSaneClickSettings() async -> String {
 
     #if APP_STORE
         let updateChecks = "app_store_build"
+    #elseif SETAPP
+        let updateChecks = "setapp_build"
     #else
         let updateChecks = UpdateService.shared.automaticallyChecksForUpdates ? "enabled" : "disabled"
     #endif
@@ -790,6 +792,8 @@ private func settingsPreviewLicenseService() -> LicenseService {
             appName: "SaneClick",
             purchaseBackend: .appStore(productID: "com.saneclick.app.pro.actions.v4")
         )
+    #elseif SETAPP
+        LicenseService(appName: "SaneClick", purchaseBackend: .setapp)
     #else
         LicenseService(
             appName: "SaneClick",
@@ -801,6 +805,10 @@ private func settingsPreviewLicenseService() -> LicenseService {
 
 @MainActor
 private func saneClickAboutLicenses(licenseService: LicenseService) -> [SaneAboutView.LicenseEntry] {
+    #if SETAPP
+        // The Setapp build does not include Sparkle, so it has no Sparkle licence to show.
+        return []
+    #else
     guard licenseService.distributionChannel.supportsInAppUpdates else { return [] }
 
     let sparkleLicense = SaneAboutView.LicenseEntry(
@@ -831,4 +839,5 @@ private func saneClickAboutLicenses(licenseService: LicenseService) -> [SaneAbou
     )
 
     return [sparkleLicense]
+    #endif
 }

@@ -130,9 +130,11 @@ class SaneClickAppDelegate: NSObject, NSApplicationDelegate {
         #if !APP_STORE && !SETAPP
             SaneClickDirectSupport.install()
         #endif
-        #if !DEBUG && !APP_STORE
+        // Setapp installs and moves its own apps, so only the direct build offers to move.
+        #if !DEBUG && !APP_STORE && !SETAPP
             if SaneAppMover.moveToApplicationsFolderIfNeeded(prompt: SaneClickInstallPrompt.standard) { return }
         #endif
+        SetappIntegration.showReleaseNotesIfNeeded()
 
         DistributedNotificationCenter.default().addObserver(
             forName: CrossProcessNotifications.openMainWindow,
@@ -161,7 +163,8 @@ class SaneClickAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDockMenu(_: NSApplication) -> NSMenu? {
-        SaneClickContextMenu.make(
+        SetappIntegration.appMenuOpened()
+        return SaneClickContextMenu.make(
             target: self,
             openAction: #selector(openMainWindow),
             settingsAction: #selector(openSettings),
@@ -179,7 +182,7 @@ class SaneClickAppDelegate: NSObject, NSApplicationDelegate {
         WindowActionStorage.shared.showMainWindow()
     }
 
-    #if !APP_STORE
+    #if !APP_STORE && !SETAPP
         private var directUpdateAction: Selector? {
             #selector(checkForUpdates)
         }
@@ -192,18 +195,11 @@ class SaneClickAppDelegate: NSObject, NSApplicationDelegate {
             }
         }
 
-        private var directRestartFinderAction: Selector? {
-            #selector(restartFinder)
-        }
-
         @MainActor @objc private func checkForUpdates() {
             UpdateService.shared.checkForUpdates()
         }
-
-        @MainActor @objc private func restartFinder() {
-            Task { await FinderControl.restartFinder() }
-        }
     #else
+        // App Store and Setapp deliver updates themselves: no Check for Updates item.
         private var directUpdateAction: Selector? {
             nil
         }
@@ -211,7 +207,17 @@ class SaneClickAppDelegate: NSObject, NSApplicationDelegate {
         private var directUpdateConfigurator: ((NSMenuItem) -> Void)? {
             nil
         }
+    #endif
 
+    #if !APP_STORE
+        private var directRestartFinderAction: Selector? {
+            #selector(restartFinder)
+        }
+
+        @MainActor @objc private func restartFinder() {
+            Task { await FinderControl.restartFinder() }
+        }
+    #else
         private var directRestartFinderAction: Selector? {
             nil
         }
@@ -263,6 +269,14 @@ struct SaneClickApp: App {
             appName: "SaneClick",
             purchaseBackend: .appStore(productID: "com.saneclick.app.pro.actions.v4"),
             keychain: KeychainService(service: "com.saneclick.SaneClick")
+        )
+    #elseif SETAPP
+        /// Setapp manages access and updates: every action is unlocked, with no trial,
+        /// licence key or purchase. Its keychain items stay apart from the direct build's.
+        @State private var licenseService = LicenseService(
+            appName: "SaneClick",
+            purchaseBackend: .setapp,
+            keychain: KeychainService(service: "com.saneclick.SaneClick-setapp")
         )
     #else
         @State private var licenseService = LicenseService(
@@ -390,21 +404,25 @@ struct SaneClickApp: App {
                 }
                 showWelcomeGate = WelcomeGateState.reconcile(isPresented: showWelcomeGate)
                 licenseService.checkCachedLicense()
+                SetappIntegration.mainWindowOpened()
                 let hasSeenWelcome = WelcomeGateState.hasSeenWelcome()
                 let isPro = licenseService.isPro
                 let isFirstLaunch = !hasSeenWelcome
                 if isFirstLaunch, SaneBackgroundAppDefaults.launchAtLogin {
                     SaneLoginItemPolicy.scheduleDefaultLaunchAtLoginPrompt(appName: "SaneClick")
                 }
-                Task.detached {
-                    await EventTracker.log(
-                        isPro ? "app_launch_pro" : "app_launch_free",
-                        app: "saneclick"
-                    )
-                    if isFirstLaunch, !isPro {
-                        await EventTracker.log("new_free_user", app: "saneclick")
+                // Setapp build: no SaneApps launch counters (Setapp review guideline 7.1).
+                #if !SETAPP
+                    Task.detached {
+                        await EventTracker.log(
+                            isPro ? "app_launch_pro" : "app_launch_free",
+                            app: "saneclick"
+                        )
+                        if isFirstLaunch, !isPro {
+                            await EventTracker.log("new_free_user", app: "saneclick")
+                        }
                     }
-                }
+                #endif
             }
     }
 }
@@ -507,6 +525,8 @@ enum SaneClickWelcomeCopy {
     static let basicPrice: String = {
         #if APP_STORE
             "Free"
+        #elseif SETAPP
+            "Included with Setapp"
         #else
             "Free for 14 days"
         #endif
@@ -514,6 +534,8 @@ enum SaneClickWelcomeCopy {
     static let proPrice: String = {
         #if APP_STORE
             "One-time purchase"
+        #elseif SETAPP
+            "Included with Setapp"
         #else
             "14 days free. No credit card required."
         #endif
@@ -547,6 +569,15 @@ enum SaneClickWelcomeCopy {
                 ("number.square.fill", "MD5 + SHA256 hashing"),
                 ("arrow.clockwise", "Restore purchases on your Macs")
             ]
+        #elseif SETAPP
+            let totalCount = ScriptLibrary.availableAllScripts.count
+            return [
+                ("checkmark", "Everything is included with Setapp"),
+                ("folder.badge.plus", "\(totalCount) built-in Finder actions"),
+                ("square.stack.3d.up.fill", "Developer, media, advanced, and organization tools"),
+                ("square.and.pencil", "Build your own custom Finder scripts"),
+                ("square.and.arrow.up.on.square", "Import and export your library")
+            ]
         #else
             let totalCount = ScriptLibrary.availableAllScripts.count
             return [
@@ -569,7 +600,7 @@ struct AppCommands: Commands {
             .keyboardShortcut("q", modifiers: .command)
         }
 
-        #if !APP_STORE
+        #if !APP_STORE && !SETAPP
             CommandGroup(after: .appInfo) {
                 Button(SaneStandardMenu.checkForUpdatesTitle) {
                     UpdateService.shared.checkForUpdates()
@@ -577,6 +608,8 @@ struct AppCommands: Commands {
                 .disabled(!UpdateService.shared.isUpdateChannelEnabled)
                 .help(UpdateService.shared.isUpdateChannelEnabled ? "" : UpdateService.shared.updateUnavailableStatus)
             }
+        #endif
+        #if !APP_STORE
             CommandGroup(after: .newItem) {
                 Button("Import Actions...") {
                     NotificationCenter.default.post(name: .importScriptsRequested, object: nil)

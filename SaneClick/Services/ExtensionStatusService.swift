@@ -8,7 +8,11 @@ import os
 /// Service to check the status of the Finder Sync extension
 enum ExtensionStatusService {
     /// Bundle identifier of the Finder Sync extension
-    static let extensionBundleId = "com.saneclick.SaneClick.FinderSync"
+    #if SETAPP
+        static let extensionBundleId = "com.saneclick.SaneClick-setapp.FinderSync"
+    #else
+        static let extensionBundleId = "com.saneclick.SaneClick.FinderSync"
+    #endif
 
     static func parsePluginKitEnabled(_ output: String) -> Bool {
         output

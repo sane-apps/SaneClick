@@ -1,4 +1,5 @@
-#if !APP_STORE
+// Sparkle updates are for the direct build only; App Store and Setapp update the app themselves.
+#if !APP_STORE && !SETAPP
 import AppKit
 import Foundation
     import Sparkle

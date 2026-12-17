@@ -703,6 +703,8 @@ private func contentPreviewLicenseService() -> LicenseService {
             appName: "SaneClick",
             purchaseBackend: .appStore(productID: "com.saneclick.app.pro.actions.v4")
         )
+    #elseif SETAPP
+        LicenseService(appName: "SaneClick", purchaseBackend: .setapp)
     #else
         LicenseService(
             appName: "SaneClick",

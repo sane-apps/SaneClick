@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>SaneClick</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
+	<key>UIPrefersShowingLanguageSettings</key>
+	<true/>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.productivity</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>Copyright © 2026 SaneApps. 100% Transparent Code.</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>SaneClick runs user-created automation scripts that can control other apps (for example Finder actions and notifications) when you choose those scripts.</string>
+	<key>NSAppDataUsageDescription</key>
+	<string>SaneClick shares your selected Finder folders and actions with its Finder extension so the right-click menu only appears where you choose.</string>
+	<key>MDItemKeywords</key>
+	<array>
+		<string>Finder right-click menu</string>
+		<string>context menu</string>
+		<string>file actions</string>
+		<string>batch rename</string>
+		<string>copy path</string>
+		<string>open in Terminal</string>
+		<string>image to text OCR</string>
+		<string>PDF tools</string>
+		<string>image resize and convert</string>
+		<string>file hash</string>
+	</array>
+	<key>SaneDistributionChannel</key>
+	<string>setapp</string>
+	<key>MPSupportedArchitectures</key>
+	<array>
+		<string>arm64</string>
+		<string>x86_64</string>
+	</array>
+	<key>NSUpdateSecurityPolicy</key>
+	<dict>
+		<key>AllowProcesses</key>
+		<dict>
+			<key>MEHY5QF425</key>
+			<array>
+				<string>com.setapp.DesktopClient.SetappAgent</string>
+			</array>
+		</dict>
+	</dict>
+</dict>
+</plist>

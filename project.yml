@@ -4,6 +4,8 @@ configs:
   ProdDebug: debug
   Release: release
   Release-AppStore: release
+  # Setapp build only (SaneClickSetapp scheme). The direct and App Store targets never build in it.
+  Release-Setapp: release
 
 options:
   bundleIdPrefix: com.saneclick
@@ -18,6 +20,10 @@ packages:
   SaneUI:
     url: https://github.com/sane-apps/SaneUI.git
     revision: 2c70c1cc161e8f063b4277cfe8fbbd7de9f4e73d
+  # Linked only by the SaneClickSetapp target. Same version as SaneBar 3's Setapp build.
+  Setapp:
+    url: https://github.com/MacPaw/Setapp-framework.git
+    exactVersion: 5.6.0
 
 settings:
   DEAD_CODE_STRIPPING: YES
@@ -95,6 +101,21 @@ schemes:
     archive:
       config: Release-AppStore
 
+  # Setapp. Archive with SaneProcess setapp_package; see Setapp/README.md.
+  SaneClickSetapp:
+    build:
+      targets:
+        SaneClickSetapp: all
+        SaneClickExtensionSetapp: all
+    run:
+      config: Release-Setapp
+    profile:
+      config: Release-Setapp
+    analyze:
+      config: Release-Setapp
+    archive:
+      config: Release-Setapp
+
 targets:
   SaneClick:
     type: application
@@ -109,6 +130,7 @@ targets:
           - "**/*.md"
           - "Info.plist"
           - "Info-AppStore.plist"
+          - "Info-Setapp.plist"
       - path: Shared
         excludes:
           - "**/*.md"
@@ -171,6 +193,7 @@ targets:
           - "**/*.md"
           - "Info.plist"
           - "Info-AppStore.plist"
+          - "Info-Setapp.plist"
       - path: Shared
         excludes:
           - "**/*.md"
@@ -276,6 +299,111 @@ targets:
           PROVISIONING_PROFILE_SPECIFIER: "SaneClick Finder Sync Mac App Store"
           CODE_SIGN_ENTITLEMENTS: SaneClickExtension/SaneClickExtension.entitlements
           OTHER_SWIFT_FLAGS: "$(inherited) -D APP_STORE"
+
+  # Setapp build of the Mac app. Same code as SaneClick, built with the SETAPP flag:
+  # its own bundle IDs, universal, the Setapp framework instead of Sparkle, no trial,
+  # licence key or purchase (Setapp manages access). It shares the team-prefixed app
+  # group with the other builds, so it needs no provisioning profile.
+  SaneClickSetapp:
+    type: application
+    platform: macOS
+    bundleId: com.saneclick.SaneClick-setapp
+    deploymentTarget:
+      macOS: "14.0"
+    sources:
+      - path: SaneClick
+        excludes:
+          - "CLAUDE.md"
+          - "**/*.md"
+          - "Info.plist"
+          - "Info-AppStore.plist"
+          - "Info-Setapp.plist"
+      - path: Shared
+        excludes:
+          - "**/*.md"
+    resources:
+      - path: SaneClick/Resources/Localizable.xcstrings
+    preBuildScripts:
+      # Refuses to build without SaneClick's own Setapp public key, then copies it into Resources.
+      - name: Check and copy Setapp public key
+        script: |
+          bash "${SRCROOT}/scripts/setapp_public_key_check.sh" \
+            "${SRCROOT}/Setapp/setappPublicKey.pem" \
+            "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/setappPublicKey.pem"
+        inputFiles:
+          - $(SRCROOT)/Setapp/setappPublicKey.pem
+          - $(SRCROOT)/scripts/setapp_public_key_check.sh
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/setappPublicKey.pem
+        basedOnDependencyAnalysis: false
+    settings:
+      base:
+        INFOPLIST_FILE: SaneClick/Info-Setapp.plist
+        PRODUCT_NAME: SaneClick
+        PRODUCT_BUNDLE_IDENTIFIER: com.saneclick.SaneClick-setapp
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        MARKETING_VERSION: "1.3.7"
+        CURRENT_PROJECT_VERSION: "1307"
+        ENABLE_PREVIEWS: YES
+        SWIFT_VERSION: "6.0"
+        SWIFT_STRICT_CONCURRENCY: complete
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) SETAPP"
+        MACOSX_DEPLOYMENT_TARGET: "14.0"
+        ARCHS: "$(ARCHS_STANDARD)"
+        ONLY_ACTIVE_ARCH: NO
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_STYLE: Manual
+        DEVELOPMENT_TEAM: M78L6FXD48
+        CODE_SIGN_IDENTITY: "Developer ID Application"
+        CODE_SIGN_ENTITLEMENTS: SaneClick/SaneClickSetapp.entitlements
+        PROVISIONING_PROFILE_SPECIFIER: ""
+        CODE_SIGN_INJECT_BASE_ENTITLEMENTS: YES
+        ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES: YES
+    dependencies:
+      - target: SaneClickExtensionSetapp
+        embed: true
+        codeSign: true
+        copyPhase:
+          destination: plugins
+      - package: Setapp
+      - package: SaneUI
+
+  SaneClickExtensionSetapp:
+    type: app-extension
+    platform: macOS
+    productType: com.apple.product-type.finder-sync-extension
+    bundleId: com.saneclick.SaneClick-setapp.FinderSync
+    deploymentTarget:
+      macOS: "14.0"
+    sources:
+      - path: SaneClickExtension
+        excludes:
+          - "CLAUDE.md"
+          - "**/*.md"
+      - path: Shared
+        excludes:
+          - "**/*.md"
+    settings:
+      base:
+        INFOPLIST_FILE: SaneClickExtension/Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: com.saneclick.SaneClick-setapp.FinderSync
+        PRODUCT_NAME: SaneClickExtension
+        MARKETING_VERSION: "1.3.7"
+        CURRENT_PROJECT_VERSION: "1307"
+        SWIFT_VERSION: "6.0"
+        SWIFT_STRICT_CONCURRENCY: complete
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) SETAPP"
+        MACOSX_DEPLOYMENT_TARGET: "14.0"
+        ARCHS: "$(ARCHS_STANDARD)"
+        ONLY_ACTIVE_ARCH: NO
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_STYLE: Manual
+        DEVELOPMENT_TEAM: M78L6FXD48
+        CODE_SIGN_IDENTITY: "Developer ID Application"
+        CODE_SIGN_ENTITLEMENTS: SaneClickExtension/SaneClickExtension.entitlements
+        PROVISIONING_PROFILE_SPECIFIER: ""
+        SKIP_INSTALL: YES
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks"
 
   SaneClickTests:
     type: bundle.unit-test

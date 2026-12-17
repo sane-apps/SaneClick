@@ -252,6 +252,8 @@ final class ScriptExecutor: @unchecked Sendable {
                 // a live trial or license can still run from the host app.
                 ScriptStore.shared.loadIfNeeded()
                 if let script = ScriptStore.shared.scripts.first(where: { $0.id == request.scriptId }) {
+                    // A Finder right-click action is the core use Setapp counts.
+                    SetappIntegration.finderActionRequested()
                     guard self.canExecute(script: script) else {
                         NSLog("[ScriptExecutor] Blocked Finder action without a valid license")
                         Task { @MainActor in
@@ -313,6 +315,12 @@ final class ScriptExecutor: @unchecked Sendable {
                 appName: "SaneClick",
                 purchaseBackend: .appStore(productID: "com.saneclick.app.pro.actions.v4"),
                 keychain: KeychainService(service: "com.saneclick.SaneClick")
+            )
+        #elseif SETAPP
+            service = LicenseService(
+                appName: "SaneClick",
+                purchaseBackend: .setapp,
+                keychain: KeychainService(service: "com.saneclick.SaneClick-setapp")
             )
         #else
             service = LicenseService(

@@ -101,6 +101,34 @@ release:
     app_icon_pos: "200 185"
     drop_pos: "600 185"
 
+# Setapp lane. Build: SaneClickSetapp scheme, Release-Setapp, bundle ID com.saneclick.SaneClick-setapp
+# (Setapp never lets it change). Kept disabled until the portal has the SaneClick app slot and a
+# saved draft version: SaneProcess setapp_config.rb aborts every Setapp tool when an enabled app has
+# no version_id. To enable: set app_id and version_id, add listing screenshots, switch enabled: true.
+setapp:
+  enabled: false
+  # app_id: set when the SaneClick app slot is created in the Setapp portal
+  # version_id: set when the first version is saved in the portal
+  scheme: SaneClickSetapp
+  configuration: Release-Setapp
+  bundle_id: com.saneclick.SaneClick-setapp
+  public_key_path: Setapp/setappPublicKey.pem
+  release_notes_public: true
+  review_comments_private: true
+  require_manual_release_confirmation: true
+  listing:
+    privacy_policy_url: "https://saneclick.com/privacy"
+    support_url: "https://saneclick.com/support"
+    screenshot_source: "owned-site app-in-use screenshots"
+    screenshot_asset_root: docs/images/setapp
+    # screenshots / screenshot_roles: add the Setapp listing shots here before enabling.
+  restrictions:
+    no_sparkle: true
+    no_direct_checkout: true
+    no_license_keys: true
+    no_donation_ui: true
+    no_demo_or_trial_mode: true
+
 appstore:
   enabled: true
   # App Store lane is ACTIVE for the owner-authorized 1.3.0 submission (revived 2026-06-29).

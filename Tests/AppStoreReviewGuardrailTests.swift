@@ -248,9 +248,12 @@ struct AppStoreReviewGuardrailTests {
             .deletingLastPathComponent()
         let manifest = try String(contentsOf: projectRoot.appendingPathComponent(".saneprocess"), encoding: .utf8)
 
-        // The lane is now actively submitting to the Mac App Store.
-        #expect(manifest.contains("enabled: true"))
-        #expect(!manifest.contains("enabled: false"))
+        // The lane is now actively submitting to the Mac App Store. Other lanes (the
+        // disabled Setapp block) carry their own enabled flag, so read the appstore block.
+        let appStoreLane = try #require(manifest.components(separatedBy: "\nappstore:\n").dropFirst().first)
+            .components(separatedBy: "\n\n").first ?? ""
+        #expect(appStoreLane.hasPrefix("  enabled: true"))
+        #expect(!appStoreLane.contains("enabled: false"))
 
         // Required submission identifiers and StoreKit-only compliance.
         #expect(manifest.contains("app_id: \"6759330868\""))
@@ -293,9 +296,14 @@ struct AppStoreReviewGuardrailTests {
         let projectRoot = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
             .deletingLastPathComponent()
-        let saneAppsRoot = projectRoot
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
+        // The nearest ancestor that holds infra/SaneUI (the canonical checkout sits two levels
+        // below it; worktrees may sit deeper).
+        var saneAppsRoot = projectRoot.deletingLastPathComponent()
+        while saneAppsRoot.path != "/",
+              !FileManager.default.fileExists(atPath: saneAppsRoot.appendingPathComponent("infra/SaneUI/Sources").path)
+        {
+            saneAppsRoot = saneAppsRoot.deletingLastPathComponent()
+        }
         let appSource = try String(contentsOf: projectRoot.appendingPathComponent("SaneClick/SaneClickApp.swift"), encoding: .utf8)
         let contentSource = try String(contentsOf: projectRoot.appendingPathComponent("SaneClick/Views/ContentView.swift"), encoding: .utf8)
         let librarySource = try String(contentsOf: projectRoot.appendingPathComponent("SaneClick/Views/ScriptLibraryView.swift"), encoding: .utf8)

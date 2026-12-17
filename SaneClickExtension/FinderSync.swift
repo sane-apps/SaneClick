@@ -12,6 +12,13 @@ import os.log
 private let logger = Logger(subsystem: "com.saneclick.SaneClick.FinderSync", category: "FinderSync")
 private let openMainWindowNotification = NSNotification.Name("com.saneclick.openMainWindow")
 
+/// The app that runs this extension's actions. The Setapp build ships under its own bundle ID.
+#if SETAPP
+    private let hostAppBundleIdentifier = "com.saneclick.SaneClick-setapp"
+#else
+    private let hostAppBundleIdentifier = "com.saneclick.SaneClick"
+#endif
+
 /// Execution request written to App Group container for host app to process
 struct ExecutionRequest: Codable {
     let scriptId: UUID
@@ -250,7 +257,7 @@ class FinderSync: FIFinderSync {
 
     @objc func openMainApp() {
         let center = DistributedNotificationCenter.default()
-        if let running = NSRunningApplication.runningApplications(withBundleIdentifier: "com.saneclick.SaneClick").first {
+        if let running = NSRunningApplication.runningApplications(withBundleIdentifier: hostAppBundleIdentifier).first {
             center.postNotificationName(openMainWindowNotification, object: nil, userInfo: nil, deliverImmediately: true)
             running.activate(options: [.activateAllWindows, .activateIgnoringOtherApps])
         } else {
@@ -264,7 +271,7 @@ class FinderSync: FIFinderSync {
     }
 
     private func ensureHostAppRunning() {
-        let running = NSRunningApplication.runningApplications(withBundleIdentifier: "com.saneclick.SaneClick")
+        let running = NSRunningApplication.runningApplications(withBundleIdentifier: hostAppBundleIdentifier)
         if running.isEmpty {
             launchHostApp(activate: false, executionRequested: true)
             for delay in [0.75, 1.5, 3.0] {
@@ -281,7 +288,7 @@ class FinderSync: FIFinderSync {
     }
 
     private func launchHostApp(activate: Bool, executionRequested: Bool = false) {
-        if let appURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.saneclick.SaneClick") {
+        if let appURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: hostAppBundleIdentifier) {
             let configuration = NSWorkspace.OpenConfiguration()
             configuration.activates = activate
             configuration.addsToRecentItems = false

@@ -184,10 +184,11 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     }
 
     func menuWillOpen(_ menu: NSMenu) {
+        SetappIntegration.appMenuOpened()
         SaneClickContextMenu.refreshDynamicItems(in: menu)
     }
 
-    #if !APP_STORE
+    #if !APP_STORE && !SETAPP
         private var directUpdateAction: Selector? {
             #selector(checkForUpdates)
         }
@@ -199,13 +200,17 @@ final class MenuBarController: NSObject, NSMenuDelegate {
                 item.toolTip = updateService.isUpdateChannelEnabled ? nil : updateService.updateUnavailableStatus
             }
         }
+    #else
+        // App Store and Setapp deliver updates themselves: no Check for Updates item.
+        private var directUpdateAction: Selector? { nil }
+        private var directUpdateConfigurator: ((NSMenuItem) -> Void)? { nil }
+    #endif
 
+    #if !APP_STORE
         private var directRestartFinderAction: Selector? {
             #selector(restartFinder)
         }
     #else
-        private var directUpdateAction: Selector? { nil }
-        private var directUpdateConfigurator: ((NSMenuItem) -> Void)? { nil }
         private var directRestartFinderAction: Selector? { nil }
     #endif
 
@@ -229,11 +234,13 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         SettingsActionStorage.shared.showSettings(tab: .about)
     }
 
-    #if !APP_STORE
+    #if !APP_STORE && !SETAPP
         @objc private func checkForUpdates() {
             UpdateService.shared.checkForUpdates()
         }
+    #endif
 
+    #if !APP_STORE
         @objc private func restartFinder() {
             Task { await FinderControl.restartFinder() }
         }
