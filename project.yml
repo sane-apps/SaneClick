@@ -19,7 +19,7 @@ packages:
     from: 2.9.6
   SaneUI:
     url: https://github.com/sane-apps/SaneUI.git
-    revision: 2c70c1cc161e8f063b4277cfe8fbbd7de9f4e73d
+    revision: 61ede3f995794f8ef9c655458ce289c30869034b
   # Linked only by the SaneClickSetapp target. Same version as SaneBar 3's Setapp build.
   Setapp:
     url: https://github.com/MacPaw/Setapp-framework.git
@@ -343,7 +343,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.saneclick.SaneClick-setapp
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         MARKETING_VERSION: "1.3.7"
-        CURRENT_PROJECT_VERSION: "1307"
+        CURRENT_PROJECT_VERSION: "1308"
         ENABLE_PREVIEWS: YES
         SWIFT_VERSION: "6.0"
         SWIFT_STRICT_CONCURRENCY: complete
@@ -389,7 +389,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.saneclick.SaneClick-setapp.FinderSync
         PRODUCT_NAME: SaneClickExtension
         MARKETING_VERSION: "1.3.7"
-        CURRENT_PROJECT_VERSION: "1307"
+        CURRENT_PROJECT_VERSION: "1308"
         SWIFT_VERSION: "6.0"
         SWIFT_STRICT_CONCURRENCY: complete
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) SETAPP"

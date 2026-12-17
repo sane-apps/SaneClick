@@ -491,6 +491,8 @@ final class ScriptExecutor: @unchecked Sendable {
     }
 
     private func logFirstValueActionIfNeeded() {
+        // Setapp builds send no usage events, so they keep no "already sent" marker either.
+        guard EventTracker.sendsUsageEvents else { return }
         let key = "SaneApps.EventTracker.logged.saneclick.first_value_action"
         guard !UserDefaults.standard.bool(forKey: key) else { return }
         UserDefaults.standard.set(true, forKey: key)

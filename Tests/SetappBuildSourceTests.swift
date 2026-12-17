@@ -248,6 +248,31 @@ struct SetappBuildSourceTests {
         #expect(try Self.read("Setapp/README.md").contains("setappPublicKey.pem"))
     }
 
+    @Test("Setapp build sends no usage pings and stores no ping markers")
+    func setappSendsNoUsagePings() throws {
+        // SaneUI's EventTracker reads SaneDistributionChannel=setapp at run time and sends nothing;
+        // the app's own first-value marker must check the same switch before it writes a key.
+        let plist = try Self.plist("SaneClick/Info-Setapp.plist")
+        #expect(plist["SaneDistributionChannel"] as? String == "setapp")
+        let executor = try Self.read("SaneClick/Services/ScriptExecutor.swift")
+        let marker = try #require(executor.range(of: "private func logFirstValueActionIfNeeded() {"))
+        let body = executor[marker.upperBound...].prefix(400)
+        let guardIndex = try #require(body.range(of: "guard EventTracker.sendsUsageEvents else { return }"))
+        let writeIndex = try #require(body.range(of: "UserDefaults.standard.set(true"))
+        #expect(guardIndex.lowerBound < writeIndex.lowerBound)
+    }
+
+    @Test("Setapp targets build 1308, ahead of the in-review 1307; direct and App Store stay 1307")
+    func setappBuildNumberBumped() throws {
+        let yml = try Self.read("project.yml")
+        for target in ["SaneClickSetapp", "SaneClickExtensionSetapp"] {
+            #expect(try Self.yamlTarget(target, in: yml).contains("CURRENT_PROJECT_VERSION: \"1308\""))
+        }
+        for target in ["SaneClick", "SaneClickAppStore", "SaneClickExtension"] {
+            #expect(try Self.yamlTarget(target, in: yml).contains("CURRENT_PROJECT_VERSION: \"1307\""))
+        }
+    }
+
     @Test(".saneprocess carries a Setapp block with the bundle ID, scheme and restrictions")
     func saneprocessBlock() throws {
         let manifest = try Self.read(".saneprocess")
