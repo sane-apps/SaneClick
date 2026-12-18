@@ -269,15 +269,24 @@ struct SetappBuildSourceTests {
         #expect(try Self.read("project.yml").contains("revision: 0ad8f600d1c704d79787a909027680659e6c6be1"))
     }
 
-    @Test("Setapp targets build 1308, ahead of the in-review 1307; direct and App Store stay 1307")
+    @Test("Setapp targets stay on build 1308; direct and App Store targets share one build, 1307 or later")
     func setappBuildNumberBumped() throws {
         let yml = try Self.read("project.yml")
         for target in ["SaneClickSetapp", "SaneClickExtensionSetapp"] {
             #expect(try Self.yamlTarget(target, in: yml).contains("CURRENT_PROJECT_VERSION: \"1308\""))
         }
+        // Direct and App Store releases move on their own schedule (1.3.8 is build 1308);
+        // they must agree with each other and never fall below the 1.3.7 build.
+        var builds: Set<Int> = []
         for target in ["SaneClick", "SaneClickAppStore", "SaneClickExtension"] {
-            #expect(try Self.yamlTarget(target, in: yml).contains("CURRENT_PROJECT_VERSION: \"1307\""))
+            let block = try Self.yamlTarget(target, in: yml)
+            let marker = "CURRENT_PROJECT_VERSION: \""
+            let start = try #require(block.range(of: marker)).upperBound
+            let digits = block[start...].prefix { $0.isNumber }
+            try builds.insert(#require(Int(digits)))
         }
+        #expect(builds.count == 1)
+        #expect((builds.first ?? 0) >= 1307)
     }
 
     @Test(".saneprocess carries a Setapp block with the bundle ID, scheme and restrictions")
