@@ -202,7 +202,7 @@ appstore:
 
         Files stay on your Mac.
       keywords: "context,menu,batch,rename,ocr,pdf,convert,image,resize,hash,copy,path,terminal,folder,duplicate"
-      whats_new: "Check your Finder setup and try a dated copy on a practice file. Preview new filenames before you try batch rename. If checkout is interrupted, you can try again."
+      whats_new: "This update no longer sends anonymous usage counts. The welcome screen's privacy page now says so."
       marketing_url: "https://saneclick.com"
   copyright: "2026 SaneApps"
   content_rights_declaration: "DOES_NOT_USE_THIRD_PARTY_CONTENT"
