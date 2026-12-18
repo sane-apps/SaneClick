@@ -2,9 +2,9 @@
   "app": "SaneClick",
   "status": "passed",
   "host": "Stephans-Mac-mini.local",
-  "generated_at": "2026-12-16T23:03:19Z",
+  "generated_at": "2026-12-18T00:40:37Z",
   "manifest_sha256": "b9b292d620c6ee4e304ce15acecb414fda37b7cb29e5a4cb9945a550873a6f52",
-  "source_fingerprint": "8e14c8b8c4ed3d406f63f88e6669dad9236c617f2eb94a11a8b6747c9e606dc7",
+  "source_fingerprint": "8df18b56291c0328afc6fb3b7b163e145a95d13bedf177762f26c3de0a8303b7",
   "tested_action_ids": [
     "main-category-enable-all",
     "main-individual-action-toggle",
@@ -42,10 +42,10 @@
           "Toggle Enable All off and on for Essentials, Files & Folders, Images & Media, Coding, and Advanced."
         ],
         "artifacts": [
-          "outputs/customer-ui/sweep-20261216T230319Z/mini-runtime-evidence.json",
+          "outputs/customer-ui/sweep-20261218T004037Z/mini-runtime-evidence.json",
           "outputs/customer-ui/content-all-actions.png",
-          "outputs/customer-ui/portfolio-20260907/fresh-install-fixture/example.png",
-          "outputs/customer-ui/sweep-20261216T230319Z/customer-action-runtime.log"
+          "outputs/customer-ui/sweep-20261218T004037Z/fixture-state.json",
+          "outputs/customer-ui/sweep-20261218T004037Z/customer-action-runtime.log"
         ]
       },
       "evidence": [
@@ -68,7 +68,7 @@
         {
           "type": "mini_runtime",
           "detail": "Observed Mini runtime metadata for main-category-enable-all",
-          "path": "outputs/customer-ui/sweep-20261216T230319Z/mini-runtime-evidence.json"
+          "path": "outputs/customer-ui/sweep-20261218T004037Z/mini-runtime-evidence.json"
         },
         {
           "type": "screenshot",
@@ -78,12 +78,12 @@
         {
           "type": "fixture",
           "detail": "Fixture/media state for main-category-enable-all",
-          "path": "outputs/customer-ui/portfolio-20260907/fresh-install-fixture/example.png"
+          "path": "outputs/customer-ui/sweep-20261218T004037Z/fixture-state.json"
         },
         {
           "type": "log",
           "detail": "Runtime log for main-category-enable-all",
-          "path": "outputs/customer-ui/sweep-20261216T230319Z/customer-action-runtime.log"
+          "path": "outputs/customer-ui/sweep-20261218T004037Z/customer-action-runtime.log"
         }
       ]
     },
@@ -111,10 +111,10 @@
           "Toggle at least one built-in action off and on from the main detail list."
         ],
         "artifacts": [
-          "outputs/customer-ui/sweep-20261216T230319Z/mini-runtime-evidence.json",
+          "outputs/customer-ui/sweep-20261218T004037Z/mini-runtime-evidence.json",
           "outputs/customer-ui/main-individual-action.png",
-          "outputs/customer-ui/portfolio-20260907/fresh-install-fixture/example.png",
-          "outputs/customer-ui/sweep-20261216T230319Z/customer-action-runtime.log"
+          "outputs/customer-ui/sweep-20261218T004037Z/fixture-state.json",
+          "outputs/customer-ui/sweep-20261218T004037Z/customer-action-runtime.log"
         ]
       },
       "evidence": [
@@ -137,7 +137,7 @@
         {
           "type": "mini_runtime",
           "detail": "Observed Mini runtime metadata for main-individual-action-toggle",
-          "path": "outputs/customer-ui/sweep-20261216T230319Z/mini-runtime-evidence.json"
+          "path": "outputs/customer-ui/sweep-20261218T004037Z/mini-runtime-evidence.json"
         },
         {
           "type": "screenshot",
@@ -147,12 +147,12 @@
         {
           "type": "fixture",
           "detail": "Fixture/media state for main-individual-action-toggle",
-          "path": "outputs/customer-ui/portfolio-20260907/fresh-install-fixture/example.png"
+          "path": "outputs/customer-ui/sweep-20261218T004037Z/fixture-state.json"
         },
         {
           "type": "log",
           "detail": "Runtime log for main-individual-action-toggle",
-          "path": "outputs/customer-ui/sweep-20261216T230319Z/customer-action-runtime.log"
+          "path": "outputs/customer-ui/sweep-20261218T004037Z/customer-action-runtime.log"
         }
       ]
     },
@@ -182,10 +182,10 @@
           "Toggle All Scripts off and on."
         ],
         "artifacts": [
-          "outputs/customer-ui/sweep-20261216T230319Z/mini-runtime-evidence.json",
+          "outputs/customer-ui/sweep-20261218T004037Z/mini-runtime-evidence.json",
           "outputs/customer-ui/library-all-actions.png",
-          "outputs/customer-ui/portfolio-20260907/fresh-install-fixture/example.png",
-          "outputs/customer-ui/sweep-20261216T230319Z/customer-action-runtime.log"
+          "outputs/customer-ui/sweep-20261218T004037Z/fixture-state.json",
+          "outputs/customer-ui/sweep-20261218T004037Z/customer-action-runtime.log"
         ]
       },
       "evidence": [
@@ -208,7 +208,7 @@
         {
           "type": "mini_runtime",
           "detail": "Observed Mini runtime metadata for script-library-global-enable-all",
-          "path": "outputs/customer-ui/sweep-20261216T230319Z/mini-runtime-evidence.json"
+          "path": "outputs/customer-ui/sweep-20261218T004037Z/mini-runtime-evidence.json"
         },
         {
           "type": "screenshot",
@@ -218,12 +218,12 @@
         {
           "type": "fixture",
           "detail": "Fixture/media state for script-library-global-enable-all",
-          "path": "outputs/customer-ui/portfolio-20260907/fresh-install-fixture/example.png"
+          "path": "outputs/customer-ui/sweep-20261218T004037Z/fixture-state.json"
         },
         {
           "type": "log",
           "detail": "Runtime log for script-library-global-enable-all",
-          "path": "outputs/customer-ui/sweep-20261216T230319Z/customer-action-runtime.log"
+          "path": "outputs/customer-ui/sweep-20261218T004037Z/customer-action-runtime.log"
         }
       ]
     },
@@ -253,10 +253,10 @@
           "Toggle category Enable All controls and individual rows where available."
         ],
         "artifacts": [
-          "outputs/customer-ui/sweep-20261216T230319Z/mini-runtime-evidence.json",
+          "outputs/customer-ui/sweep-20261218T004037Z/mini-runtime-evidence.json",
           "outputs/customer-ui/library-category-controls.png",
-          "outputs/customer-ui/portfolio-20260907/fresh-install-fixture/example.png",
-          "outputs/customer-ui/sweep-20261216T230319Z/customer-action-runtime.log"
+          "outputs/customer-ui/sweep-20261218T004037Z/fixture-state.json",
+          "outputs/customer-ui/sweep-20261218T004037Z/customer-action-runtime.log"
         ]
       },
       "evidence": [
@@ -279,7 +279,7 @@
         {
           "type": "mini_runtime",
           "detail": "Observed Mini runtime metadata for script-library-category-controls",
-          "path": "outputs/customer-ui/sweep-20261216T230319Z/mini-runtime-evidence.json"
+          "path": "outputs/customer-ui/sweep-20261218T004037Z/mini-runtime-evidence.json"
         },
         {
           "type": "screenshot",
@@ -289,12 +289,12 @@
         {
           "type": "fixture",
           "detail": "Fixture/media state for script-library-category-controls",
-          "path": "outputs/customer-ui/portfolio-20260907/fresh-install-fixture/example.png"
+          "path": "outputs/customer-ui/sweep-20261218T004037Z/fixture-state.json"
         },
         {
           "type": "log",
           "detail": "Runtime log for script-library-category-controls",
-          "path": "outputs/customer-ui/sweep-20261216T230319Z/customer-action-runtime.log"
+          "path": "outputs/customer-ui/sweep-20261218T004037Z/customer-action-runtime.log"
         }
       ]
     },
@@ -329,10 +329,10 @@
           "Create or import a custom action whose title matches a built-in action."
         ],
         "artifacts": [
-          "outputs/customer-ui/sweep-20261216T230319Z/mini-runtime-evidence.json",
+          "outputs/customer-ui/sweep-20261218T004037Z/mini-runtime-evidence.json",
           "outputs/customer-ui/custom-action-editor.png",
-          "outputs/customer-ui/portfolio-20260907/fresh-install-fixture/example.png",
-          "outputs/customer-ui/sweep-20261216T230319Z/customer-action-runtime.log"
+          "outputs/customer-ui/sweep-20261218T004037Z/fixture-state.json",
+          "outputs/customer-ui/sweep-20261218T004037Z/customer-action-runtime.log"
         ]
       },
       "evidence": [
@@ -359,7 +359,7 @@
         {
           "type": "mini_runtime",
           "detail": "Observed Mini runtime metadata for custom-action-management",
-          "path": "outputs/customer-ui/sweep-20261216T230319Z/mini-runtime-evidence.json"
+          "path": "outputs/customer-ui/sweep-20261218T004037Z/mini-runtime-evidence.json"
         },
         {
           "type": "screenshot",
@@ -369,12 +369,12 @@
         {
           "type": "fixture",
           "detail": "Fixture/media state for custom-action-management",
-          "path": "outputs/customer-ui/portfolio-20260907/fresh-install-fixture/example.png"
+          "path": "outputs/customer-ui/sweep-20261218T004037Z/fixture-state.json"
         },
         {
           "type": "log",
           "detail": "Runtime log for custom-action-management",
-          "path": "outputs/customer-ui/sweep-20261216T230319Z/customer-action-runtime.log"
+          "path": "outputs/customer-ui/sweep-20261218T004037Z/customer-action-runtime.log"
         },
         {
           "type": "safe_scope",
@@ -411,11 +411,11 @@
           "Exercise License, Updates, About, Report a Bug, and Quit access points where non-destructive."
         ],
         "artifacts": [
-          "outputs/customer-ui/sweep-20261216T230319Z/mini-runtime-evidence.json",
+          "outputs/customer-ui/sweep-20261218T004037Z/mini-runtime-evidence.json",
           "outputs/customer-ui/settings-fresh-direct-monitored-folders.png",
-          "outputs/customer-ui/portfolio-20260907/fresh-install-fixture/example.png",
-          "outputs/customer-ui/sweep-20261216T230319Z/state-receipt.json",
-          "outputs/customer-ui/sweep-20261216T230319Z/customer-action-runtime.log"
+          "outputs/customer-ui/sweep-20261218T004037Z/fixture-state.json",
+          "outputs/customer-ui/sweep-20261218T004037Z/state-receipt.json",
+          "outputs/customer-ui/sweep-20261218T004037Z/customer-action-runtime.log"
         ]
       },
       "evidence": [
@@ -442,7 +442,7 @@
         {
           "type": "mini_runtime",
           "detail": "Observed Mini runtime metadata for settings-tabs-and-status",
-          "path": "outputs/customer-ui/sweep-20261216T230319Z/mini-runtime-evidence.json"
+          "path": "outputs/customer-ui/sweep-20261218T004037Z/mini-runtime-evidence.json"
         },
         {
           "type": "screenshot",
@@ -452,17 +452,17 @@
         {
           "type": "fixture",
           "detail": "Fixture/media state for settings-tabs-and-status",
-          "path": "outputs/customer-ui/portfolio-20260907/fresh-install-fixture/example.png"
+          "path": "outputs/customer-ui/sweep-20261218T004037Z/fixture-state.json"
         },
         {
           "type": "state_receipt",
           "detail": "Observed structured state receipt for settings-tabs-and-status",
-          "path": "outputs/customer-ui/sweep-20261216T230319Z/state-receipt.json"
+          "path": "outputs/customer-ui/sweep-20261218T004037Z/state-receipt.json"
         },
         {
           "type": "log",
           "detail": "Runtime log for settings-tabs-and-status",
-          "path": "outputs/customer-ui/sweep-20261216T230319Z/customer-action-runtime.log"
+          "path": "outputs/customer-ui/sweep-20261218T004037Z/customer-action-runtime.log"
         }
       ]
     },
@@ -492,10 +492,10 @@
           "Trigger representative Essentials, Files & Folders, Images & Media, Coding, and Advanced actions."
         ],
         "artifacts": [
-          "outputs/customer-ui/sweep-20261216T230319Z/mini-runtime-evidence.json",
+          "outputs/customer-ui/sweep-20261218T004037Z/mini-runtime-evidence.json",
           "outputs/customer-ui/finder-menu-image-file.png",
-          "outputs/customer-ui/portfolio-20260907/fresh-install-fixture/example.png",
-          "outputs/customer-ui/sweep-20261216T230319Z/customer-action-runtime.log"
+          "outputs/customer-ui/sweep-20261218T004037Z/fixture-state.json",
+          "outputs/customer-ui/sweep-20261218T004037Z/customer-action-runtime.log"
         ]
       },
       "evidence": [
@@ -522,7 +522,7 @@
         {
           "type": "mini_runtime",
           "detail": "Observed Mini runtime metadata for finder-menu-action-execution",
-          "path": "outputs/customer-ui/sweep-20261216T230319Z/mini-runtime-evidence.json"
+          "path": "outputs/customer-ui/sweep-20261218T004037Z/mini-runtime-evidence.json"
         },
         {
           "type": "screenshot",
@@ -532,12 +532,12 @@
         {
           "type": "fixture",
           "detail": "Fixture/media state for finder-menu-action-execution",
-          "path": "outputs/customer-ui/portfolio-20260907/fresh-install-fixture/example.png"
+          "path": "outputs/customer-ui/sweep-20261218T004037Z/fixture-state.json"
         },
         {
           "type": "log",
           "detail": "Runtime log for finder-menu-action-execution",
-          "path": "outputs/customer-ui/sweep-20261216T230319Z/customer-action-runtime.log"
+          "path": "outputs/customer-ui/sweep-20261218T004037Z/customer-action-runtime.log"
         },
         {
           "type": "safe_scope",
@@ -575,10 +575,10 @@
           "Open Settings and verify monitored-folder controls are visible in the direct build."
         ],
         "artifacts": [
-          "outputs/customer-ui/sweep-20261216T230319Z/mini-runtime-evidence.json",
-          "outputs/customer-ui/fresh-direct-downloads-menu.png",
-          "outputs/customer-ui/portfolio-20260907/fresh-install-fixture/example.png",
-          "outputs/customer-ui/sweep-20261216T230319Z/customer-action-runtime.log"
+          "outputs/customer-ui/sweep-20261218T004037Z/mini-runtime-evidence.json",
+          "outputs/customer-ui/more-options.png",
+          "outputs/customer-ui/sweep-20261218T004037Z/fixture-state.json",
+          "outputs/customer-ui/sweep-20261218T004037Z/customer-action-runtime.log"
         ]
       },
       "evidence": [
@@ -605,22 +605,22 @@
         {
           "type": "mini_runtime",
           "detail": "Observed Mini runtime metadata for fresh-direct-install-finder-availability",
-          "path": "outputs/customer-ui/sweep-20261216T230319Z/mini-runtime-evidence.json"
+          "path": "outputs/customer-ui/sweep-20261218T004037Z/mini-runtime-evidence.json"
         },
         {
           "type": "screenshot",
           "detail": "Observed Mini screenshot for fresh-direct-install-finder-availability",
-          "path": "outputs/customer-ui/fresh-direct-downloads-menu.png"
+          "path": "outputs/customer-ui/more-options.png"
         },
         {
           "type": "fixture",
           "detail": "Fixture/media state for fresh-direct-install-finder-availability",
-          "path": "outputs/customer-ui/portfolio-20260907/fresh-install-fixture/example.png"
+          "path": "outputs/customer-ui/sweep-20261218T004037Z/fixture-state.json"
         },
         {
           "type": "log",
           "detail": "Runtime log for fresh-direct-install-finder-availability",
-          "path": "outputs/customer-ui/sweep-20261216T230319Z/customer-action-runtime.log"
+          "path": "outputs/customer-ui/sweep-20261218T004037Z/customer-action-runtime.log"
         },
         {
           "type": "safe_scope",
@@ -637,26 +637,26 @@
     "outputs/customer-ui/custom-action-editor.png",
     "outputs/customer-ui/settings-fresh-direct-monitored-folders.png",
     "outputs/customer-ui/finder-menu-image-file.png",
-    "outputs/customer-ui/fresh-direct-downloads-menu.png"
+    "outputs/customer-ui/more-options.png"
   ],
   "evidence": {
     "sweep_mode": "Mini structured customer-surface coverage with observed screenshot digests; no fake live click proof.",
     "transcript": [
       "source_guards=passed actions=8",
-      "screenshot=main-category-enable-all=outputs/customer-ui/content-all-actions.png sha256=f52f0d41c49b",
-      "screenshot=main-individual-action-toggle=outputs/customer-ui/main-individual-action.png sha256=210b1a228fc9",
-      "screenshot=script-library-global-enable-all=outputs/customer-ui/library-all-actions.png sha256=d6c911343ba7",
-      "screenshot=script-library-category-controls=outputs/customer-ui/library-category-controls.png sha256=37b63638f86a",
-      "screenshot=custom-action-management=outputs/customer-ui/custom-action-editor.png sha256=2df456e268ed",
-      "screenshot=settings-tabs-and-status=outputs/customer-ui/settings-fresh-direct-monitored-folders.png sha256=0b27f2e82ae5",
-      "screenshot=finder-menu-action-execution=outputs/customer-ui/finder-menu-image-file.png sha256=5741c47b75ab",
-      "screenshot=fresh-direct-install-finder-availability=outputs/customer-ui/fresh-direct-downloads-menu.png sha256=7d37e317b38c"
+      "screenshot=main-category-enable-all=outputs/customer-ui/content-all-actions.png sha256=4973d0c48168",
+      "screenshot=main-individual-action-toggle=outputs/customer-ui/main-individual-action.png sha256=347ddc0afe6b",
+      "screenshot=script-library-global-enable-all=outputs/customer-ui/library-all-actions.png sha256=5b22770adeb6",
+      "screenshot=script-library-category-controls=outputs/customer-ui/library-category-controls.png sha256=2972fe191466",
+      "screenshot=custom-action-management=outputs/customer-ui/custom-action-editor.png sha256=4c27cdd6113a",
+      "screenshot=settings-tabs-and-status=outputs/customer-ui/settings-fresh-direct-monitored-folders.png sha256=742b4b7cbab2",
+      "screenshot=finder-menu-action-execution=outputs/customer-ui/finder-menu-image-file.png sha256=912de684cc1f",
+      "screenshot=fresh-direct-install-finder-availability=outputs/customer-ui/more-options.png sha256=626f23e33e95"
     ],
     "artifacts": {
-      "mini_runtime": "outputs/customer-ui/sweep-20261216T230319Z/mini-runtime-evidence.json",
-      "fixture": "outputs/customer-ui/sweep-20261216T230319Z/fixture-state.json",
-      "state_receipt": "outputs/customer-ui/sweep-20261216T230319Z/state-receipt.json",
-      "runtime_log": "outputs/customer-ui/sweep-20261216T230319Z/customer-action-runtime.log"
+      "mini_runtime": "outputs/customer-ui/sweep-20261218T004037Z/mini-runtime-evidence.json",
+      "fixture": "outputs/customer-ui/sweep-20261218T004037Z/fixture-state.json",
+      "state_receipt": "outputs/customer-ui/sweep-20261218T004037Z/state-receipt.json",
+      "runtime_log": "outputs/customer-ui/sweep-20261218T004037Z/customer-action-runtime.log"
     },
     "blocked_completion_notes": {
       "custom-action-management": "Create/edit/delete custom actions are covered by source/test guards and visual fixtures; this sweep does not mutate live customer custom-action storage.",
