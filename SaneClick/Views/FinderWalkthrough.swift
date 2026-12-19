@@ -150,7 +150,7 @@ struct FinderWalkthrough: View {
                 Text("You can delete the sample folder in Finder.")
             } else if sample != nil {
                 Text(SaneClickSharedDefaults.foldersInRightClickMenu()
-                    ? "Right-click Draft.txt in Finder. Choose Duplicate with Timestamp under Essentials or your custom group, then return here."
+                    ? "Right-click Draft.txt in Finder. Choose Duplicate with Timestamp under Essentials, then return here."
                     : "Right-click Draft.txt in Finder. Choose Duplicate with Timestamp, then return here.")
             } else if !duplicateEnabled {
                 Button("Enable Duplicate with Timestamp") {

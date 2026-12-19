@@ -187,6 +187,10 @@ class SaneClickAppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    func applicationShouldTerminate(_: NSApplication) -> NSApplication.TerminateReply {
+        UnsavedActionEdits.shared.terminateReply()
+    }
+
     func applicationDockMenu(_: NSApplication) -> NSMenu? {
         SetappIntegration.appMenuOpened()
         return SaneClickContextMenu.make(
@@ -367,6 +371,7 @@ struct SaneClickApp: App {
                         "Finder folder guidance stays visible"
                     ]
                 )
+                    .modifier(MainWindowConnections())
                     .preferredColorScheme(.dark)
                     .onAppear {
                         licenseService.checkCachedLicense()
@@ -426,10 +431,7 @@ struct SaneClickApp: App {
         ContentView(licenseService: licenseService)
             .environment(scriptStore)
             .environment(monitoredFolderService)
-            .modifier(SettingsLauncher())
-            .modifier(SettingsActionCapture())
-            .modifier(WindowActionCapture())
-            .background(MainWindowCaptureView())
+            .modifier(MainWindowConnections())
             .preferredColorScheme(.dark)
             .onAppear {
                 if WelcomeGateState.hasSeenWelcome() {
@@ -444,6 +446,18 @@ struct SaneClickApp: App {
                     SaneLoginItemPolicy.scheduleDefaultLaunchAtLoginPrompt(appName: "SaneClick")
                 }
             }
+    }
+}
+
+/// Connects the menu bar, Dock and Finder to the main window. Every view that can fill
+/// that window needs it, the purchase screen included, or Settings and License do nothing.
+struct MainWindowConnections: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .modifier(SettingsLauncher())
+            .modifier(SettingsActionCapture())
+            .modifier(WindowActionCapture())
+            .background(MainWindowCaptureView())
     }
 }
 
@@ -561,6 +575,15 @@ enum SaneClickWelcomeCopy {
         #endif
     }()
 
+    /// A Setapp customer has an account and a membership.
+    static let accountLine: String = {
+        #if SETAPP
+            "Included with your Setapp membership"
+        #else
+            "No account or signup needed"
+        #endif
+    }()
+
     static let freeFeatures: [(String, String)] = {
         #if APP_STORE
             [
@@ -575,7 +598,7 @@ enum SaneClickWelcomeCopy {
                 ("star.fill", "\(basicCount) core Finder actions"),
                 ("cursorarrow.click.2", "Run the essentials from any Finder right-click"),
                 ("terminal.fill", "Copy, reveal, duplicate, and open folders in Terminal"),
-                ("checkmark.shield", "No account or signup needed")
+                ("checkmark.shield", accountLine)
             ]
         #endif
     }()
@@ -632,12 +655,12 @@ struct AppCommands: Commands {
         #if !APP_STORE
             CommandGroup(after: .newItem) {
                 Button("Import Actions...") {
-                    NotificationCenter.default.post(name: .importScriptsRequested, object: nil)
+                    MainWindowRequest.shared.send(.importScriptsRequested)
                 }
                 .keyboardShortcut("o", modifiers: .command)
 
                 Button("Export All Actions...") {
-                    NotificationCenter.default.post(name: .exportAllScriptsRequested, object: nil)
+                    MainWindowRequest.shared.send(.exportAllScriptsRequested)
                 }
                 .keyboardShortcut("e", modifiers: [.command, .shift])
             }
@@ -648,6 +671,32 @@ struct AppCommands: Commands {
 extension Notification.Name {
     static let importScriptsRequested = Notification.Name("importScriptsRequested")
     static let exportAllScriptsRequested = Notification.Name("exportAllScriptsRequested")
+}
+
+/// Carries a File menu choice to the main window, opening the window first if it is closed.
+@MainActor
+final class MainWindowRequest {
+    static let shared = MainWindowRequest()
+
+    private var pending: Notification.Name?
+
+    func send(
+        _ name: Notification.Name,
+        showWindow: () -> Void = { WindowActionStorage.shared.showMainWindow() }
+    ) {
+        pending = name
+        showWindow()
+        NotificationCenter.default.post(name: name, object: nil)
+        // A window that was closed takes it when it appears. If none does, forget it.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in self?.pending = nil }
+    }
+
+    /// True once for each request, so two open windows never both answer.
+    func take(_ name: Notification.Name) -> Bool {
+        guard pending == name else { return false }
+        pending = nil
+        return true
+    }
 }
 
 /// Presents the result of a "Show result" action in a small, dismissible window,

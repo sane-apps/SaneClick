@@ -7,72 +7,37 @@ struct AppVisibilityState: Equatable {
 }
 
 enum ActionCatalog {
-    private static let libraryScriptNames = Set(ScriptLibrary.allScripts.map(\.name))
-    private static let legacyLibrarySignatures: [String: [String]] = [
-        "Copy Path": ["pbcopy"],
-        "Open in Terminal": ["open -a Terminal"],
-        "Convert to PNG": ["sips -s format png"],
-        "Convert to JPEG": ["sips -s format jpeg"],
-        "HEIC to JPEG": ["sips -s format jpeg"],
-        "Resize 50%": ["sips", "--resampleWidth"],
-        "Resize to 1920px": ["sips --resampleWidth 1920"],
-        "Create Thumbnail (256px)": ["sips -Z 256"],
-        "Remove Photo Info": ["sips -s format"],
-        "Get Image Dimensions": ["sips -g pixelWidth", "pixelHeight"],
-        "Rotate 90° Clockwise": ["sips -r 90"],
-        "Create @2x Copy": ["@2x"]
-    ]
+    /// The built-in action this saved action is a copy of, including copies of earlier versions.
+    static func libraryScript(for script: Script) -> ScriptLibrary.LibraryScript? {
+        ScriptLibrary.allScripts.first { isLibraryRecord(script, matching: $0) }
+    }
 
     static func libraryScripts(in category: ScriptLibrary.ScriptCategory, from scripts: [Script]) -> [Script] {
-        let categoryScriptsByName = Dictionary(
-            uniqueKeysWithValues: ScriptLibrary.availableScripts(for: category).map { ($0.name, $0) }
-        )
+        let categoryScripts = ScriptLibrary.availableScripts(for: category)
         return uniqueScriptsByName(
             scripts.filter { script in
-                guard let libraryScript = categoryScriptsByName[script.name] else { return false }
-                return isLibraryRecord(script, matching: libraryScript)
+                categoryScripts.contains { isLibraryRecord(script, matching: $0) }
             }
         )
     }
 
     static func customScripts(from scripts: [Script]) -> [Script] {
         scripts
-            .filter { script in
-                guard libraryScriptNames.contains(script.name),
-                      let libraryScript = ScriptLibrary.libraryScript(named: script.name)
-                else { return true }
-                return !isLibraryRecord(script, matching: libraryScript)
-            }
+            .filter { libraryScript(for: $0) == nil }
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
     static func isAvailableInBasic(_ script: Script) -> Bool {
-        guard let libraryScript = ScriptLibrary.libraryScript(named: script.name),
-              libraryScript.category == .universal
-        else { return false }
-        return isLibraryRecord(script, matching: libraryScript)
+        libraryScript(for: script)?.category == .universal
     }
 
     static func isLibraryRecord(_ script: Script, matching libraryScript: ScriptLibrary.LibraryScript) -> Bool {
-        guard script.name == libraryScript.name,
-              script.type == libraryScript.type
-        else { return false }
-
-        if script.content == libraryScript.content {
+        if script.name == libraryScript.name,
+           script.type == libraryScript.type,
+           script.content == libraryScript.content {
             return true
         }
-
-        return isLegacyLibraryRecord(script, matching: libraryScript)
-    }
-
-    private static func isLegacyLibraryRecord(_ script: Script, matching libraryScript: ScriptLibrary.LibraryScript) -> Bool {
-        guard script.icon == libraryScript.icon,
-              let signatures = legacyLibrarySignatures[libraryScript.name]
-        else { return false }
-
-        return signatures.allSatisfy { signature in
-            script.content.localizedCaseInsensitiveContains(signature)
-        }
+        return LegacyLibraryCopies.matches(script, libraryScript)
     }
 
     private static func uniqueScriptsByName(_ scripts: [Script]) -> [Script] {

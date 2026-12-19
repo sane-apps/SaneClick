@@ -22,6 +22,7 @@ struct ContentView: View {
     @State private var showDeleteConfirmation = false
     @State private var scriptToDelete: Script?
     @State private var proUpsellFeature: ProFeature?
+    @State private var showLoadError = false
 
     var body: some View {
         NavigationSplitView {
@@ -94,24 +95,37 @@ struct ContentView: View {
         } message: { script in
             Text("Remove \"\(script.name)\" from your right-click menu?")
         }
-        .onReceive(NotificationCenter.default.publisher(for: .importScriptsRequested)) { _ in
-            if licenseService.isPro {
-                importExportMode = .importScripts
-                showImportExport = true
-            } else {
-                proUpsellFeature = .importExport
+        .alert("Saved Actions Could Not Be Opened", isPresented: $showLoadError) {
+            Button("OK") {}
+            if let damagedFileURL = scriptStore.damagedFileURL {
+                Button("Show in Finder") {
+                    NSWorkspace.shared.activateFileViewerSelecting([damagedFileURL])
+                }
             }
+        } message: {
+            Text(scriptStore.loadError ?? "")
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .importScriptsRequested)) { _ in
+            openImportExport(.importScripts, for: .importScriptsRequested)
         }
         .onReceive(NotificationCenter.default.publisher(for: .exportAllScriptsRequested)) { _ in
-            if licenseService.isPro {
-                importExportMode = .exportScripts
-                showImportExport = true
-            } else {
-                proUpsellFeature = .importExport
-            }
+            openImportExport(.exportScripts, for: .exportAllScriptsRequested)
         }
         .onAppear {
             scriptStore.loadIfNeeded()
+            showLoadError = scriptStore.loadError != nil
+            openImportExport(.importScripts, for: .importScriptsRequested)
+            openImportExport(.exportScripts, for: .exportAllScriptsRequested)
+        }
+    }
+
+    private func openImportExport(_ mode: ImportExportView.Mode, for request: Notification.Name) {
+        guard MainWindowRequest.shared.take(request) else { return }
+        if licenseService.isPro {
+            importExportMode = mode
+            showImportExport = true
+        } else {
+            proUpsellFeature = .importExport
         }
     }
 

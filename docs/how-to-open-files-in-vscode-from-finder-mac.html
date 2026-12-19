@@ -67,7 +67,7 @@
       "name": "Do I need the code command for Open in VS Code?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. The action runs code with the items you selected. In VS Code, open the Command Palette and run Shell Command: Install 'code' command in PATH. Open in Cursor needs Cursor's cursor command in the same way."
+        "text": "No. The action opens the VS Code app with the items you selected, so there is nothing to set up in Terminal. Open in Cursor works the same way with Cursor."
       }
     },
     {
@@ -505,7 +505,7 @@
         <p>VS Code has a <span class="compound">built-in</span> shell command: open Terminal, type <code>code .</code> to open the current folder. It works, but you need Terminal open and you need to navigate to the right directory first. If you're already looking at the folder in Finder, that's two extra steps every time. SaneClick puts the action right where you are &mdash; in the <span class="compound">right-click</span> menu.</p>
 
         <h2>Smart File Filtering</h2>
-        <p>SaneClick's "Open in Xcode" script only appears when you <span class="compound">right-click</span> <code>.swift</code>, <code>.xcodeproj</code>, <code>.xcworkspace</code>, or <code>.playground</code> files. The VS Code and Cursor scripts appear for all files and folders. This keeps your context menu clean &mdash; you only see what's relevant.</p>
+        <p>SaneClick's "Open in Xcode" script only appears when you <span class="compound">right-click</span> <code>.swift</code>, <code>.xcodeproj</code>, <code>.xcworkspace</code>, or <code>.playground</code> items. The VS Code and Cursor scripts appear for all files and folders. This keeps your context menu clean &mdash; you only see what's relevant.</p>
 
         <h2>Conclusion</h2>
         <p>If you use one editor and don't mind Terminal, the <code>code</code> command is fine. If you switch between VS Code, Cursor, and Xcode and want instant <span class="compound">right-click</span> access from Finder, <strong>SaneClick</strong> gives you all three out of the box.</p>
@@ -513,7 +513,7 @@
         <section class="faq">
         <h2>Questions</h2>
         <h3>Do I need the code command for Open in VS Code?</h3>
-        <p>Yes. The action runs <code>code</code> with the items you selected. In VS Code, open the Command Palette and run Shell Command: Install 'code' command in PATH. Open in Cursor needs Cursor's <code>cursor</code> command in the same way.</p>
+        <p>No. The action opens the VS Code app with the items you selected, so there is nothing to set up in Terminal. Open in Cursor works the same way with Cursor.</p>
         <h3>Why doesn't Open in Xcode show for every file?</h3>
         <p>It only appears for .swift, .xcodeproj, .xcworkspace and .playground items, so the menu stays short.</p>
         <h3>Can I open several files at once?</h3>

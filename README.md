@@ -2,9 +2,9 @@
 
 > Turn a right-click into a dated backup, a resized image or a batch rename.
 
-**Direct download** includes 62 built-in actions and custom scripts. Try Pro for 14 days, then pay once.
+**Direct download** includes 62 built-in actions and custom scripts. Try every feature free for 14 days, then pay once.
 
-**Mac App Store** includes 13 free actions. Unlock 24 more with a one-time Pro purchase. This edition does not run custom scripts.
+**Mac App Store** includes 13 free actions. Unlock 24 more with a one-time purchase. This edition does not run custom scripts.
 
 The guide below covers the direct download.
 
@@ -62,7 +62,7 @@ Finder actions process selected files on your Mac. SaneClick does not upload fil
 | **5 Categories** | Essentials, Files & Folders, Images & Media, Coding, Advanced |
 | **Smart Filtering** | Actions appear only for matching file types |
 | **Selection Count Filtering** | Show actions only for single files or multi-select (min/max) |
-| **Extension Match Modes** | "Any file matches" vs "All files must match" |
+| **Extension Match Modes** | "Show if any selected file matches" or "Show only if all selected files match" |
 | **One-Click Install** | Toggle actions on/off instantly |
 | **Custom Scripts** | Write Bash, AppleScript, or Automator workflows |
 | **Test Before Save** | Run scripts on real files with output preview before committing |
@@ -107,7 +107,7 @@ SaneMaster runs XcodeGen when needed; only run `xcodegen generate` manually if y
 
 ### First Launch
 
-On first launch, follow the setup screen to enable the Finder extension, then start the free 14-day trial or enter a license key. In the main window, use **Browse Library** to choose actions and **Manage Folders** to choose where SaneClick appears in Finder.
+On first launch, follow the setup screen to enable the Finder extension. The 14-day trial starts by itself. Already bought SaneClick? Enter your license key in **Settings > License**. In the main window, use **Browse Library** to choose actions and **Manage Folders** to choose where SaneClick appears in Finder.
 
 Choose **Try in Finder** to create Draft.txt in a new sample folder. Right-click it and choose **Duplicate with Timestamp**. Check the copy, then preview batch rename.
 
@@ -212,7 +212,7 @@ Before opening a PR:
 Stars help SaneClick stay visible to people looking for a maintained Finder utility.
 
 - 📖 [Support & FAQ](https://saneclick.com/support) — setup help, troubleshooting, system requirements
-- 🐛 Fastest bug report: **Settings > About > Report a Bug** inside the app (attaches diagnostics automatically — extension status, action counts, settings)
+- 🐛 Fastest bug report: **Settings > About > Report a Bug** inside the app (copies diagnostics for you to paste into the report: extension status, action counts, settings)
 - 🐛 [Report a Bug](https://github.com/sane-apps/SaneClick/issues/new?template=bug_report.md) (include your extension status from Settings > General)
 - 💡 [Request a Feature](https://github.com/sane-apps/SaneClick/issues/new?template=feature_request.md)
 

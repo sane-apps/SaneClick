@@ -75,27 +75,7 @@ struct Script: Identifiable, Codable, Equatable, Hashable {
         // No filter = matches everything
         guard !fileExtensions.isEmpty else { return true }
 
-        // Folders don't have extensions, only check files
-        let fileURLs = urls.filter { !$0.hasDirectoryPath }
-        guard !fileURLs.isEmpty else {
-            // If only folders selected and script has file filters, don't show
-            return false
-        }
-
-        let normalizedExtensions = Set(fileExtensions.map { $0.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ".")) })
-
-        switch extensionMatchMode {
-        case .any:
-            // At least one file matches
-            return fileURLs.contains { url in
-                normalizedExtensions.contains(url.pathExtension.lowercased())
-            }
-        case .all:
-            // All files must match
-            return fileURLs.allSatisfy { url in
-                normalizedExtensions.contains(url.pathExtension.lowercased())
-            }
-        }
+        return FinderSelection.matches(urls, extensions: fileExtensions, requireAll: extensionMatchMode == .all)
     }
 
     /// Check if this script applies to the selection count

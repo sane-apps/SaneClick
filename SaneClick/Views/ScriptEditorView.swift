@@ -24,6 +24,8 @@ struct ScriptEditorView: View {
     @State private var showingIconPicker = false
     @State private var testResult: TestResult?
     @State private var isRunningTest = false
+    @State private var editorID = UUID()
+    @State private var openedDraft: [AnyHashable]?
 
     @Environment(ScriptStore.self) private var scriptStore
 
@@ -61,6 +63,14 @@ struct ScriptEditorView: View {
         .frame(minWidth: 400, minHeight: 400)
         .toolbar {
             toolbarContent
+        }
+        .onChange(of: draft, initial: true) { _, current in
+            let opened = openedDraft ?? current
+            openedDraft = opened
+            UnsavedActionEdits.shared.update(editorID, hasChanges: current != opened)
+        }
+        .onDisappear {
+            UnsavedActionEdits.shared.update(editorID, hasChanges: false)
         }
         .sheet(isPresented: $showingIconPicker) {
             IconPickerView(selectedIcon: $icon)
@@ -315,6 +325,14 @@ struct ScriptEditorView: View {
 
     // MARK: - Actions
 
+    /// Everything the customer can change, to tell whether Quit would lose work.
+    private var draft: [AnyHashable] {
+        [
+            name, type, content, isEnabled, icon, appliesTo, fileExtensionsText, extensionMatchMode,
+            minSelection, limitSelection ? maxSelection : 0, limitSelection, categoryId, outputMode, confirmBeforeRun
+        ]
+    }
+
     private func save() {
         // Parse file extensions from comma-separated string
         let extensions = fileExtensionsText
@@ -339,6 +357,7 @@ struct ScriptEditorView: View {
             confirmBeforeRun: confirmBeforeRun
         )
         onSave(script)
+        UnsavedActionEdits.shared.update(editorID, hasChanges: false)
 
         dismiss()
     }

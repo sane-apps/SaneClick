@@ -20,6 +20,9 @@ import Vision
 extension AppStoreNativeActionExecutor {
     // MARK: - OCR (Vision)
 
+    /// What the text actions return when no image holds any text. Shown to the customer.
+    static let noTextFound = "No text found in the selected images."
+
     static func copyTextFromImage(_ urls: [URL]) throws -> String {
         let images = imageURLsSortedByFilename(urls)
         guard !images.isEmpty else {
@@ -33,7 +36,7 @@ extension AppStoreNativeActionExecutor {
 
         let text = lines.joined(separator: "\n")
         guard !text.isEmpty else {
-            return "No text found in the selected image(s)."
+            return noTextFound
         }
 
         try copyToPasteboard(text)
@@ -62,7 +65,7 @@ extension AppStoreNativeActionExecutor {
         }
 
         guard written > 0 else {
-            return "No text found in the selected image(s)."
+            return noTextFound
         }
 
         return "Saved text for \(written) image(s)."

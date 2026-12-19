@@ -2,7 +2,7 @@
 
 > [README](README.md) · [ARCHITECTURE](ARCHITECTURE.md) · [DEVELOPMENT](DEVELOPMENT.md) · [PRIVACY](PRIVACY.md) · [SECURITY](SECURITY.md)
 
-**Last updated: December 17, 2026**
+**Last updated: December 19, 2026**
 
 SaneClick is built to keep your files, scripts, and automations on your Mac. This page explains what stays local, when the app uses the network, and why.
 
@@ -10,7 +10,9 @@ SaneClick is built to keep your files, scripts, and automations on your Mac. Thi
 
 **Your files and script contents stay on your Mac.** SaneClick does not upload them to SaneApps servers.
 
-The app sends no usage counts or analytics, in any edition: direct download, Mac App Store or Setapp. Earlier versions sent a few anonymous counts, such as trial or licensed launches and update status; current versions send none.
+The direct download and App Store editions send no usage counts or analytics. Earlier versions sent a few anonymous counts, such as trial or licensed launches and update status; current versions send none.
+
+The Setapp edition tells Setapp that the app is being used. Setapp links this to your Setapp account and device, and may also receive technical details such as the app and macOS version. It never receives your files or scripts.
 
 ## What SaneClick Does Not Collect
 
@@ -18,7 +20,8 @@ The app sends no usage counts or analytics, in any edition: direct download, Mac
 - Personal files from your Mac
 - Crash reports
 - Your passwords
-- Usage counts, analytics, names, email addresses, advertising identifiers, or cross-site tracking identifiers
+- Usage counts or analytics in the direct download and App Store editions
+- Names, email addresses, advertising identifiers, or cross-site tracking identifiers
 - Data for sale to advertisers or data brokers
 
 ## What Stays Local

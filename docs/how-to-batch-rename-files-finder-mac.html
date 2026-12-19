@@ -67,7 +67,7 @@
       "name": "Does SaneClick ask before renaming files?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes, by default. Rename with Sequence, Lowercase Filenames and Replace Spaces with Underscores ask before they run. You can turn that off for each action."
+        "text": "Yes. Rename with Sequence, Lowercase Filenames and Replace Spaces with Underscores ask before they run."
       }
     },
     {
@@ -75,7 +75,7 @@
       "name": "What happens if a new name is already taken?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "In the download version, that file is skipped and keeps its old name, so nothing is replaced. Check the names after a large batch."
+        "text": "Nothing is replaced. In the download version, Rename with Sequence adds a number, such as 001-2.jpg. The other rename actions skip that file. Check the names after a large batch."
       }
     },
     {
@@ -488,16 +488,16 @@
             </div>
         </div>
         <h2>Check Names Before a Large Batch</h2>
-        <p>Renaming changes the selected files in place. Test a small selection first, especially when another file already has a name you want to use. The <span class="compound">direct-download</span> actions skip existing destinations rather than replace them, so a conflicting name can leave a file unchanged. Check the resulting filenames after the action.</p>
+        <p>Renaming changes the selected files in place. Test a small selection first, especially when another file already has a name you want to use. The <span class="compound">direct-download</span> actions never replace another file. Rename with Sequence adds a number, such as 001-2.jpg. The other rename actions skip that file, so it keeps its old name. Check the resulting filenames after the action.</p>
         <h2>Choose the Shortest Route</h2>
         <p>Use Finder when its Rename dialog covers the job. SaneClick is useful when you repeat the same action and want it ready in the context menu.</p>
 
         <section class="faq">
         <h2>Questions</h2>
         <h3>Does SaneClick ask before renaming files?</h3>
-        <p>Yes, by default. Rename with Sequence, Lowercase Filenames and Replace Spaces with Underscores ask before they run. You can turn that off for each action.</p>
+        <p>Yes. Rename with Sequence, Lowercase Filenames and Replace Spaces with Underscores ask before they run.</p>
         <h3>What happens if a new name is already taken?</h3>
-        <p>In the download version, that file is skipped and keeps its old name, so nothing is replaced. Check the names after a large batch.</p>
+        <p>Nothing is replaced. In the download version, Rename with Sequence adds a number, such as 001-2.jpg. The other rename actions skip that file. Check the names after a large batch.</p>
         <h3>Can Finder number files without another app?</h3>
         <p>Yes. Select the files, <span class="compound">right-click</span>, choose Rename, then pick Format to add an index, counter or date.</p>
         </section>

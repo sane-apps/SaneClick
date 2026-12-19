@@ -105,10 +105,8 @@ enum AppStoreNativeAction: String, CaseIterable {
     }
 
     init?(script: Script) {
-        guard let action = Self(rawValue: script.name),
-              let libraryScript = ScriptLibrary.libraryScript(named: script.name),
-              script.type == libraryScript.type,
-              script.content == libraryScript.content
+        guard let libraryScript = ActionCatalog.libraryScript(for: script),
+              let action = Self(rawValue: libraryScript.name)
         else {
             return nil
         }
@@ -495,7 +493,7 @@ enum AppStoreNativeActionExecutor {
         _ urls: [URL],
         move: (URL, URL) throws -> Void = { try FileManager.default.moveItem(at: $0, to: $1) }
     ) throws -> String {
-        let ordered = urls.sorted { $0.lastPathComponent.localizedCaseInsensitiveCompare($1.lastPathComponent) == .orderedAscending }
+        let ordered = urls.sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
         // Undo final names before restoring originals, which may themselves be numbered.
         var moves: [(from: URL, to: URL)] = []
         do {
@@ -542,6 +540,12 @@ enum AppStoreNativeActionExecutor {
             let newName = transform(currentName)
             guard currentName != newName else { continue }
 
+            if isSameItem(url, url.deletingLastPathComponent().appendingPathComponent(newName)) {
+                try changeLetterCase(of: url, to: newName)
+                renamed += 1
+                continue
+            }
+
             let nameComponents = newName.split(separator: ".", omittingEmptySubsequences: false)
             let preferredName: String
             let pathExtension: String
@@ -563,6 +567,28 @@ enum AppStoreNativeActionExecutor {
         }
 
         return "Renamed \(renamed) item(s)."
+    }
+
+    /// Most Mac disks treat "Photo.PNG" and "photo.png" as one name, so the new name
+    /// already "exists": it is this very file.
+    private static func isSameItem(_ lhs: URL, _ rhs: URL) -> Bool {
+        var left = stat()
+        var right = stat()
+        guard lstat(lhs.path, &left) == 0, lstat(rhs.path, &right) == 0 else { return false }
+        return left.st_dev == right.st_dev && left.st_ino == right.st_ino
+    }
+
+    /// Goes through a temporary name, because such a disk ignores a direct rename.
+    private static func changeLetterCase(of url: URL, to newName: String) throws {
+        let folder = url.deletingLastPathComponent()
+        let temporary = uniqueDestinationURL(in: folder, preferredName: "SaneClick-Recover-\(UUID().uuidString)")
+        try FileManager.default.moveItem(at: url, to: temporary)
+        do {
+            try FileManager.default.moveItem(at: temporary, to: folder.appendingPathComponent(newName))
+        } catch {
+            try FileManager.default.moveItem(at: temporary, to: url)
+            throw error
+        }
     }
 
     // MARK: - Copy path variants

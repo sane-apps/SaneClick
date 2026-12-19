@@ -19,24 +19,11 @@ private let openMainWindowNotification = NSNotification.Name("com.saneclick.open
     private let hostAppBundleIdentifier = "com.saneclick.SaneClick"
 #endif
 
-/// Execution request written to App Group container for host app to process
-struct ExecutionRequest: Codable {
-    let scriptId: UUID
-    let paths: [String]
-    let timestamp: Date
-    let requestId: UUID // Unique ID to prevent duplicate processing
-
-    init(scriptId: UUID, paths: [String], timestamp: Date = Date(), requestId: UUID = UUID()) {
-        self.scriptId = scriptId
-        self.paths = paths
-        self.timestamp = timestamp
-        self.requestId = requestId
-    }
-}
-
 class FinderSync: FIFinderSync {
     /// Scripts available for current menu
     private var currentScripts: [ExtensionScript] = []
+    /// The items the current menu was opened for. An action runs on these and nothing else.
+    private var currentURLs: [URL] = []
 
     private var scriptsFileURL: URL {
         guard let containerURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "M78L6FXD48.group.com.saneclick.app") else {
@@ -119,7 +106,7 @@ class FinderSync: FIFinderSync {
         let menu = NSMenu(title: "SaneClick")
 
         let scripts = loadScripts()
-        let selectedURLs = resolvedSelectionURLs()
+        let selectedURLs = selectionURLs(for: menuKind)
         let selectionCount = selectedURLs.count
 
         let applicableScripts = scripts.filter { script in
@@ -146,6 +133,7 @@ class FinderSync: FIFinderSync {
         }
 
         currentScripts = applicableScripts
+        currentURLs = selectedURLs
 
         let categories = loadCategories()
 
@@ -227,16 +215,15 @@ class FinderSync: FIFinderSync {
         guard tag >= 0, tag < currentScripts.count else { return }
         let script = currentScripts[tag]
 
-        let items = resolvedSelectionURLs()
-        guard !items.isEmpty else { return }
-        let paths = items.map(\.path)
+        guard !currentURLs.isEmpty else { return }
+        let paths = currentURLs.map(\.path)
 
         guard let containerURL = FileManager.default.containerURL(
             forSecurityApplicationGroupIdentifier: "M78L6FXD48.group.com.saneclick.app"
         ) else { return }
 
         let pendingURL = containerURL.appendingPathComponent("pending_execution.json")
-        let request = ExecutionRequest(scriptId: script.id, paths: paths, timestamp: Date())
+        let request = ExecutionRequest(scriptId: script.id, paths: paths, hostBundleIdentifier: hostAppBundleIdentifier)
 
         do {
             let data = try JSONEncoder().encode(request)
@@ -299,16 +286,13 @@ class FinderSync: FIFinderSync {
         }
     }
 
-    private func resolvedSelectionURLs() -> [URL] {
+    private func selectionURLs(for menuKind: FIMenuKind) -> [URL] {
         let controller = FIFinderSyncController.default()
-        let selected = controller.selectedItemURLs() ?? []
-        if !selected.isEmpty {
-            return selected
-        }
-        if let targeted = controller.targetedURL() {
-            return [targeted]
-        }
-        return []
+        return FinderSelection.urls(
+            for: menuKind == .contextualMenuForItems ? .selectedItems : .folder,
+            targeted: controller.targetedURL(),
+            selected: controller.selectedItemURLs() ?? []
+        )
     }
 
     private func loadScripts() -> [ExtensionScript] {
@@ -418,22 +402,11 @@ struct ExtensionScript: Codable {
 
         guard !fileExtensions.isEmpty else { return true }
 
-        let fileURLs = urls.filter { !$0.hasDirectoryPath }
-        guard !fileURLs.isEmpty else {
-            return false
-        }
-
-        let normalizedExtensions = Set(fileExtensions.map { $0.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ".")) })
-
-        if extensionMatchMode == "Show only if all selected files match" {
-            return fileURLs.allSatisfy { url in
-                normalizedExtensions.contains(url.pathExtension.lowercased())
-            }
-        } else {
-            return fileURLs.contains { url in
-                normalizedExtensions.contains(url.pathExtension.lowercased())
-            }
-        }
+        return FinderSelection.matches(
+            urls,
+            extensions: fileExtensions,
+            requireAll: extensionMatchMode == "Show only if all selected files match"
+        )
     }
 
     func matchesSelectionCount(_ count: Int) -> Bool {

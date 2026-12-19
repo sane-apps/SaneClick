@@ -7,8 +7,12 @@ import Foundation
 // (`allScripts`) live in DefaultScripts.swift.
 //
 // Destructive built-ins (move/rename/delete/flatten/overwrite) opt into
-// `confirmBeforeRun: true` so the user is asked before they run. Output mode is
-// intentionally left at the default `.standard` for built-ins.
+// `confirmBeforeRun: true` so the user is asked before they run. Output mode stays
+// `.standard` unless the output is the whole point of the action.
+//
+// A failed step must end the script with a non-zero status before the success
+// notice, so SaneClick can say what went wrong. Changing a script's text? Add the
+// old text's fingerprint to LegacyLibraryCopies.
 extension ScriptLibrary {
     // MARK: - Designer Scripts
 
@@ -206,7 +210,8 @@ extension ScriptLibrary {
             appliesTo: .filesOnly,
             fileExtensions: imageExtensions,
             category: .designer,
-            description: "Show image width and height"
+            description: "Show image width and height",
+            outputMode: .showResult
         ),
         LibraryScript(
             name: "Rotate 90° Clockwise",
@@ -253,7 +258,7 @@ extension ScriptLibrary {
             name: "MD5 Hash",
             type: .bash,
             content: """
-            HASH=$(md5 -q -- "$1")
+            HASH=$(md5 -q -- "$1") || exit 1
             echo -n "$HASH" | pbcopy
             osascript - "$HASH" <<'APPLESCRIPT'
             on run argv
@@ -272,8 +277,8 @@ extension ScriptLibrary {
             name: "SHA256 Hash",
             type: .bash,
             content: """
-            HASH=$(shasum -a 256 -- "$1" | awk '{print $1}')
-            echo -n "$HASH" | pbcopy
+            HASH=$(shasum -a 256 < "$1") || exit 1
+            echo -n "${HASH%% *}" | pbcopy
             osascript -e 'display notification "Hash copied" with title "SHA256"'
             """,
             icon: "lock.shield",
@@ -287,12 +292,13 @@ extension ScriptLibrary {
             name: "Create SHA256 File",
             type: .bash,
             content: """
+            STATUS=0
             for f in "$@"; do
                 DIR=$(dirname -- "$f")
                 NAME=$(basename -- "$f")
-                HASH=$(shasum -a 256 -- "$f" | awk '{print $1}')
-                printf '%s  %s\n' "$HASH" "$NAME" > "$DIR/$NAME.sha256"
+                HASH=$(shasum -a 256 < "$f") && printf '%s  %s\\n' "${HASH%% *}" "$NAME" > "$DIR/$NAME.sha256" || STATUS=1
             done
+            [ "$STATUS" = 0 ] || exit 1
             osascript -e 'display notification "SHA256 file created" with title "SaneClick"'
             """,
             icon: "checkmark.shield",
@@ -305,14 +311,16 @@ extension ScriptLibrary {
             name: "Compress to ZIP",
             type: .bash,
             content: """
+            STATUS=0
             for f in "$@"; do
                 (
                     PARENT=$(dirname -- "$f")
                     NAME=$(basename -- "$f")
                     cd "$PARENT" || exit 1
                     zip -r -- "${NAME}.zip" "$NAME"
-                )
+                ) || STATUS=1
             done
+            [ "$STATUS" = 0 ] || exit 1
             osascript -e 'display notification "ZIP created" with title "SaneClick"'
             """,
             icon: "doc.zipper",
@@ -325,9 +333,13 @@ extension ScriptLibrary {
             name: "Extract ZIP Here",
             type: .bash,
             content: """
+            STATUS=0
             for f in "$@"; do
                 unzip -n -- "$f" -d "$(dirname -- "$f")"
+                # Status 1 is only a warning: the files were still extracted.
+                [ $? -le 1 ] || STATUS=1
             done
+            [ "$STATUS" = 0 ] || exit 1
             osascript -e 'display notification "Extracted" with title "SaneClick"'
             """,
             icon: "arrow.up.doc",
@@ -340,14 +352,16 @@ extension ScriptLibrary {
             name: "Create TAR.GZ",
             type: .bash,
             content: """
+            STATUS=0
             for f in "$@"; do
                 (
                     PARENT=$(dirname -- "$f")
                     NAME=$(basename -- "$f")
                     cd "$PARENT" || exit 1
                     tar -czvf "${NAME}.tar.gz" -- "$NAME"
-                )
+                ) || STATUS=1
             done
+            [ "$STATUS" = 0 ] || exit 1
             osascript -e 'display notification "TAR.GZ created" with title "SaneClick"'
             """,
             icon: "archivebox",
@@ -360,9 +374,11 @@ extension ScriptLibrary {
             name: "Extract TAR.GZ Here",
             type: .bash,
             content: """
+            STATUS=0
             for f in "$@"; do
-                tar -xzf "$f" -C "$(dirname -- "$f")"
+                tar -xzf "$f" -C "$(dirname -- "$f")" || STATUS=1
             done
+            [ "$STATUS" = 0 ] || exit 1
             osascript -e 'display notification "TAR.GZ extracted" with title "SaneClick"'
             """,
             icon: "arrow.down.doc",
@@ -376,9 +392,11 @@ extension ScriptLibrary {
             name: "Lock File",
             type: .bash,
             content: """
+            STATUS=0
             for f in "$@"; do
-                chflags uchg -- "$f"
+                chflags uchg -- "$f" || STATUS=1
             done
+            [ "$STATUS" = 0 ] || exit 1
             osascript -e 'display notification "File(s) locked" with title "SaneClick"'
             """,
             icon: "lock",
@@ -391,9 +409,11 @@ extension ScriptLibrary {
             name: "Unlock File",
             type: .bash,
             content: """
+            STATUS=0
             for f in "$@"; do
-                chflags nouchg -- "$f"
+                chflags nouchg -- "$f" || STATUS=1
             done
+            [ "$STATUS" = 0 ] || exit 1
             osascript -e 'display notification "File(s) unlocked" with title "SaneClick"'
             """,
             icon: "lock.open",
@@ -403,22 +423,27 @@ extension ScriptLibrary {
             description: "Remove protection from file"
         ),
         LibraryScript(
-            name: "Secure Delete",
+            name: "Delete Immediately",
             type: .bash,
             content: """
+            STATUS=0
             for f in "$@"; do
                 # Only delete regular files, not symlinks
                 if [ -f "$f" ] && [ ! -L "$f" ]; then
-                    rm -P -- "$f"
+                    rm -- "$f" || STATUS=1
+                else
+                    echo "Not a regular file, so it was left alone: $(basename -- "$f")" >&2
+                    STATUS=1
                 fi
             done
-            osascript -e 'display notification "Securely deleted" with title "SaneClick"'
+            [ "$STATUS" = 0 ] || exit 1
+            osascript -e 'display notification "Deleted" with title "SaneClick"'
             """,
             icon: "trash.slash",
             appliesTo: .filesOnly,
             fileExtensions: [],
             category: .powerUser,
-            description: "Overwrite and delete file securely",
+            description: "Delete files immediately, skipping the Trash",
             confirmBeforeRun: true
         ),
         LibraryScript(
@@ -450,7 +475,7 @@ extension ScriptLibrary {
             content: """
             PIDS=$(lsof -- "$1" 2>/dev/null | awk 'NR>1 {print $2}' | sort -u)
             if [ -n "$PIDS" ]; then
-                echo "$PIDS" | xargs kill -9
+                echo "$PIDS" | xargs kill -9 || exit 1
                 osascript -e 'display notification "Processes killed" with title "SaneClick"'
             else
                 osascript -e 'display notification "No processes using this file" with title "SaneClick"'
@@ -493,10 +518,12 @@ extension ScriptLibrary {
             content: """
             DIR=$(dirname -- "$1")
             FOLDER_NAME="New Folder $(date +%Y%m%d)"
-            mkdir -p -- "$DIR/$FOLDER_NAME"
+            mkdir -p -- "$DIR/$FOLDER_NAME" || exit 1
+            STATUS=0
             for f in "$@"; do
-                mv -n -- "$f" "$DIR/$FOLDER_NAME/"
+                mv -n -- "$f" "$DIR/$FOLDER_NAME/" || STATUS=1
             done
+            [ "$STATUS" = 0 ] || exit 1
             osascript -e 'display notification "Items moved to new folder" with title "SaneClick"'
             """,
             icon: "folder.fill.badge.plus",
@@ -529,18 +556,22 @@ extension ScriptLibrary {
             name: "Remove Empty Folders",
             type: .bash,
             content: """
+            STATUS=0
             for folder in "$@"; do
                 if [ -d "$folder" ] && [ ! -L "$folder" ]; then
-                    find "$folder" -depth -type d -empty -delete
+                    # -mindepth 1 keeps the folder the customer picked.
+                    find "$folder" -mindepth 1 -depth -type d -empty -delete || STATUS=1
                 fi
             done
+            [ "$STATUS" = 0 ] || exit 1
             osascript -e 'display notification "Empty folders removed" with title "SaneClick"'
             """,
             icon: "folder.badge.minus",
             appliesTo: .foldersOnly,
             fileExtensions: [],
             category: .organization,
-            description: "Delete empty folders inside the selected folder"
+            description: "Delete empty folders inside the selected folder",
+            confirmBeforeRun: true
         ),
         LibraryScript(
             name: "Organize by Extension",
@@ -548,14 +579,15 @@ extension ScriptLibrary {
             content: """
             (
                 cd "$1" || exit 1
+                STATUS=0
                 for f in *.*; do
                     if [ -f "$f" ] && [ ! -L "$f" ]; then
                         EXT="${f##*.}"
-                        mkdir -p -- "$EXT"
-                        mv -n -- "$f" "$EXT/"
+                        mkdir -p -- "$EXT" && mv -n -- "$f" "$EXT/" || STATUS=1
                     fi
                 done
-            )
+                exit $STATUS
+            ) || exit 1
             osascript -e 'display notification "Files organized by extension" with title "SaneClick"'
             """,
             icon: "folder.badge.gearshape",
@@ -572,14 +604,15 @@ extension ScriptLibrary {
             content: """
             (
                 cd "$1" || exit 1
+                STATUS=0
                 for f in *; do
                     if [ -f "$f" ] && [ ! -L "$f" ]; then
                         DATE=$(stat -f "%Sm" -t "%Y-%m" -- "$f")
-                        mkdir -p -- "$DATE"
-                        mv -n -- "$f" "$DATE/"
+                        mkdir -p -- "$DATE" && mv -n -- "$f" "$DATE/" || STATUS=1
                     fi
                 done
-            )
+                exit $STATUS
+            ) || exit 1
             osascript -e 'display notification "Files organized by date" with title "SaneClick"'
             """,
             icon: "calendar",
@@ -617,16 +650,26 @@ extension ScriptLibrary {
             name: "Lowercase Filenames",
             type: .bash,
             content: """
+            STATUS=0
             for f in "$@"; do
                 if [ -e "$f" ] && [ ! -L "$f" ]; then
                     DIR=$(dirname -- "$f")
                     NAME=$(basename -- "$f")
                     LOWER=$(echo "$NAME" | tr '[:upper:]' '[:lower:]')
-                    if [ "$NAME" != "$LOWER" ]; then
-                        mv -n -- "$f" "$DIR/$LOWER"
+                    # A name another file already has is skipped.
+                    if [ "$NAME" != "$LOWER" ] && { [ ! -e "$DIR/$LOWER" ] || [ "$f" -ef "$DIR/$LOWER" ]; }; then
+                        # Most Mac disks treat "Photo.PNG" and "photo.png" as one name, so a
+                        # direct rename does nothing. Go through a temporary name.
+                        TEMP="$DIR/SaneClick-Recover-$$-$RANDOM"
+                        mv -n -- "$f" "$TEMP" && mv -n -- "$TEMP" "$DIR/$LOWER" || STATUS=1
+                        if [ -e "$TEMP" ]; then
+                            mv -n -- "$TEMP" "$f"
+                            STATUS=1
+                        fi
                     fi
                 fi
             done
+            [ "$STATUS" = 0 ] || exit 1
             osascript -e 'display notification "Filenames lowercased" with title "SaneClick"'
             """,
             icon: "textformat.abc",
@@ -640,14 +683,16 @@ extension ScriptLibrary {
             name: "Replace Spaces with Underscores",
             type: .bash,
             content: """
+            STATUS=0
             for f in "$@"; do
                 DIR=$(dirname -- "$f")
                 NAME=$(basename -- "$f")
                 NEWNAME=$(echo "$NAME" | tr ' ' '_')
                 if [ "$NAME" != "$NEWNAME" ]; then
-                    mv -n -- "$f" "$DIR/$NEWNAME"
+                    mv -n -- "$f" "$DIR/$NEWNAME" || STATUS=1
                 fi
             done
+            [ "$STATUS" = 0 ] || exit 1
             osascript -e 'display notification "Spaces replaced" with title "SaneClick"'
             """,
             icon: "underline",
