@@ -266,7 +266,7 @@ struct SetappBuildSourceTests {
             }
         }
         #expect(checked > 20)
-        #expect(try Self.read("project.yml").contains("revision: 0ad8f600d1c704d79787a909027680659e6c6be1"))
+        #expect(try Self.read("project.yml").contains("revision: e5d476741efedbf86d76f7df65970692cc96ff88"))
     }
 
     @Test("Setapp targets stay on build 1308; direct and App Store targets share one build, 1307 or later")
@@ -302,5 +302,12 @@ struct SetappBuildSourceTests {
         #expect(block.contains("no_demo_or_trial_mode: true"))
         // The direct manifest bundle ID is unchanged.
         #expect(manifest.contains("\nbundle_id: com.saneclick.SaneClick\n"))
+    }
+
+    @Test("The welcome stays open when access turns on at launch")
+    func welcomeDoesNotCloseItself() throws {
+        let app = try Self.read("SaneClick/SaneClickApp.swift")
+        let welcome = try #require(app.components(separatedBy: "WelcomeGateView(").dropFirst().first)
+        #expect(welcome.prefix(900).contains("autoDismissOnPro: false"))
     }
 }

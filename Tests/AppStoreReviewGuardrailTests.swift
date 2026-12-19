@@ -11,7 +11,7 @@ private final class MenuActionTarget: NSObject {
 
 @MainActor
 struct AppStoreReviewGuardrailTests {
-    private let everythingBundleSaneUIRevision = "0ad8f600d1c704d79787a909027680659e6c6be1"
+    private let everythingBundleSaneUIRevision = "e5d476741efedbf86d76f7df65970692cc96ff88"
 
     @Test("Everything Bundle entitlement uses the pinned SaneUI policy")
     func everythingBundleEntitlementUsesPinnedSaneUIPolicy() throws {
@@ -586,5 +586,34 @@ struct AppStoreReviewGuardrailTests {
         let appSource = try String(contentsOf: projectRoot.appendingPathComponent("SaneClick/SaneClickApp.swift"), encoding: .utf8)
         #expect(appSource.contains("static let basicPrice = \"Free\"") == false)
         #expect(appSource.contains("\"Free for 14 days\""))
+    }
+}
+
+/// Stands in for an open sheet, so the test puts nothing on screen.
+@MainActor
+private final class OpenSheet: NSWindow {
+    override var isSheet: Bool { true }
+}
+
+@MainActor
+struct QuitWhileSheetOpenTests {
+    @Test("Quit works while a sheet or question is open, even after macOS blocks it again")
+    func sheetDoesNotBlockQuit() {
+        QuitWhileSheetOpen.shared.install()
+        let sheet = OpenSheet()
+        for _ in 1 ... 2 {
+            sheet.preventsApplicationTerminationWhenModal = true
+            NotificationCenter.default.post(name: NSWindow.didUpdateNotification, object: sheet)
+            #expect(!sheet.preventsApplicationTerminationWhenModal)
+        }
+    }
+
+    @Test("Ordinary windows are left alone")
+    func ordinaryWindowIsLeftAlone() {
+        QuitWhileSheetOpen.shared.install()
+        let window = NSWindow()
+        window.preventsApplicationTerminationWhenModal = true
+        NotificationCenter.default.post(name: NSWindow.didUpdateNotification, object: window)
+        #expect(window.preventsApplicationTerminationWhenModal)
     }
 }

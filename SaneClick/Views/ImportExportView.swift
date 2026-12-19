@@ -49,7 +49,7 @@ struct ImportExportView: View {
                 exportSection
             }
 
-            Spacer()
+            Spacer(minLength: 0)
 
             HStack {
                 Spacer()
@@ -60,7 +60,9 @@ struct ImportExportView: View {
             }
         }
         .padding(24)
-        .frame(width: 540, height: 420)
+        .frame(width: 540)
+        .frame(minHeight: 420)
+        .fixedSize(horizontal: false, vertical: true)
         .background(Color.saneNavy.opacity(0.3))
     }
 
@@ -72,8 +74,9 @@ struct ImportExportView: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Text("Import and Export")
-                    .font(.title2)
+                    .font(.title)
                     .fontWeight(.bold)
+                    .foregroundStyle(.white)
 
                 Text("Move your right-click actions between Macs")
                     .font(.system(size: 16))
@@ -103,6 +106,7 @@ struct ImportExportView: View {
                     }
                 }
                 .pickerStyle(.radioGroup)
+                .labelsHidden()
 
                 Text(importMode.detail)
                     .font(.system(size: 16))
@@ -115,7 +119,7 @@ struct ImportExportView: View {
                 Label("Choose JSON File", systemImage: "square.and.arrow.down")
             }
             .buttonStyle(.borderedProminent)
-            .tint(.saneAccent)
+            .tint(.saneAccentDeep)
             .disabled(isWorking)
         }
         .padding(16)
@@ -136,7 +140,8 @@ struct ImportExportView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("\(scriptStore.scripts.count) actions")
-                        .font(.headline)
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(.white)
                     Text("Includes enabled and disabled actions")
                         .font(.system(size: 16))
                         .foregroundStyle(Color.white.opacity(0.9))
@@ -150,7 +155,7 @@ struct ImportExportView: View {
                     Label("Export All", systemImage: "square.and.arrow.up")
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(.saneAccent)
+                .tint(.saneAccentDeep)
                 .disabled(isWorking)
             }
 
@@ -176,7 +181,8 @@ struct ImportExportView: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
-                    .font(.headline)
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(.white)
                 Text(subtitle)
                     .font(.system(size: 16))
                     .foregroundStyle(Color.white.opacity(0.9))

@@ -200,7 +200,7 @@ struct ContentView: View {
                             Text("More Options")
                                 .font(.system(size: 13, weight: .medium))
                         }
-                        .foregroundStyle(Color.saneAccent.opacity(0.8))
+                        .foregroundStyle(Color.saneAccent)
                         .padding(.vertical, 6)
                     }
                     .buttonStyle(.plain)
@@ -209,7 +209,7 @@ struct ContentView: View {
                         // Custom Script Editor — Pro feature
                         QuickActionRow(
                             title: "Write Custom Action",
-                            subtitle: licenseService.isPro ? "For advanced users" : "Purchase required to create scripts",
+                            subtitle: licenseService.isPro ? "For advanced users" : "Purchase required",
                             icon: "terminal",
                             color: .orange,
                             isLocked: !licenseService.isPro
@@ -224,7 +224,7 @@ struct ContentView: View {
                         // Import / Export — Pro feature
                         QuickActionRow(
                             title: "Import / Export",
-                            subtitle: licenseService.isPro ? "Back up or move actions" : "Purchase required to back up and share",
+                            subtitle: licenseService.isPro ? "Back up or move actions" : "Purchase required",
                             icon: "square.and.arrow.up.on.square",
                             color: .saneAccent,
                             isLocked: !licenseService.isPro
@@ -242,10 +242,12 @@ struct ContentView: View {
                 HStack(spacing: 6) {
                     Image(systemName: "bolt.fill")
                         .font(.system(size: 12, weight: .semibold))
+                        .frame(width: 16)
                     Text("QUICK ACTIONS")
                         .font(.system(size: 13, weight: .bold))
                 }
                 .foregroundStyle(.white)
+                .padding(.bottom, 6)
             }
 
             // Categories section
@@ -260,19 +262,21 @@ struct ContentView: View {
                         category: category,
                         totalCount: libraryCount,
                         activeCount: activeCount,
-                        isLocked: isProCategory && !licenseService.isPro
+                        isLocked: isProCategory && !licenseService.isPro,
+                        isSelected: selectedCategory == category
                     )
-                    .padding(.top, category == .universal ? 7 : 0)
                     .tag(category)
                 }
             } header: {
                 HStack(spacing: 6) {
                     Image(systemName: "square.stack.fill")
                         .font(.system(size: 12, weight: .semibold))
+                        .frame(width: 16)
                     Text("YOUR ACTIONS")
                         .font(.system(size: 13, weight: .bold))
                 }
                 .foregroundStyle(.white)
+                .padding(.bottom, 6)
             }
         }
         .listStyle(.sidebar)
@@ -320,12 +324,14 @@ struct ContentView: View {
                     Image(systemName: category.icon)
                         .font(.title)
                         .foregroundStyle(categoryColor)
+                        .frame(width: 36)
 
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 8) {
                             Text(category.rawValue)
                                 .font(.title2)
                                 .fontWeight(.bold)
+                                .foregroundStyle(.white)
 
                             if isLocked {
                                 proBadge
@@ -344,7 +350,7 @@ struct ContentView: View {
                                     .foregroundStyle(Color.white.opacity(0.9))
                             }
                         }
-                        .font(.subheadline)
+                        .font(.system(size: 13))
                     }
 
                     Spacer()
@@ -388,6 +394,7 @@ struct ContentView: View {
                         }
                     }
                 }
+                .frame(minHeight: 44)
                 .padding(.bottom, 8)
 
                 if monitoredFolderService.monitoredFolderCount == 0 {
@@ -399,24 +406,26 @@ struct ContentView: View {
                     lockedCategoryOverlay(category: category, color: categoryColor)
                 } else {
                     // Show ALL library scripts for this category
-                    ForEach(libraryScripts, id: \.name) { libraryScript in
-                        let installedScript = installedScripts.first { $0.name == libraryScript.name }
-                        let isInstalled = installedScript != nil
-                        let isEnabled = installedScript?.isEnabled ?? false
+                    VStack(spacing: 8) {
+                        ForEach(libraryScripts, id: \.name) { libraryScript in
+                            let installedScript = installedScripts.first { $0.name == libraryScript.name }
+                            let isInstalled = installedScript != nil
+                            let isEnabled = installedScript?.isEnabled ?? false
 
-                        LibraryScriptRow(
-                            libraryScript: libraryScript,
-                            isInstalled: isInstalled,
-                            isEnabled: isEnabled,
-                            categoryColor: categoryColor,
-                            onToggle: { newValue in
-                                handleScriptToggle(
-                                    libraryScript: libraryScript,
-                                    installedScript: installedScript,
-                                    enable: newValue
-                                )
-                            }
-                        )
+                            LibraryScriptRow(
+                                libraryScript: libraryScript,
+                                isInstalled: isInstalled,
+                                isEnabled: isEnabled,
+                                categoryColor: categoryColor,
+                                onToggle: { newValue in
+                                    handleScriptToggle(
+                                        libraryScript: libraryScript,
+                                        installedScript: installedScript,
+                                        enable: newValue
+                                    )
+                                }
+                            )
+                        }
                     }
                 }
             }
@@ -498,6 +507,7 @@ struct ContentView: View {
             Text("Welcome to SaneClick")
                 .font(.title2)
                 .fontWeight(.semibold)
+                .foregroundStyle(.white)
 
             Text(emptyStateBody)
                 .font(.body)
@@ -567,7 +577,7 @@ struct ContentView: View {
     private var monitoredFoldersNotice: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Add at least one monitored folder in Settings before testing actions in Finder.")
-                .font(.subheadline)
+                .font(.system(size: 13))
                 .foregroundStyle(.white)
 
             Button("Open Settings") {
@@ -577,6 +587,7 @@ struct ContentView: View {
             .tint(.saneAccent)
         }
         .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 12).fill(Color.saneCarbon))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.saneSmoke, lineWidth: 1))
     }
@@ -622,17 +633,15 @@ struct LibraryScriptRow: View {
             // Name and description
             VStack(alignment: .leading, spacing: 2) {
                 Text(libraryScript.name)
-                    .font(.body)
-                    .fontWeight(.medium)
-                    .foregroundStyle(isLocked ? .primary : (isEnabled ? Color.saneCloud : Color.white.opacity(0.9)))
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(.white)
 
                 Text(libraryScript.description)
                     .font(.system(size: 16))
                     .foregroundStyle(Color.white.opacity(0.9))
                     .fixedSize(horizontal: false, vertical: true)
             }
-
-            Spacer()
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             if isLocked {
                 HStack(spacing: 5) {

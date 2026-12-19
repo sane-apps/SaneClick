@@ -1,5 +1,9 @@
 # Session Handoff — SaneClick
 
+## 18 December 2026 · Visual polish branch `polish/saneclick-1218` (not merged, not released)
+
+Every screen was photographed and judged; layout, spacing and sizing fixes only. SaneUI is pinned to `e5d4767`. The per-screen list is in the fleet's visual-audit folder, SaneClick, `full-20261218/AUDIT.md`. The script editor's test result window now opens from the finished result, so it can no longer open empty.
+
 ## 16 December 2026 · Mac 1.3.7 (1307)
 
 The Finder guide checks the live extension before offering a dated copy. Batch rename uses sample names. Verify the signed app and both distribution channels before calling this released.
