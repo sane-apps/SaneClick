@@ -32,6 +32,23 @@ struct ContentView: View {
         }
         .frame(minWidth: 800, minHeight: 500)
         .navigationTitle("SaneClick")
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if let message = scriptStore.loadError {
+                HStack(spacing: 12) {
+                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Editing paused").font(.headline)
+                        Text(message).fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer()
+                    Button("Show Files") { NSWorkspace.shared.open(scriptStore.libraryDirectory) }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+                .background(.bar)
+                .accessibilityElement(children: .contain)
+            }
+        }
         .saneWindowContentSize(CGSize(width: 1040, height: 720), hugging: false)
         .sheet(isPresented: $showFinderGuide) {
             FinderWalkthrough(licenseService: licenseService)
@@ -167,8 +184,8 @@ struct ContentView: View {
                 QuickActionRow(
                     title: "Manage Folders",
                     subtitle: monitoredFolderSubtitle,
-                    icon: "folder.badge.gearshape",
-                    color: .green
+                    icon: "folder.fill",
+                    color: Color.saneAccent
                 ) {
                     openSettingsWindow()
                 }
@@ -209,7 +226,7 @@ struct ContentView: View {
                         // Custom Script Editor — Pro feature
                         QuickActionRow(
                             title: "Write Custom Action",
-                            subtitle: licenseService.isPro ? "For advanced users" : "Purchase required to create scripts",
+                            subtitle: licenseService.isPro ? "For advanced users" : "Unlock the editor",
                             icon: "terminal",
                             color: .orange,
                             isLocked: !licenseService.isPro
@@ -224,7 +241,7 @@ struct ContentView: View {
                         // Import / Export — Pro feature
                         QuickActionRow(
                             title: "Import / Export",
-                            subtitle: licenseService.isPro ? "Back up or move actions" : "Purchase required to back up and share",
+                            subtitle: licenseService.isPro ? "Back up or move actions" : "Unlock sharing",
                             icon: "square.and.arrow.up.on.square",
                             color: .saneAccent,
                             isLocked: !licenseService.isPro
@@ -552,7 +569,7 @@ struct ContentView: View {
 
     private var monitoredFolderSubtitle: String {
         let count = monitoredFolderService.monitoredFolderCount
-        return count == 0 ? "Choose where SaneClick appears in Finder" : "\(count) monitored folder\(count == 1 ? "" : "s")"
+        return count == 0 ? "Choose Finder folders" : "\(count) monitored folder\(count == 1 ? "" : "s")"
     }
 
     private var customActionsSubtitle: String {

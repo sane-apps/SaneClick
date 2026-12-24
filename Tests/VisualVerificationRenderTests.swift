@@ -7,7 +7,6 @@ import Testing
 
 @MainActor
 struct VisualVerificationRenderTests {
-    private let outputDirectory = URL(fileURLWithPath: "/tmp/saneclick-visual-check", isDirectory: true)
 
     @Test("Workspace releases a restored license-sized native window")
     func workspaceReleasesLicenseSizedWindow() async throws {
@@ -44,8 +43,10 @@ struct VisualVerificationRenderTests {
     }
 
     @Test("Render settings and custom action surfaces")
-    func renderSettingsAndCustomActionSurfaces() throws {
-        try FileManager.default.createDirectory(at: outputDirectory, withIntermediateDirectories: true)
+    func renderSettingsAndCustomActionSurfaces() async throws {
+        let session = try #require(SaneClickTestSession.current)
+        let outputDirectory = session.directory.appendingPathComponent("visual", isDirectory: true)
+        try FileManager.default.createDirectory(at: outputDirectory, withIntermediateDirectories: false)
 
         let licenseService = LicenseService(
             appName: "SaneClick",
@@ -77,46 +78,46 @@ struct VisualVerificationRenderTests {
         monitoredFolderService.refresh()
 
         defaults.set(true, forKey: key)
-        try renderPNG(
+        try await renderPNG(
             SettingsView(licenseService: licenseService, initialTab: .general)
                 .environment(scriptStore)
                 .environment(monitoredFolderService)
                 .preferredColorScheme(.dark),
-            size: CGSize(width: 980, height: 760),
+            size: CGSize(width: 860, height: 600),
             to: outputDirectory.appendingPathComponent("settings-footer-on.png")
         )
 
         defaults.set(false, forKey: key)
-        try renderPNG(
+        try await renderPNG(
             SettingsView(licenseService: licenseService, initialTab: .general)
                 .environment(scriptStore)
                 .environment(monitoredFolderService)
                 .preferredColorScheme(.dark),
-            size: CGSize(width: 980, height: 760),
+            size: CGSize(width: 860, height: 600),
             to: outputDirectory.appendingPathComponent("settings-footer-off.png")
         )
 
-        try renderPNG(
+        try await renderPNG(
             ContentView(licenseService: licenseService)
                 .environment(scriptStore)
                 .environment(monitoredFolderService)
                 .preferredColorScheme(.dark),
-            size: CGSize(width: 1100, height: 760),
+            size: CGSize(width: 1040, height: 720),
             to: outputDirectory.appendingPathComponent("content-custom-actions.png")
         )
 
         resetScripts(in: scriptStore, to: ScriptLibrary.availableAllScripts.map { $0.toScript() })
 
-        try renderPNG(
+        try await renderPNG(
             ContentView(licenseService: licenseService)
                 .environment(scriptStore)
                 .environment(monitoredFolderService)
                 .preferredColorScheme(.dark),
-            size: CGSize(width: 1100, height: 760),
+            size: CGSize(width: 1040, height: 720),
             to: outputDirectory.appendingPathComponent("content-all-actions.png")
         )
 
-        try renderPNG(
+        try await renderPNG(
             ScriptLibraryView(licenseService: licenseService)
                 .environment(scriptStore)
                 .preferredColorScheme(.dark),
@@ -124,19 +125,31 @@ struct VisualVerificationRenderTests {
             to: outputDirectory.appendingPathComponent("library-all-actions.png")
         )
 
-        try renderPNG(
-            CustomActionsManagerView(
-                scripts: [customScript],
-                onToggle: { _ in },
-                onEdit: { _ in },
-                onDelete: { _ in }
+        // Use the sheet's own measured height, including its controls.
+        for count in [0, 1, 5, 7] {
+            let examples = (0..<count).map { index in
+                index == 0 ? customScript : Script(
+                    name: ["Archive Selection", "Build PDF", "Rename Photos", "Convert Preview", "Group Receipts", "Collect Notes"][index - 1],
+                    content: "echo fixture",
+                    icon: "doc.on.doc"
+                )
+            }
+            let manager = CustomActionsManagerView(
+                scripts: examples, onToggle: { _ in }, onEdit: { _ in }, onDelete: { _ in }
+            ).preferredColorScheme(.dark)
+            let size = NSHostingView(rootView: manager).fittingSize
+            #expect(abs(size.width - 620) < 2)
+            #expect(size.height > 115 && size.height < 535)
+            if count <= 1 { #expect(size.height < 235) }
+            try await renderPNG(
+                manager, size: size,
+                to: outputDirectory.appendingPathComponent(
+                    count == 1 ? "custom-actions-manager.png" : "custom-actions-manager-\(count).png"
+                )
             )
-            .preferredColorScheme(.dark),
-            size: CGSize(width: 700, height: 520),
-            to: outputDirectory.appendingPathComponent("custom-actions-manager.png")
-        )
+        }
 
-        try renderPNG(
+        try await renderPNG(
             ScriptRow(
                 script: Script(
                     name: replaceSpacesScript.name,
@@ -178,7 +191,7 @@ struct VisualVerificationRenderTests {
         }
     }
 
-    private func renderPNG<Content: View>(_ view: Content, size: CGSize, to url: URL) throws {
+    private func renderPNG<Content: View>(_ view: Content, size: CGSize, to url: URL) async throws {
         let controller = NSHostingController(rootView: view.frame(width: size.width, height: size.height))
 
         let window = NSWindow(
@@ -189,11 +202,19 @@ struct VisualVerificationRenderTests {
         )
         window.isReleasedWhenClosed = false
         window.contentViewController = controller
+        defer {
+            window.orderOut(nil)
+            window.close()
+        }
         window.backgroundColor = .windowBackgroundColor
         window.makeKeyAndOrderFront(nil)
         window.displayIfNeeded()
         controller.view.layoutSubtreeIfNeeded()
-        RunLoop.main.run(until: Date().addingTimeInterval(0.35))
+        // Yield to the view's MainActor refresh. A silent Finder takes 600 ms.
+        let wait = url.lastPathComponent.hasPrefix("settings-") ? 850 : 350
+        try await Task.sleep(for: .milliseconds(wait))
+        window.displayIfNeeded()
+        controller.view.layoutSubtreeIfNeeded()
 
         let renderView = controller.view
 
@@ -209,6 +230,10 @@ struct VisualVerificationRenderTests {
         }
 
         try png.write(to: url, options: .atomic)
-        window.orderOut(nil)
+        #if compiler(>=6.2)
+            if #available(macOS 26, *) {
+                Attachment.record(png, named: url.lastPathComponent)
+            }
+        #endif
     }
 }

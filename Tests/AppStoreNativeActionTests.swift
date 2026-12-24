@@ -184,6 +184,7 @@ struct AppStoreNativeActionTests {
     @Test("Copy as File URL copies a percent-encoded file URL")
     func copyFileURLReturnsAbsoluteString() throws {
         let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
         let fileURL = root.appendingPathComponent("My File.txt")
         try "hello".write(to: fileURL, atomically: true, encoding: .utf8)
 
@@ -197,6 +198,7 @@ struct AppStoreNativeActionTests {
     @Test("Copy Filename without Extension drops the extension")
     func copyFilenameNoExtensionDropsExtension() throws {
         let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
         let fileURL = root.appendingPathComponent("report.final.txt")
         try "hi".write(to: fileURL, atomically: true, encoding: .utf8)
 
@@ -208,6 +210,7 @@ struct AppStoreNativeActionTests {
     @Test("Copy Parent Folder Path returns the enclosing directory")
     func copyParentPathReturnsParent() throws {
         let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
         let fileURL = root.appendingPathComponent("note.txt")
         try "hi".write(to: fileURL, atomically: true, encoding: .utf8)
 
@@ -219,6 +222,7 @@ struct AppStoreNativeActionTests {
     @Test("Copy as Markdown Link formats a Markdown link")
     func copyMarkdownLinkFormatsLink() throws {
         let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
         let fileURL = root.appendingPathComponent("doc.txt")
         try "hi".write(to: fileURL, atomically: true, encoding: .utf8)
 
@@ -230,6 +234,7 @@ struct AppStoreNativeActionTests {
     @Test("Copy Text from Image OCRs the rendered text")
     func copyTextFromImageRecognizesText() throws {
         let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
         let imageURL = root.appendingPathComponent("scan.png")
         try writePNG(text: "HELLO", to: imageURL)
 
@@ -245,6 +250,7 @@ struct AppStoreNativeActionTests {
         // Vision reads sideways pixels and finds little/no text; with the fix it
         // recognizes the upright "HELLO".
         let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
         let imageURL = root.appendingPathComponent("rotated.png")
         try writeRotatedPNG(text: "HELLO", to: imageURL)
 
@@ -256,6 +262,7 @@ struct AppStoreNativeActionTests {
     @Test("Save Text from Image writes a sidecar with the recognized text")
     func saveTextFromImageWritesSidecar() throws {
         let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
         let imageURL = root.appendingPathComponent("scan.png")
         try writePNG(text: "HELLO", to: imageURL)
 
@@ -271,6 +278,7 @@ struct AppStoreNativeActionTests {
     @Test("Combine Images into PDF yields one page per image")
     func combineImagesIntoPDFCreatesMultiPagePDF() throws {
         let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
         let first = root.appendingPathComponent("a.png")
         let second = root.appendingPathComponent("b.png")
         let third = root.appendingPathComponent("c.png")
@@ -292,6 +300,7 @@ struct AppStoreNativeActionTests {
     @Test("Split PDF into Pages writes one file per page")
     func splitPDFIntoPagesWritesPerPage() throws {
         let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
         let pdfURL = root.appendingPathComponent("doc.pdf")
         try writePDF(pageCount: 2, to: pdfURL)
 
@@ -305,6 +314,7 @@ struct AppStoreNativeActionTests {
     @Test("PDF to Images renders one readable PNG per page")
     func pdfToImagesRendersPerPage() throws {
         let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
         let pdfURL = root.appendingPathComponent("doc.pdf")
         try writePDF(pageCount: 2, to: pdfURL)
 
@@ -320,6 +330,7 @@ struct AppStoreNativeActionTests {
     @Test("Duplicate with Timestamp creates a copy")
     func duplicateWithTimestampCreatesCopy() throws {
         let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
         let fileURL = root.appendingPathComponent("report.txt")
         try "hello".write(to: fileURL, atomically: true, encoding: .utf8)
 
@@ -335,6 +346,7 @@ struct AppStoreNativeActionTests {
     @Test("Replace Spaces with Underscores renames the item")
     func replaceSpacesRenamesItem() throws {
         let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
         let fileURL = root.appendingPathComponent("hello world.txt")
         try "hello".write(to: fileURL, atomically: true, encoding: .utf8)
 
@@ -348,6 +360,7 @@ struct AppStoreNativeActionTests {
     @Test("Organize by Extension creates extension folders")
     func organizeByExtensionCreatesFolders() throws {
         let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
         let pngURL = root.appendingPathComponent("photo.png")
         let txtURL = root.appendingPathComponent("notes.txt")
         try Data([0, 1, 2]).write(to: pngURL)

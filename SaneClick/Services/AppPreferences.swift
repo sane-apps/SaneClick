@@ -94,22 +94,24 @@ enum ActionCatalog {
 }
 
 enum AppPreferences {
+    static var defaults: UserDefaults { SaneClickTestSession.current?.app ?? .standard }
+
     static let showMenuBarIconKey = "showMenuBarIcon"
     static let showDockIconKey = "showDockIcon"
     static let showActionNotificationsKey = "showActionNotifications"
     static let defaultShowDockIcon = SaneBackgroundAppDefaults.showDockIcon
 
     static func registerDefaults() {
-        UserDefaults.standard.register(defaults: [showMenuBarIconKey: true, showDockIconKey: defaultShowDockIcon, showActionNotificationsKey: true])
+        AppPreferences.defaults.register(defaults: [showMenuBarIconKey: true, showDockIconKey: defaultShowDockIcon, showActionNotificationsKey: true])
         SaneClickSharedDefaults.registerDefaults()
     }
 
     static var showMenuBarIcon: Bool {
-        UserDefaults.standard.object(forKey: showMenuBarIconKey) as? Bool ?? true
+        AppPreferences.defaults.object(forKey: showMenuBarIconKey) as? Bool ?? true
     }
 
     static var showDockIcon: Bool {
-        UserDefaults.standard.object(forKey: showDockIconKey) as? Bool ?? defaultShowDockIcon
+        AppPreferences.defaults.object(forKey: showDockIconKey) as? Bool ?? defaultShowDockIcon
     }
 
     static func visibilityState(settingMenuBarIcon newValue: Bool, currentDockIcon: Bool) -> AppVisibilityState {
@@ -151,8 +153,8 @@ enum AppPreferences {
     }
 
     private static func persistVisibility(_ state: AppVisibilityState) {
-        UserDefaults.standard.set(state.showMenuBarIcon, forKey: showMenuBarIconKey)
-        UserDefaults.standard.set(state.showDockIcon, forKey: showDockIconKey)
+        AppPreferences.defaults.set(state.showMenuBarIcon, forKey: showMenuBarIconKey)
+        AppPreferences.defaults.set(state.showDockIcon, forKey: showDockIconKey)
     }
 }
 

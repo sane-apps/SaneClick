@@ -5,6 +5,47 @@ import Testing
 @testable import SaneClick
 
 struct ExtensionStatusTests {
+
+    @Test("Finder replies finish early and a silent probe expires")
+    func finderProbeDeadlines() async {
+        let center = DistributedNotificationCenter.default()
+        let request = Notification.Name("com.saneclick.test.request." + UUID().uuidString)
+        let response = Notification.Name("com.saneclick.test.response." + UUID().uuidString)
+        let clock = ContinuousClock()
+        let responder = center.addObserver(forName: request, object: nil, queue: .main) { _ in
+            DistributedNotificationCenter.default().postNotificationName(
+                response, object: nil, userInfo: nil, deliverImmediately: true
+            )
+        }
+        let start = clock.now
+        let replied = await ExtensionStatusService.probe(request: request, response: response, timeout: .seconds(3))
+        center.removeObserver(responder)
+        #expect(replied)
+        #expect(clock.now - start < .seconds(2))
+
+        let silent = clock.now
+        let expired = await ExtensionStatusService.probe(request: request, response: response, timeout: .milliseconds(60))
+        #expect(!expired)
+        #expect(clock.now - silent >= .milliseconds(55))
+    }
+
+    @Test("Cancelling a Finder check releases the waiter without a reply")
+    func cancelFinderProbe() async {
+        let task = Task {
+            await ExtensionStatusService.probe(
+                request: Notification.Name("com.saneclick.test." + UUID().uuidString),
+                response: Notification.Name("com.saneclick.test." + UUID().uuidString),
+                timeout: .seconds(4)
+            )
+        }
+        try? await Task.sleep(for: .milliseconds(20))
+        let start = ContinuousClock.now
+        task.cancel()
+        let replied = await task.value
+        #expect(!replied)
+        #expect(ContinuousClock.now - start < .seconds(2))
+    }
+
     @MainActor
     @Test("Restart waits for Finder to quit and requests exactly one relaunch")
     func finderRelaunch() async {

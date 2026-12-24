@@ -415,7 +415,8 @@ struct AppStoreReviewGuardrailTests {
         )
         let badgeStart = try #require(rowSource.range(of: "struct CategoryRow"))
         let badge = String(rowSource[badgeStart.lowerBound...])
-        #expect(badge.contains("Text(\"\\(activeCount)\")"))
+        #expect(badge.contains("Text(\"\\(activeCount) of \\(totalCount) enabled\")"))
+        #expect(badge.contains("Text(\"\\(totalCount) actions\")"))
         #expect(badge.contains("accessibilityLabel(\"\\(activeCount) of \\(totalCount) enabled\")"))
         #expect(badge.contains("Text(\"\\(totalCount)\")") == false)
     }

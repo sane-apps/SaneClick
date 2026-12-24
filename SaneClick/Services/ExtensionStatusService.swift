@@ -1,6 +1,5 @@
 import FinderSync
 import Foundation
-import os
 #if canImport(SwiftUI)
     import SwiftUI
 #endif
@@ -34,8 +33,8 @@ enum ExtensionStatusService {
 
         do {
             try process.run()
-            process.waitUntilExit()
             let data = pipe.fileHandleForReading.readDataToEndOfFile()
+            process.waitUntilExit()
             return String(data: data, encoding: .utf8) ?? ""
         } catch {
             return nil
@@ -52,16 +51,35 @@ enum ExtensionStatusService {
     /// A registered extension may not be serving Finder yet. The sandbox cannot
     /// query other processes. Ask the extension directly and bound the wait.
     static func liveStatus() async -> ExtensionStatus {
-        let center = DistributedNotificationCenter.default()
-        let answered = OSAllocatedUnfairLock(initialState: false)
-        let observer = center.addObserver(forName: FinderExtensionProbe.response, object: nil, queue: .main) { _ in
-            answered.withLock { $0 = true }
-        }
-        defer { center.removeObserver(observer) }
-        center.postNotificationName(FinderExtensionProbe.request, object: nil, userInfo: nil, deliverImmediately: true)
-        try? await Task.sleep(for: .milliseconds(600))
-        if answered.withLock({ $0 }) { return .active }
+        let answered = await probe(request: FinderExtensionProbe.request, response: FinderExtensionProbe.response)
+        if answered { return .active }
         return resolvedStatus(enabled: isExtensionEnabled(), responded: false)
+    }
+
+    /// Subscribe before asking. Buffer an immediate answer, keep the original
+    /// timeout for silence, and remove the observer on every exit path.
+    static func probe(
+        request: Notification.Name, response: Notification.Name,
+        timeout: Duration = .milliseconds(600)
+    ) async -> Bool {
+        guard !Task.isCancelled else { return false }
+        let center = DistributedNotificationCenter.default()
+        let (events, reply) = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingOldest(1))
+        let observer = center.addObserver(forName: response, object: nil, queue: .main) { _ in
+            reply.yield()
+        }
+        let deadline = Task {
+            do { try await Task.sleep(for: timeout) } catch { return }
+            reply.finish()
+        }
+        defer {
+            center.removeObserver(observer)
+            deadline.cancel()
+            reply.finish()
+        }
+        center.postNotificationName(request, object: nil, userInfo: nil, deliverImmediately: true)
+        var iterator = events.makeAsyncIterator()
+        return await iterator.next() != nil
     }
 
     static func resolvedStatus(enabled: Bool, responded: Bool) -> ExtensionStatus {

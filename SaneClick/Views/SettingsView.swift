@@ -473,54 +473,59 @@ struct CustomActionsManagerView: View {
     let onDelete: (Script) -> Void
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if scripts.isEmpty {
-                    VStack(spacing: 12) {
-                        Image(systemName: "slider.horizontal.3")
-                            .font(.system(size: 36))
-                            .foregroundStyle(.orange)
-
-                        Text("No Custom Actions")
-                            .font(.title3)
-                            .fontWeight(.semibold)
-
-                        Text("Your custom actions will appear here so you can edit, disable, or remove them.")
-                            .font(.body)
-                            .foregroundStyle(Color.white.opacity(0.9))
-                            .multilineTextAlignment(.center)
-                            .frame(maxWidth: 320)
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .padding(24)
-                } else {
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 12) {
-                            ForEach(scripts) { script in
-                                ScriptRow(
-                                    script: script,
-                                    categoryColor: .orange,
-                                    onToggle: { onToggle(script) },
-                                    onEdit: { onEdit(script) },
-                                    onDelete: { onDelete(script) }
-                                )
-                            }
-                        }
-                        .padding(20)
-                    }
-                    .background(Color.saneNavy.opacity(0.3))
-                }
+        VStack(spacing: 0) {
+            HStack(spacing: 10) {
+                Image(systemName: "slider.horizontal.3")
+                    .foregroundStyle(Color.saneAccent)
+                Text("Custom Actions").font(.title3.weight(.semibold))
+                Spacer()
+                Button("Done") { dismiss() }
+                    .buttonStyle(.borderedProminent)
+                    .tint(Color.saneAccentDeep)
+                    .keyboardShortcut(.cancelAction)
+                    .accessibilityIdentifier("closeCustomActionsButton")
             }
-            .navigationTitle("Custom Actions")
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                        .keyboardShortcut(.cancelAction)
-                        .accessibilityIdentifier("closeCustomActionsButton")
+            .padding(.horizontal, 20)
+            .padding(.vertical, 14)
+
+            Divider()
+
+            if scripts.isEmpty {
+                VStack(spacing: 8) {
+                    Image(systemName: "square.and.pencil")
+                        .font(.system(size: 28))
+                        .foregroundStyle(Color.saneAccent)
+                    Text("No Custom Actions").font(.headline)
+                    Text("Choose More Options in the sidebar to create or import an action.")
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: 340)
                 }
+                .padding(.vertical, 26)
+            } else if scripts.count <= 5 {
+                actionRows
+            } else {
+                ScrollView { actionRows }.frame(height: 410)
             }
         }
-        .frame(minWidth: 540, minHeight: 420)
+        .frame(width: 620)
+        .fixedSize(horizontal: false, vertical: true)
+        .background(Color.saneNavy)
+    }
+
+    private var actionRows: some View {
+        VStack(spacing: 12) {
+            ForEach(scripts) { script in
+                ScriptRow(
+                    script: script,
+                    categoryColor: .orange,
+                    onToggle: { onToggle(script) },
+                    onEdit: { onEdit(script) },
+                    onDelete: { onDelete(script) }
+                )
+            }
+        }
+        .padding(20)
     }
 }
 
@@ -536,6 +541,7 @@ struct QuickActionRow: View {
         Button(action: action) {
             HStack(spacing: 12) {
                 Image(systemName: icon)
+                    .symbolRenderingMode(.monochrome)
                     .font(.title3)
                     .foregroundStyle(isLocked ? Color.white.opacity(0.9) : color)
                     .frame(width: 24)
@@ -551,16 +557,13 @@ struct QuickActionRow: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
-                Spacer()
+                Spacer(minLength: 2)
 
                 if isLocked {
-                    HStack(spacing: 4) {
-                        Image(systemName: "lock.fill")
-                            .font(.system(size: 10))
-                        Text("Buy once")
-                            .font(.system(size: 13, weight: .semibold))
-                    }
-                    .foregroundStyle(Color.saneAccent)
+                    Image(systemName: "lock.fill")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(Color.saneAccent)
+                        .accessibilityLabel("Purchase required")
                 }
             }
             .contentShape(Rectangle())
@@ -596,40 +599,31 @@ struct CategoryRow: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(category.rawValue)
-                    .font(.body)
+                    .font(.body.weight(.medium))
                     .foregroundStyle(.white)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 if isLocked {
-                    Text("Purchase required")
-                        .font(.system(size: 13))
-                        .foregroundStyle(Color.saneAccent)
+                    Text("\(totalCount) actions")
+                        .font(.subheadline)
+                        .foregroundStyle(.white.opacity(0.8))
                 } else {
-                    Text("\(activeCount) active")
-                        .font(.system(size: 13))
-                        .foregroundStyle(.white)
+                    Text("\(activeCount) of \(totalCount) enabled")
+                        .accessibilityLabel("\(activeCount) of \(totalCount) enabled")
+                        .font(.subheadline)
+                        .foregroundStyle(.white.opacity(0.9))
                 }
             }
+            .layoutPriority(1)
 
-            Spacer()
+            Spacer(minLength: 2)
 
             if isLocked {
-                HStack(spacing: 4) {
-                    Image(systemName: "lock.fill")
-                        .font(.system(size: 10))
-                    Text("Buy once")
-                        .font(.system(size: 13, weight: .semibold))
-                }
-                .foregroundStyle(Color.saneAccent)
-            } else {
-                Text("\(activeCount)")
-                    .font(.subheadline)
-                    .fontWeight(.medium)
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(categoryColor.opacity(0.15))
-                    .clipShape(Capsule())
-                    .accessibilityLabel("\(activeCount) of \(totalCount) enabled")
+                Image(systemName: "lock.fill")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Color.saneAccent)
+                    .accessibilityLabel("Purchase required")
             }
         }
         .padding(.vertical, 4)

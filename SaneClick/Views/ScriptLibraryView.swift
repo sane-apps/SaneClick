@@ -69,12 +69,16 @@ struct ScriptLibraryView: View {
                     .fontWeight(.bold)
 
                 let totalEnabled = enabledCount(for: nil)
-                let totalAvailable = ScriptLibrary.availableAllScripts.count
+                let totalAvailable = actionableAllScripts.count
                 HStack(spacing: 4) {
                     Text("\(totalEnabled)")
                         .foregroundStyle(totalEnabled > 0 ? successGreen : Color.white.opacity(0.9))
                     Text("of \(totalAvailable) enabled")
                         .foregroundStyle(Color.white.opacity(0.9))
+                    if totalAvailable < ScriptLibrary.availableAllScripts.count {
+                        Text("· \(ScriptLibrary.availableAllScripts.count) in library")
+                            .foregroundStyle(.secondary)
+                    }
                 }
                 .font(.subheadline)
             }
@@ -261,25 +265,9 @@ struct ScriptLibraryView: View {
                             .foregroundStyle(categoryColor)
 
                         VStack(alignment: .leading, spacing: 2) {
-                            HStack(spacing: 6) {
-                                Text(category.rawValue)
-                                    .font(.headline)
-                                    .foregroundStyle(.white)
-
-                                if isLocked {
-                                    HStack(spacing: 4) {
-                                        Image(systemName: "lock.fill")
-                                            .font(.system(size: 9))
-                                        Text("Buy once")
-                                            .font(.system(size: 13, weight: .semibold))
-                                    }
-                                    .foregroundStyle(Color.saneAccent)
-                                    .padding(.horizontal, 5)
-                                    .padding(.vertical, 2)
-                                    .background(Color.saneAccent.opacity(0.15))
-                                    .clipShape(Capsule())
-                                }
-                            }
+                            Text(category.rawValue)
+                                .font(.headline)
+                                .foregroundStyle(.white)
 
                             if isLocked {
                                 Text("\(totalInCategory) scripts included with SaneClick")

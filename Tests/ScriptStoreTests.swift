@@ -4,6 +4,42 @@ import Testing
 
 @MainActor
 struct ScriptStoreTests {
+    @Test("A failed backup or changed script file cannot erase either copy")
+    func protectsOriginalsAndBackups() throws {
+        let files = FileManager.default
+        let session = try #require(SaneClickTestSession.current)
+        let root = session.directory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try files.createDirectory(at: root, withIntermediateDirectories: false)
+        defer { try? files.removeItem(at: root) }
+        for name in ["scripts", "categories"] {
+            let original = root.appendingPathComponent(name + ".json")
+            let backup = root.appendingPathComponent(name + ".backup.json")
+            let first = Data("[]".utf8)
+            let next = Data("[ ]".utf8)
+            let changed = Data([0xFF])
+            try ScriptStore.persist(first, replacing: nil, at: original)
+            #expect(throws: Error.self) { try ScriptStore.persist(next, replacing: nil, at: original) }
+            #expect(try Data(contentsOf: original) == first)
+
+            try files.createDirectory(at: backup, withIntermediateDirectories: false)
+            let sentinel = backup.appendingPathComponent("keep")
+            try first.write(to: sentinel, options: .withoutOverwriting)
+            #expect(throws: Error.self) { try ScriptStore.persist(next, replacing: first, at: original) }
+            #expect(try Data(contentsOf: original) == first)
+            #expect(try Data(contentsOf: sentinel) == first)
+            try files.removeItem(at: backup)
+
+            try ScriptStore.persist(next, replacing: first, at: original)
+            #expect(try Data(contentsOf: original) == next)
+            #expect(try Data(contentsOf: backup) == first)
+            try changed.write(to: original)
+            #expect(throws: Error.self) { try ScriptStore.persist(first, replacing: next, at: original) }
+            #expect(try Data(contentsOf: original) == changed)
+            #expect(try Data(contentsOf: backup) == first)
+        }
+        #expect(try files.contentsOfDirectory(atPath: root.path).count == 4)
+    }
+
     // MARK: - Test Helpers
 
     /// Create a temporary test store that doesn't persist to disk

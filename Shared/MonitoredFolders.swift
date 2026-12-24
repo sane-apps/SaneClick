@@ -1,5 +1,49 @@
 import Foundation
 
+/// The host and its Finder extension share a file queue, defaults, and
+/// script files in production. A hosted test must never join that group.
+/// UserDefaults is thread-safe. These handles stay fixed until process exit.
+final class SaneClickTestSession: @unchecked Sendable {
+    static let current: SaneClickTestSession? = {
+        let env = ProcessInfo.processInfo.environment
+        guard env["XCTestConfigurationFilePath"] != nil || env["XCTestSessionIdentifier"] != nil
+            || env["XCTestBundlePath"] != nil || NSClassFromString("XCTestCase") != nil
+            || ProcessInfo.processInfo.processName == "xctest" else { return nil }
+        let session = SaneClickTestSession()
+        atexit { SaneClickTestSession.current?.discard() }
+        return session
+    }()
+
+    let directory: URL
+    let app: UserDefaults
+    let group: UserDefaults
+    private let name = "com.saneclick.testing." + UUID().uuidString
+
+    private init() {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(name, isDirectory: true)
+        guard let app = UserDefaults(suiteName: name + ".app"),
+              let group = UserDefaults(suiteName: name + ".group") else {
+            preconditionFailure("Cannot isolate test preferences")
+        }
+        do {
+            try FileManager.default.createDirectory(
+                at: folder, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700]
+            )
+        } catch {
+            preconditionFailure("Cannot isolate test files")
+        }
+        self.directory = folder
+        self.app = app
+        self.group = group
+    }
+
+    private func discard() {
+        app.removePersistentDomain(forName: name + ".app")
+        group.removePersistentDomain(forName: name + ".group")
+        try? FileManager.default.removeItem(at: directory)
+    }
+}
+
 struct MonitoredFolder: Codable, Identifiable, Hashable {
     let id: UUID
     let name: String
@@ -29,7 +73,7 @@ enum SaneClickSharedDefaults {
     static let foldersInRightClickMenuKey = "foldersInRightClickMenu"
 
     static var userDefaults: UserDefaults? {
-        UserDefaults(suiteName: MonitoredFolders.appGroupID)
+        SaneClickTestSession.current?.group ?? UserDefaults(suiteName: MonitoredFolders.appGroupID)
     }
 
     static func registerDefaults(in defaults: UserDefaults? = userDefaults) {
@@ -248,6 +292,9 @@ enum MonitoredFolders {
     static let monitoredFoldersConfiguredKey = "monitoredFoldersUserConfigured"
 
     private static var storageURL: URL {
+        if let session = SaneClickTestSession.current {
+            return session.directory.appendingPathComponent("monitored_folders.json")
+        }
         if let containerURL = FileManager.default.containerURL(
             forSecurityApplicationGroupIdentifier: appGroupID
         ) {
@@ -261,16 +308,11 @@ enum MonitoredFolders {
     }
 
     private static var userDefaults: UserDefaults? {
-        UserDefaults(suiteName: appGroupID)
+        SaneClickSharedDefaults.userDefaults
     }
 
     private static var hasUserConfiguredFolders: Bool {
         userDefaults?.bool(forKey: monitoredFoldersConfiguredKey) ?? false
-    }
-
-    private static var isRunningTests: Bool {
-        let env = ProcessInfo.processInfo.environment
-        return env["XCTestConfigurationFilePath"] != nil || env["XCTestSessionIdentifier"] != nil
     }
 
     static func load() -> [MonitoredFolder] {
@@ -308,6 +350,7 @@ enum MonitoredFolders {
             userDefaults?.set(true, forKey: monitoredFoldersConfiguredKey)
         }
 
+        guard SaneClickTestSession.current == nil else { return }
         DistributedNotificationCenter.default().postNotificationName(
             changedNotification,
             object: nil,
@@ -326,7 +369,7 @@ enum MonitoredFolders {
 
     @discardableResult
     static func seedInitialDefaultFoldersIfNeeded() -> [MonitoredFolder] {
-        guard !isRunningTests else { return [] }
+        guard SaneClickTestSession.current == nil else { return [] }
 
         if FileManager.default.fileExists(atPath: storageURL.path),
            let data = try? Data(contentsOf: storageURL),

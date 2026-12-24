@@ -603,9 +603,28 @@ enum AppStoreNativeActionExecutor {
         return value
     }
 
+    // Swift Testing runs copy actions concurrently. Each test writes to a
+    // private board and can opt in to inspecting its own result.
+    @TaskLocal static var testPasteboardName: String?
+
     static func copyToPasteboard(_ string: String) throws {
-        let pasteboard = NSPasteboard.general
-        pasteboard.clearContents()
+        let pasteboard: NSPasteboard
+        var releaseWhenDone = false
+        if SaneClickTestSession.current != nil {
+            if let testPasteboardName {
+                let name = NSPasteboard.Name(testPasteboardName)
+                guard name != .general else { throw ScriptError.executionFailed("A private clipboard is required.") }
+                pasteboard = NSPasteboard(name: name)
+            } else {
+                pasteboard = NSPasteboard.withUniqueName()
+                releaseWhenDone = true
+            }
+            _ = pasteboard.prepareForNewContents(with: .currentHostOnly)
+        } else {
+            pasteboard = .general
+            pasteboard.clearContents()
+        }
+        defer { if releaseWhenDone { pasteboard.releaseGlobally() } }
         guard pasteboard.setString(string, forType: .string) else {
             throw ScriptError.executionFailed("Failed to write to the clipboard.")
         }

@@ -118,6 +118,7 @@ final class ScriptExecutor: @unchecked Sendable {
 
     /// File-based IPC: extension writes here, host app reads
     private static var pendingExecutionURL: URL? {
+        guard SaneClickTestSession.current == nil else { return nil }
         guard let containerURL = FileManager.default.containerURL(
             forSecurityApplicationGroupIdentifier: "M78L6FXD48.group.com.saneclick.app"
         ) else {
@@ -128,6 +129,7 @@ final class ScriptExecutor: @unchecked Sendable {
 
     /// Lock file for cross-process synchronization
     private static var lockFileURL: URL? {
+        guard SaneClickTestSession.current == nil else { return nil }
         guard let containerURL = FileManager.default.containerURL(
             forSecurityApplicationGroupIdentifier: "M78L6FXD48.group.com.saneclick.app"
         ) else {
@@ -146,6 +148,7 @@ final class ScriptExecutor: @unchecked Sendable {
     private let maxProcessedIdAge: TimeInterval = 10
 
     private init() {
+        guard SaneClickTestSession.current == nil else { return }
         NSLog("[ScriptExecutor] Initializing with file-based IPC")
         executorLogger.info("Initializing ScriptExecutor")
 
@@ -451,6 +454,7 @@ final class ScriptExecutor: @unchecked Sendable {
     /// Acts on a previously decided `OutputSink`. Kept off the pure decision path
     /// so the decision stays testable.
     private func surface(sink: OutputSink, result: ScriptExecutionResult, script: Script) async {
+        guard SaneClickTestSession.current == nil else { return }
         switch sink {
         case .none:
             break

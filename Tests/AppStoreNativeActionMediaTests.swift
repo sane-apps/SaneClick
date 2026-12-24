@@ -41,6 +41,7 @@ struct AppStoreNativeActionMediaTests {
     @Test("Convert to PNG yields a readable PNG sibling")
     func convertToPNGCreatesPNG() throws {
         let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
         let source = root.appendingPathComponent("photo.jpg")
         try writeImageFile(width: 100, height: 60, to: source, format: .jpeg)
 
@@ -55,6 +56,7 @@ struct AppStoreNativeActionMediaTests {
     @Test("Convert to JPEG yields a readable JPEG sibling")
     func convertToJPEGCreatesJPEG() throws {
         let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
         let source = root.appendingPathComponent("photo.png")
         try writeImageFile(width: 100, height: 60, to: source, format: .png)
 
@@ -69,6 +71,7 @@ struct AppStoreNativeActionMediaTests {
     @Test("HEIC to JPEG only converts HEIC inputs")
     func heicToJPEGConvertsHEIC() throws {
         let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
         let heic = root.appendingPathComponent("photo.heic")
         try writeImageFile(width: 80, height: 80, to: heic, format: .heic)
 
@@ -83,6 +86,7 @@ struct AppStoreNativeActionMediaTests {
     @Test("Resize 50% halves the pixel width")
     func resize50HalvesDimensions() throws {
         let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
         let source = root.appendingPathComponent("big.png")
         try writeImageFile(width: 400, height: 200, to: source, format: .png)
 
@@ -98,6 +102,7 @@ struct AppStoreNativeActionMediaTests {
     @Test("Resize to 1920px sets the width to 1920")
     func resizeTo1920SetsWidth() throws {
         let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
         let source = root.appendingPathComponent("wide.png")
         try writeImageFile(width: 3840, height: 2160, to: source, format: .png)
 
@@ -112,6 +117,7 @@ struct AppStoreNativeActionMediaTests {
     @Test("Create Thumbnail fits the longest side to 256px")
     func thumbnailFitsLongestSide() throws {
         let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
         let source = root.appendingPathComponent("pic.png")
         try writeImageFile(width: 1024, height: 512, to: source, format: .png)
 
@@ -127,6 +133,7 @@ struct AppStoreNativeActionMediaTests {
     @Test("Remove Photo Info drops GPS and identifying EXIF fields")
     func removePhotoInfoDropsMetadata() throws {
         let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
         let source = root.appendingPathComponent("tagged.jpg")
         try writeImageFile(width: 120, height: 90, to: source, format: .jpeg, includeGPS: true)
         // Sanity check: the source actually carried GPS + an EXIF UserComment.
@@ -151,6 +158,7 @@ struct AppStoreNativeActionMediaTests {
     @Test("Rotate 90 Clockwise swaps dimensions AND moves the source TOP edge to the RIGHT")
     func rotateSwapsDimensions() throws {
         let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
         let source = root.appendingPathComponent("land.png")
         // White landscape image with a RED band along the TOP edge and the top-LEFT
         // corner marked GREEN. A correct 90-degree CLOCKWISE rotation puts the
@@ -182,6 +190,7 @@ struct AppStoreNativeActionMediaTests {
     @Test("Resizing a non-PNG/JPEG (TIFF) source writes a valid PNG with a .png extension")
     func resizeNonPNGJPEGWritesValidPNG() throws {
         let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
         let source = root.appendingPathComponent("scan.tiff")
         try writeImageFile(width: 400, height: 200, to: source, format: .tiff)
 
@@ -203,6 +212,7 @@ struct AppStoreNativeActionMediaTests {
     @Test("Thumbnailing a non-PNG/JPEG (TIFF) source writes a valid PNG with a .png extension")
     func thumbnailNonPNGJPEGWritesValidPNG() throws {
         let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
         let source = root.appendingPathComponent("scan.tiff")
         try writeImageFile(width: 1024, height: 512, to: source, format: .tiff)
 
@@ -221,6 +231,7 @@ struct AppStoreNativeActionMediaTests {
     @Test("Convert to PNG bakes EXIF orientation so the result is upright (not sideways)")
     func convertToPNGBakesOrientation() throws {
         let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
         let source = root.appendingPathComponent("portrait.jpg")
         // Stored pixels are 200x600 (landscape buffer) tagged orientation 6 (rotate
         // 90 CW to display upright) => the UPRIGHT image is 600x200. PNG ignores the
@@ -243,6 +254,7 @@ struct AppStoreNativeActionMediaTests {
     @Test("Create @2x Copy writes full-size @2x and half-size @1x")
     func retinaCopyCreatesBoth() throws {
         let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
         let source = root.appendingPathComponent("icon.png")
         try writeImageFile(width: 200, height: 200, to: source, format: .png)
 
@@ -263,13 +275,20 @@ struct AppStoreNativeActionMediaTests {
     @Test("Get Image Dimensions clipboards WxH for each image")
     func getDimensionsReturnsSize() throws {
         let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
         let source = root.appendingPathComponent("measure.png")
         try writeImageFile(width: 640, height: 480, to: source, format: .png)
 
-        let output = try AppStoreNativeActionExecutor.execute(.getImageDimensions, paths: [source.path])
+        try #require(SaneClickTestSession.current != nil)
+        let board = NSPasteboard.withUniqueName()
+        defer { board.releaseGlobally() }
+        let output = try AppStoreNativeActionExecutor.$testPasteboardName.withValue(board.name.rawValue) {
+            try AppStoreNativeActionExecutor.execute(.getImageDimensions, paths: [source.path])
+        }
 
         #expect(output.contains("measure.png: 640x480"))
-        #expect(NSPasteboard.general.string(forType: .string) == output)
+        #expect(board.name != .general)
+        #expect(board.string(forType: .string) == output)
     }
 
     // MARK: - Image test helpers

@@ -15,28 +15,28 @@ enum WelcomeGateState {
     static let hasSeenWelcomeKey = "hasSeenWelcome"
     static let hasCompletedOnboardingKey = "hasCompletedOnboarding"
 
-    static func hasSeenWelcome(defaults: UserDefaults = .standard) -> Bool {
+    static func hasSeenWelcome(defaults: UserDefaults = AppPreferences.defaults) -> Bool {
         if let explicitValue = defaults.object(forKey: hasSeenWelcomeKey) as? Bool {
             return explicitValue
         }
         return defaults.bool(forKey: hasCompletedOnboardingKey)
     }
 
-    static func initialPresentation(defaults: UserDefaults = .standard) -> Bool {
+    static func initialPresentation(defaults: UserDefaults = AppPreferences.defaults) -> Bool {
         !hasSeenWelcome(defaults: defaults)
     }
 
-    static func markSeen(defaults: UserDefaults = .standard) {
+    static func markSeen(defaults: UserDefaults = AppPreferences.defaults) {
         defaults.set(true, forKey: hasSeenWelcomeKey)
         defaults.set(true, forKey: hasCompletedOnboardingKey)
     }
 
-    static func reconcile(isPresented: Bool, defaults: UserDefaults = .standard) -> Bool {
+    static func reconcile(isPresented: Bool, defaults: UserDefaults = AppPreferences.defaults) -> Bool {
         hasSeenWelcome(defaults: defaults) ? false : isPresented
     }
 
     @discardableResult
-    static func purgeRestoredSheetState(defaults: UserDefaults = .standard) -> Int {
+    static func purgeRestoredSheetState(defaults: UserDefaults = AppPreferences.defaults) -> Int {
         let staleKeys = defaults.dictionaryRepresentation().keys.filter { key in
             key.contains("SheetPresentationModifier") &&
                 (key.contains("WelcomeView") || key.contains("WelcomeGateView"))
@@ -126,6 +126,7 @@ final class WindowActionStorage {
 @MainActor
 class SaneClickAppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_: Notification) {
+        guard SaneClickTestSession.current == nil else { return }
         NSApp.appearance = NSAppearance(named: .darkAqua)
         #if !APP_STORE && !SETAPP
             SaneClickDirectSupport.install()
@@ -268,7 +269,8 @@ struct SaneClickApp: App {
         @State private var licenseService = LicenseService(
             appName: "SaneClick",
             purchaseBackend: .appStore(productID: "com.saneclick.app.pro.actions.v4"),
-            keychain: KeychainService(service: "com.saneclick.SaneClick")
+            keychain: KeychainService(service: "com.saneclick.SaneClick"),
+            userDefaults: AppPreferences.defaults
         )
     #elseif SETAPP
         /// Setapp manages access and updates: every action is unlocked, with no trial,
@@ -279,7 +281,8 @@ struct SaneClickApp: App {
             let service = LicenseService(
                 appName: "SaneClick",
                 purchaseBackend: .setapp,
-                keychain: KeychainService(service: "com.saneclick.SaneClick-setapp")
+                keychain: KeychainService(service: "com.saneclick.SaneClick-setapp"),
+                userDefaults: AppPreferences.defaults
             )
             service.checkCachedLicense()
             return service
@@ -290,7 +293,8 @@ struct SaneClickApp: App {
             checkoutURL: LicenseService.directCheckoutURL(appSlug: "saneclick"),
             keychain: KeychainService(service: "com.saneclick.SaneClick"),
             directCopy: LicenseService.DirectCopy.saneClick,
-            proTrial: .init(storageKeyPrefix: "saneclick.pro_trial")
+            proTrial: .init(storageKeyPrefix: "saneclick.pro_trial"),
+            userDefaults: AppPreferences.defaults
         )
     #endif
     @State private var showWelcomeGate: Bool
@@ -299,11 +303,15 @@ struct SaneClickApp: App {
     // (runloop re-entrancy crashes the AttributeGraph). No graph exists yet during
     // App init. Returning users get a cheap placeholder the sheet never reads.
     private let welcomePermissionConfig: WelcomeGatePermissionConfig =
-        WelcomeGateState.initialPresentation()
+        SaneClickTestSession.current == nil && WelcomeGateState.initialPresentation()
             ? SaneClickWelcomePermission.make()
             : WelcomeGatePermissionConfig(title: "Finder Extension", bullets: [])
 
     init() {
+        if SaneClickTestSession.current != nil {
+            _showWelcomeGate = State(initialValue: false)
+            return
+        }
         if WelcomeGateState.hasSeenWelcome() {
             WelcomeGateState.purgeRestoredSheetState()
         }
@@ -330,7 +338,9 @@ struct SaneClickApp: App {
 
     var body: some Scene {
         WindowGroup(id: "main") {
-            if licenseService.hasExpiredProTrial {
+            if SaneClickTestSession.current != nil {
+                EmptyView()
+            } else if licenseService.hasExpiredProTrial {
                 LicenseGateView(
                     licenseService: licenseService,
                     appIcon: "cursorarrow.click.2",

@@ -221,30 +221,48 @@ struct ExecutionRequestTests {
 struct OnboardingStateTests {
     private let onboardingKey = "hasSeenWelcome"
 
+    @Test("Hosted tests never join the user’s preferences or Finder group")
+    func hostedTestsCannotShareFinderSettingsOrFiles() throws {
+        let session = try #require(SaneClickTestSession.current)
+        #expect(AppPreferences.defaults !== UserDefaults.standard)
+        #expect(AppPreferences.defaults === session.app)
+        #expect(SaneClickSharedDefaults.userDefaults === session.group)
+        #expect(session.group !== session.app)
+        #expect(session.directory.lastPathComponent.hasPrefix("com.saneclick.testing."))
+        #expect(FileManager.default.fileExists(atPath: session.directory.path))
+        let key = "probe-" + UUID().uuidString
+        defer { session.app.removeObject(forKey: key) }
+        session.app.set(true, forKey: key)
+        #expect(AppPreferences.defaults.bool(forKey: key))
+        #expect(session.group.object(forKey: key) == nil)
+        #expect(UserDefaults.standard.object(forKey: key) == nil)
+    }
+
     @Test("Onboarding welcome state can be toggled and reset")
     func onboardingStateManagement() {
         // Reset to known state: first launch should need onboarding.
-        UserDefaults.standard.removeObject(forKey: onboardingKey)
-        #expect(UserDefaults.standard.bool(forKey: onboardingKey) == false)
+        AppPreferences.defaults.removeObject(forKey: onboardingKey)
+        #expect(AppPreferences.defaults.bool(forKey: onboardingKey) == false)
 
         // Mark welcome as seen.
-        UserDefaults.standard.set(true, forKey: onboardingKey)
-        #expect(UserDefaults.standard.bool(forKey: onboardingKey) == true)
+        AppPreferences.defaults.set(true, forKey: onboardingKey)
+        #expect(AppPreferences.defaults.bool(forKey: onboardingKey) == true)
 
         // Reset again to first-launch state.
-        UserDefaults.standard.removeObject(forKey: onboardingKey)
-        #expect(UserDefaults.standard.bool(forKey: onboardingKey) == false)
+        AppPreferences.defaults.removeObject(forKey: onboardingKey)
+        #expect(AppPreferences.defaults.bool(forKey: onboardingKey) == false)
     }
 }
 
 struct WelcomeGateStateTests {
     @Test("Returning users do not re-open the welcome gate")
     func returningUsersDoNotReopenWelcomeGate() {
-        guard let defaults = UserDefaults(suiteName: #function) else {
+        let suite = "com.saneclick.testing." + UUID().uuidString + ".case"
+        guard let defaults = UserDefaults(suiteName: suite) else {
             Issue.record("Failed to create isolated defaults suite")
             return
         }
-        defaults.removePersistentDomain(forName: #function)
+        defer { defaults.removePersistentDomain(forName: suite) }
         defaults.set(true, forKey: WelcomeGateState.hasSeenWelcomeKey)
 
         #expect(WelcomeGateState.initialPresentation(defaults: defaults) == false)
@@ -253,11 +271,12 @@ struct WelcomeGateStateTests {
 
     @Test("Legacy completed onboarding key suppresses the welcome gate")
     func legacyCompletedOnboardingSuppressesWelcomeGate() {
-        guard let defaults = UserDefaults(suiteName: #function) else {
+        let suite = "com.saneclick.testing." + UUID().uuidString + ".case"
+        guard let defaults = UserDefaults(suiteName: suite) else {
             Issue.record("Failed to create isolated defaults suite")
             return
         }
-        defaults.removePersistentDomain(forName: #function)
+        defer { defaults.removePersistentDomain(forName: suite) }
         defaults.set(true, forKey: WelcomeGateState.hasCompletedOnboardingKey)
 
         #expect(WelcomeGateState.hasSeenWelcome(defaults: defaults) == true)
@@ -266,11 +285,12 @@ struct WelcomeGateStateTests {
 
     @Test("Dismissing the welcome gate marks onboarding complete")
     func dismissingWelcomeGateMarksOnboardingComplete() {
-        guard let defaults = UserDefaults(suiteName: #function) else {
+        let suite = "com.saneclick.testing." + UUID().uuidString + ".case"
+        guard let defaults = UserDefaults(suiteName: suite) else {
             Issue.record("Failed to create isolated defaults suite")
             return
         }
-        defaults.removePersistentDomain(forName: #function)
+        defer { defaults.removePersistentDomain(forName: suite) }
 
         #expect(WelcomeGateState.initialPresentation(defaults: defaults) == true)
 
@@ -283,11 +303,12 @@ struct WelcomeGateStateTests {
 
     @Test("Completed onboarding purges restored welcome sheet keys")
     func completedOnboardingPurgesRestoredWelcomeSheetKeys() {
-        guard let defaults = UserDefaults(suiteName: #function) else {
+        let suite = "com.saneclick.testing." + UUID().uuidString + ".case"
+        guard let defaults = UserDefaults(suiteName: suite) else {
             Issue.record("Failed to create isolated defaults suite")
             return
         }
-        defaults.removePersistentDomain(forName: #function)
+        defer { defaults.removePersistentDomain(forName: suite) }
         defaults.set(true, forKey: WelcomeGateState.hasSeenWelcomeKey)
         defaults.set("frame", forKey: "NSWindow Frame SwiftUI.ModifiedContent<SaneUI.WelcomeGateView>.SheetPresentationModifier")
         defaults.set("split", forKey: "NSSplitView Subview Frames SwiftUI.ModifiedContent<SaneClick.WelcomeView>.SheetPresentationModifier")
@@ -396,11 +417,12 @@ struct ActionCatalogTests {
 struct SaneClickSharedDefaultsTests {
     @Test("Open main window footer item defaults to enabled")
     func openMainWindowFooterItemDefaultsToEnabled() {
-        guard let defaults = UserDefaults(suiteName: #function) else {
+        let suite = "com.saneclick.testing." + UUID().uuidString + ".case"
+        guard let defaults = UserDefaults(suiteName: suite) else {
             Issue.record("Failed to create isolated defaults suite")
             return
         }
-        defaults.removePersistentDomain(forName: #function)
+        defer { defaults.removePersistentDomain(forName: suite) }
 
         SaneClickSharedDefaults.registerDefaults(in: defaults)
 
@@ -409,11 +431,12 @@ struct SaneClickSharedDefaultsTests {
 
     @Test("Open main window footer item respects saved value")
     func openMainWindowFooterItemRespectsSavedValue() {
-        guard let defaults = UserDefaults(suiteName: #function) else {
+        let suite = "com.saneclick.testing." + UUID().uuidString + ".case"
+        guard let defaults = UserDefaults(suiteName: suite) else {
             Issue.record("Failed to create isolated defaults suite")
             return
         }
-        defaults.removePersistentDomain(forName: #function)
+        defer { defaults.removePersistentDomain(forName: suite) }
 
         defaults.set(false, forKey: SaneClickSharedDefaults.showOpenMainWindowMenuItemKey)
 
@@ -422,11 +445,12 @@ struct SaneClickSharedDefaultsTests {
 
     @Test("Group actions into folders defaults to enabled")
     func foldersInRightClickMenuDefaultsToEnabled() {
-        guard let defaults = UserDefaults(suiteName: #function) else {
+        let suite = "com.saneclick.testing." + UUID().uuidString + ".case"
+        guard let defaults = UserDefaults(suiteName: suite) else {
             Issue.record("Failed to create isolated defaults suite")
             return
         }
-        defaults.removePersistentDomain(forName: #function)
+        defer { defaults.removePersistentDomain(forName: suite) }
 
         SaneClickSharedDefaults.registerDefaults(in: defaults)
 
@@ -435,11 +459,12 @@ struct SaneClickSharedDefaultsTests {
 
     @Test("Group actions into folders respects saved value")
     func foldersInRightClickMenuRespectsSavedValue() {
-        guard let defaults = UserDefaults(suiteName: #function) else {
+        let suite = "com.saneclick.testing." + UUID().uuidString + ".case"
+        guard let defaults = UserDefaults(suiteName: suite) else {
             Issue.record("Failed to create isolated defaults suite")
             return
         }
-        defaults.removePersistentDomain(forName: #function)
+        defer { defaults.removePersistentDomain(forName: suite) }
 
         defaults.set(false, forKey: SaneClickSharedDefaults.foldersInRightClickMenuKey)
 
@@ -730,7 +755,7 @@ struct AppPreferencesTests {
 
     @Test("Launch repairs persisted hidden entry points")
     func launchRepairsPersistedHiddenEntryPoints() {
-        let defaults = UserDefaults.standard
+        let defaults = AppPreferences.defaults
         let originalMenu = defaults.object(forKey: AppPreferences.showMenuBarIconKey)
         let originalDock = defaults.object(forKey: AppPreferences.showDockIconKey)
         defer {
@@ -770,9 +795,9 @@ struct AppPreferencesTests {
 
     private func restore(_ value: Any?, forKey key: String) {
         if let value {
-            UserDefaults.standard.set(value, forKey: key)
+            AppPreferences.defaults.set(value, forKey: key)
         } else {
-            UserDefaults.standard.removeObject(forKey: key)
+            AppPreferences.defaults.removeObject(forKey: key)
         }
     }
 }
