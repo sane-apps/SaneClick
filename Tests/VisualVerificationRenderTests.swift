@@ -178,7 +178,7 @@ struct VisualVerificationRenderTests {
             ("result-window", longOutput, String?.none),
             ("result-window-error", "", "Get File Info could not read \"Quarterly report.pdf\". The file may have been moved or renamed.")
         ] {
-            try renderPNG(
+            try await renderPNG(
                 TestOutputView(
                     scriptName: "Get File Info", output: output, error: error,
                     completedTitle: "Action Completed", failedTitle: "Action Failed"
@@ -201,9 +201,11 @@ struct VisualVerificationRenderTests {
     }
 
     @Test("Render the expired trial gate")
-    func renderExpiredTrialGate() throws {
-        try FileManager.default.createDirectory(at: outputDirectory, withIntermediateDirectories: true)
-        let suite = "saneclick-expired-gate-\(UUID().uuidString)"
+    func renderExpiredTrialGate() async throws {
+        let session = try #require(SaneClickTestSession.current)
+        let outputDirectory = session.directory.appendingPathComponent("visual-gate", isDirectory: true)
+        try FileManager.default.createDirectory(at: outputDirectory, withIntermediateDirectories: false)
+        let suite = "com.saneclick.testing." + UUID().uuidString + ".case"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         defaults.set(Date().addingTimeInterval(-30 * 86400).timeIntervalSince1970, forKey: "saneclick.pro_trial.started_at")
@@ -217,7 +219,7 @@ struct VisualVerificationRenderTests {
         )
         #expect(licenseService.hasExpiredProTrial)
         let url = outputDirectory.appendingPathComponent("expired-gate.png")
-        try renderPNG(
+        try await renderPNG(
             LicenseGateView(
                 licenseService: licenseService,
                 appIcon: "cursorarrow.click.2",
