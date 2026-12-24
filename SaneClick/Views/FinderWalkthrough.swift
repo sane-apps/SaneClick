@@ -74,6 +74,7 @@ struct FinderWalkthrough: View {
             Divider()
             batchPreview
         }
+        .foregroundStyle(.white)
         .padding(24)
         .frame(width: 560, alignment: .leading)
         .fixedSize(horizontal: false, vertical: true)
@@ -97,9 +98,17 @@ struct FinderWalkthrough: View {
         }
     }
 
+    /// One icon column, so the three step titles start on the same line.
+    private func stepTitle(_ title: String, icon: String) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: icon).frame(width: 22)
+            Text(title)
+        }
+    }
+
     private var finderCheck: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("1. Check Finder", systemImage: status?.icon ?? "hourglass")
+            stepTitle("1. Check Finder", icon: status?.icon ?? "hourglass")
                 .font(.headline)
                 .foregroundStyle(status == .active ? Color.green : Color.saneAccent)
             if status == .active {
@@ -132,7 +141,7 @@ struct FinderWalkthrough: View {
 
     private var datedCopy: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("2. Keep a dated copy", systemImage: "doc.on.doc")
+            stepTitle("2. Keep a dated copy", icon: "doc.on.doc")
                 .font(.headline)
                 .foregroundStyle(Color.saneAccent)
             if let copyName {
@@ -141,7 +150,7 @@ struct FinderWalkthrough: View {
                 Text("You can delete the sample folder in Finder.")
             } else if sample != nil {
                 Text(SaneClickSharedDefaults.foldersInRightClickMenu()
-                    ? "Right-click Draft.txt in Finder. Choose Duplicate with Timestamp under Essentials or your custom group, then return here."
+                    ? "Right-click Draft.txt in Finder. Choose Duplicate with Timestamp under Essentials, then return here."
                     : "Right-click Draft.txt in Finder. Choose Duplicate with Timestamp, then return here.")
             } else if !duplicateEnabled {
                 Button("Enable Duplicate with Timestamp") {
@@ -187,7 +196,7 @@ struct FinderWalkthrough: View {
             Button {
                 showingBatch.toggle()
             } label: {
-                Label("3. Preview batch rename", systemImage: showingBatch ? "chevron.down" : "chevron.right")
+                stepTitle("3. Preview batch rename", icon: showingBatch ? "chevron.down" : "chevron.right")
                     .font(.headline)
                     .foregroundStyle(Color.saneAccent)
             }
@@ -199,7 +208,7 @@ struct FinderWalkthrough: View {
                     ForEach(sampleNames.indices, id: \.self) { index in
                         GridRow {
                             Text(sampleNames[index])
-                            Image(systemName: "arrow.right").foregroundStyle(.secondary)
+                            Image(systemName: "arrow.right").foregroundStyle(.white.opacity(0.9))
                             Text(String(format: "%03d.jpg", index + 1)).fontWeight(.semibold)
                         }
                     }

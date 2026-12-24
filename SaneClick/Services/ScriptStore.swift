@@ -61,6 +61,12 @@ final class ScriptStore {
 
     /// Whether there was an error loading data (shown in UI)
     private(set) var loadError: String?
+    /// The copy kept of a saved-actions file that could not be read
+    private(set) var damagedFileURL: URL?
+    /// Saving is off because a file could not be read, copied or written safely
+    private(set) var editsPaused = false
+    /// Files whose saved contents could not be decoded. Their next save must not become the backup.
+    @ObservationIgnored private var damagedFiles: Set<URL> = []
     private var hasLoaded = false
     @ObservationIgnored private var lastScripts: Data?
     @ObservationIgnored private var lastCategories: Data?
@@ -73,7 +79,7 @@ final class ScriptStore {
         return FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "M78L6FXD48.group.com.saneclick.app")
     }
 
-    private static var scriptsFileURL: URL {
+    private var scriptsFileURL: URL {
         guard let containerURL else {
             // Fallback to regular app support
             let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
@@ -84,7 +90,7 @@ final class ScriptStore {
         return containerURL.appendingPathComponent("scripts.json")
     }
 
-    private static var categoriesFileURL: URL {
+    private var categoriesFileURL: URL {
         guard let containerURL else {
             let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
             let saneClickDir = appSupport.appendingPathComponent("SaneClick", isDirectory: true)
@@ -94,7 +100,13 @@ final class ScriptStore {
         return containerURL.appendingPathComponent("categories.json")
     }
 
-    private init() {}
+    private let customContainerURL: URL?
+    private var containerURL: URL? { customContainerURL ?? Self.containerURL }
+
+    /// Tests pass their own folder, so a second store can stand in for a relaunch.
+    init(containerURL: URL? = nil) {
+        customContainerURL = containerURL
+    }
 
     func loadIfNeeded() {
         guard !hasLoaded else { return }
@@ -107,7 +119,7 @@ final class ScriptStore {
 
     func addScript(_ script: Script) {
         loadIfNeeded()
-        guard loadError == nil else { return }
+        guard !editsPaused else { return }
         #if APP_STORE
             guard let sanitized = sanitizeForAppStore(script) else { return }
             scripts.append(sanitized)
@@ -120,7 +132,7 @@ final class ScriptStore {
 
     func setLibraryScript(_ libraryScript: ScriptLibrary.LibraryScript, isEnabled: Bool) {
         loadIfNeeded()
-        guard loadError == nil else { return }
+        guard !editsPaused else { return }
         guard reconcileLibraryScript(libraryScript, isEnabled: isEnabled) else { return }
         saveScripts()
         notifyExtension()
@@ -128,7 +140,7 @@ final class ScriptStore {
 
     func setLibraryScripts(_ libraryScripts: [ScriptLibrary.LibraryScript], isEnabled: Bool) {
         loadIfNeeded()
-        guard loadError == nil else { return }
+        guard !editsPaused else { return }
         var didChange = false
         for libraryScript in libraryScripts {
             didChange = reconcileLibraryScript(libraryScript, isEnabled: isEnabled) || didChange
@@ -140,7 +152,7 @@ final class ScriptStore {
 
     func updateScript(_ script: Script) {
         loadIfNeeded()
-        guard loadError == nil else { return }
+        guard !editsPaused else { return }
         guard let index = scripts.firstIndex(where: { $0.id == script.id }) else { return }
         #if APP_STORE
             guard let sanitized = sanitizeForAppStore(script) else { return }
@@ -154,7 +166,7 @@ final class ScriptStore {
 
     func deleteScript(_ script: Script) {
         loadIfNeeded()
-        guard loadError == nil else { return }
+        guard !editsPaused else { return }
         scripts.removeAll { $0.id == script.id }
         saveScripts()
         notifyExtension()
@@ -162,7 +174,7 @@ final class ScriptStore {
 
     func moveScript(from source: IndexSet, to destination: Int) {
         loadIfNeeded()
-        guard loadError == nil else { return }
+        guard !editsPaused else { return }
         scripts.move(fromOffsets: source, toOffset: destination)
         saveScripts()
         notifyExtension()
@@ -172,14 +184,14 @@ final class ScriptStore {
 
     func addScriptCategory(_ category: ScriptCategory) {
         loadIfNeeded()
-        guard loadError == nil else { return }
+        guard !editsPaused else { return }
         categories.append(category)
         saveCategories()
     }
 
     func updateScriptCategory(_ category: ScriptCategory) {
         loadIfNeeded()
-        guard loadError == nil else { return }
+        guard !editsPaused else { return }
         guard let index = categories.firstIndex(where: { $0.id == category.id }) else { return }
         categories[index] = category
         saveCategories()
@@ -187,7 +199,7 @@ final class ScriptStore {
 
     func deleteScriptCategory(_ category: ScriptCategory) {
         loadIfNeeded()
-        guard loadError == nil else { return }
+        guard !editsPaused else { return }
         // Move scripts in this category to uncategorized
         for index in scripts.indices where scripts[index].categoryId == category.id {
             scripts[index].categoryId = nil
@@ -200,7 +212,7 @@ final class ScriptStore {
 
     func moveScriptCategory(from source: IndexSet, to destination: Int) {
         loadIfNeeded()
-        guard loadError == nil else { return }
+        guard !editsPaused else { return }
         categories.move(fromOffsets: source, toOffset: destination)
         saveCategories()
     }
@@ -210,7 +222,7 @@ final class ScriptStore {
     // Only a file we successfully decoded can become the next backup.
     // Compare bytes again on save to catch a Finder-side change or a recovery
     // copy restored while this app was running. Never remove an old backup.
-    static func persist(_ data: Data, replacing loaded: Data?, at url: URL) throws {
+    static func persist(_ data: Data, replacing loaded: Data?, at url: URL, keepingBackup: Bool = true) throws {
         let files = FileManager.default
         guard let loaded else {
             // Exclusive creation and an atomic first install. A late arrival
@@ -226,21 +238,55 @@ final class ScriptStore {
             throw CocoaError(.fileWriteFileExists)
         }
         guard data != loaded else { return }
-        let backup = url.deletingPathExtension().appendingPathExtension("backup.json")
-        do {
-            let attributes = try files.attributesOfItem(atPath: backup.path)
-            guard attributes[.type] as? FileAttributeType == .typeRegular else {
-                throw CocoaError(.fileWriteFileExists)
+        if keepingBackup {
+            let backup = url.deletingPathExtension().appendingPathExtension("backup.json")
+            do {
+                let attributes = try files.attributesOfItem(atPath: backup.path)
+                guard attributes[.type] as? FileAttributeType == .typeRegular else {
+                    throw CocoaError(.fileWriteFileExists)
+                }
+            } catch let error as CocoaError where error.code == .fileReadNoSuchFile || error.code == .fileNoSuchFile {
+                // No previous backup on the first edit.
             }
-        } catch let error as CocoaError where error.code == .fileReadNoSuchFile || error.code == .fileNoSuchFile {
-            // No previous backup on the first edit.
+            try loaded.write(to: backup, options: .atomic)
         }
-        try loaded.write(to: backup, options: .atomic)
         try data.write(to: url, options: .atomic)
+    }
+
+    private func keepDamagedFile(_ data: Data, at url: URL, message: String) {
+        let base = url.deletingPathExtension()
+        var copy = base.appendingPathExtension("corrupted.json")
+        var number = 2
+        while FileManager.default.fileExists(atPath: copy.path), (try? Data(contentsOf: copy)) != data {
+            copy = base.appendingPathExtension("corrupted-\(number).json")
+            number += 1
+        }
+        do {
+            if !FileManager.default.fileExists(atPath: copy.path) {
+                try data.write(to: copy, options: .withoutOverwriting)
+            }
+            damagedFiles.insert(url)
+            damagedFileURL = copy
+            loadError = message
+        } catch {
+            storeLogger.error("Failed to copy a damaged file: \(error.localizedDescription)")
+            loadError = "SaneClick couldn’t read \(url.lastPathComponent) or keep a copy of it. The original and any backup are unchanged."
+            editsPaused = true
+        }
+    }
+
+    private func save(_ data: Data, replacing loaded: Data?, at url: URL) throws {
+        try Self.persist(data, replacing: loaded, at: url, keepingBackup: !damagedFiles.contains(url))
+        // The customer has started again, so the warning no longer applies.
+        if data != loaded, damagedFiles.remove(url) != nil, damagedFiles.isEmpty {
+            loadError = nil
+            damagedFileURL = nil
+        }
     }
 
     private func pauseEdits(_ reason: String) {
         loadError = reason
+        editsPaused = true
         // Restore both in-memory lists to the snapshots still on disk.
         if let lastScripts, let saved = try? JSONDecoder().decode([Script].self, from: lastScripts) {
             #if APP_STORE
@@ -254,10 +300,10 @@ final class ScriptStore {
         categories = lastCategories.flatMap { try? JSONDecoder().decode([ScriptCategory].self, from: $0) } ?? []
     }
 
-    var libraryDirectory: URL { Self.scriptsFileURL.deletingLastPathComponent() }
+    var libraryDirectory: URL { scriptsFileURL.deletingLastPathComponent() }
 
     private func loadScripts() {
-        let fileURL = Self.scriptsFileURL
+        let fileURL = scriptsFileURL
 
         // First launch - no file exists
         guard FileManager.default.fileExists(atPath: fileURL.path) else {
@@ -273,7 +319,8 @@ final class ScriptStore {
             data = try Data(contentsOf: fileURL)
         } catch {
             storeLogger.error("Failed to read scripts file: \(error.localizedDescription)")
-            loadError = "Could not read scripts file: \(error.localizedDescription)"
+            loadError = "SaneClick could not open its saved actions, so the list is empty. Nothing was deleted. Quit and open SaneClick to try again."
+            editsPaused = true
             scripts = [] // Don't overwrite with defaults - preserve broken file for recovery
             return
         }
@@ -285,7 +332,7 @@ final class ScriptStore {
                 scripts = sanitizeForAppStore(scripts)
             #endif
             lastScripts = data
-            guard loadError == nil else { return }
+            guard !editsPaused else { return }
             let loadedCount = scripts.count
             storeLogger.info("Loaded \(loadedCount) scripts")
             applyLibraryDefaultsIfNeeded()
@@ -296,9 +343,13 @@ final class ScriptStore {
             }
         } catch {
             storeLogger.error("Failed to decode scripts: \(error.localizedDescription)")
-            // Keep the original in place and never rotate it over a good backup.
-            loadError = "SaneClick couldn’t read scripts.json. The original and any backup are unchanged."
+            // Keep a copy, then let the customer start again. The damaged bytes never replace a good backup.
             scripts = []
+            lastScripts = data
+            keepDamagedFile(
+                data, at: fileURL,
+                message: "Your saved actions are damaged, so the list is empty. SaneClick kept a copy of the damaged file. You can turn built-in actions on again or import a backup."
+            )
         }
     }
 
@@ -383,20 +434,22 @@ final class ScriptStore {
             minSelection: libraryScript.minSelection,
             maxSelection: libraryScript.maxSelection,
             categoryId: categoryId,
+            outputMode: libraryScript.outputMode,
+            confirmBeforeRun: libraryScript.confirmBeforeRun,
             libraryCategory: libraryScript.category.rawValue
         )
     }
 
     private func saveScripts() {
-        guard loadError == nil else { return }
-        let fileURL = Self.scriptsFileURL
+        guard !editsPaused else { return }
+        let fileURL = scriptsFileURL
         #if APP_STORE
             scripts = sanitizeForAppStore(scripts)
         #endif
 
         do {
             let data = try JSONEncoder().encode(scripts)
-            try Self.persist(data, replacing: lastScripts, at: fileURL)
+            try save(data, replacing: lastScripts, at: fileURL)
             lastScripts = data
         } catch {
             storeLogger.error("Failed to save scripts: \(error.localizedDescription)")
@@ -489,31 +542,43 @@ final class ScriptStore {
     }
 
     private func loadCategories() {
-        let fileURL = Self.categoriesFileURL
+        let fileURL = categoriesFileURL
 
         guard FileManager.default.fileExists(atPath: fileURL.path) else {
             categories = []
             return
         }
 
+        var saved: Data?
         do {
             let data = try Data(contentsOf: fileURL)
+            saved = data
             categories = try JSONDecoder().decode([ScriptCategory].self, from: data)
             lastCategories = data
             let loadedCount = categories.count
             storeLogger.info("Loaded \(loadedCount) categories")
         } catch {
             storeLogger.error("Failed to load categories: \(error.localizedDescription)")
-            loadError = "SaneClick couldn’t read categories.json. The original and any backup are unchanged."
             categories = []
+            guard let saved else {
+                loadError = "SaneClick couldn’t open categories.json. Nothing was deleted. Quit and open SaneClick to try again."
+                editsPaused = true
+                return
+            }
+            lastCategories = saved
+            keepDamagedFile(
+                saved, at: fileURL,
+                message: "Your saved categories are damaged. SaneClick kept a copy of the damaged file. Your actions are still here."
+            )
         }
     }
 
     private func saveCategories() {
-        guard loadError == nil else { return }
+        guard !editsPaused else { return }
+        let fileURL = categoriesFileURL
         do {
             let data = try JSONEncoder().encode(categories)
-            try Self.persist(data, replacing: lastCategories, at: Self.categoriesFileURL)
+            try save(data, replacing: lastCategories, at: fileURL)
             lastCategories = data
         } catch {
             storeLogger.error("Failed to save categories: \(error.localizedDescription)")
@@ -536,7 +601,7 @@ final class ScriptStore {
 
     func importScripts(from url: URL, mode: ScriptImportMode) throws -> ScriptImportSummary {
         loadIfNeeded()
-        guard loadError == nil else { throw CocoaError(.fileReadCorruptFile) }
+        guard !editsPaused else { throw CocoaError(.fileReadCorruptFile) }
         let data = try Data(contentsOf: url)
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
@@ -582,7 +647,7 @@ final class ScriptStore {
 
             if categoriesAdded > 0 {
                 saveCategories()
-                guard loadError == nil else { throw CocoaError(.fileWriteUnknown) }
+                guard !editsPaused else { throw CocoaError(.fileWriteUnknown) }
             }
         }
 
@@ -635,7 +700,10 @@ final class ScriptStore {
                         extensionMatchMode: incoming.extensionMatchMode,
                         minSelection: incoming.minSelection,
                         maxSelection: incoming.maxSelection,
-                        categoryId: incoming.categoryId
+                        categoryId: incoming.categoryId,
+                        outputMode: incoming.outputMode,
+                        confirmBeforeRun: incoming.confirmBeforeRun,
+                        libraryCategory: incoming.libraryCategory
                     )
                     scripts[index] = replacement
                     indexByName[replacement.name.lowercased()] = index
@@ -654,8 +722,11 @@ final class ScriptStore {
         }
 
         if added > 0 || updated > 0 {
+            // An older export holds older copies of built-in actions. Bring them up to date
+            // now, not at the next launch, so risky ones ask before they run.
+            normalizeLibraryScriptDuplicates()
             saveScripts()
-            guard loadError == nil else { throw CocoaError(.fileWriteUnknown) }
+            guard !editsPaused else { throw CocoaError(.fileWriteUnknown) }
             notifyExtension()
         }
 
@@ -668,7 +739,7 @@ final class ScriptStore {
     }
 
     private func notifyExtension() {
-        guard SaneClickTestSession.current == nil, loadError == nil else { return }
+        guard SaneClickTestSession.current == nil, !editsPaused else { return }
         // Notify the Finder Sync Extension that scripts have changed
         DistributedNotificationCenter.default().postNotificationName(
             NSNotification.Name("com.saneclick.scriptsChanged"),
@@ -679,48 +750,18 @@ final class ScriptStore {
     }
 
     private func createDefaultScripts() -> [Script] {
-        [
-            Script(
-                name: "Open in Terminal",
-                type: .bash,
-                content: "open -a Terminal \"$@\"",
-                icon: "terminal",
-                appliesTo: .foldersOnly
-            ),
-            Script(
-                name: "Copy Path",
-                type: .bash,
-                content: "echo -n \"$@\" | pbcopy",
-                icon: "doc.on.clipboard",
-                appliesTo: .allItems
-            )
-        ]
+        ["Open in Terminal", "Copy Path"].compactMap { ScriptLibrary.libraryScript(named: $0)?.toScript() }
     }
 
     #if APP_STORE
         private func sanitizeForAppStore(_ script: Script) -> Script? {
-            guard AppStoreNativeAction(script: script) != nil,
-                  let libraryScript = ScriptLibrary.libraryScript(named: script.name),
-                  script.type == libraryScript.type,
-                  script.content == libraryScript.content
+            guard let libraryScript = ActionCatalog.libraryScript(for: script),
+                  AppStoreNativeAction(rawValue: libraryScript.name) != nil
             else {
                 return nil
             }
 
-            return Script(
-                id: script.id,
-                name: libraryScript.name,
-                type: libraryScript.type,
-                content: libraryScript.content,
-                isEnabled: script.isEnabled,
-                icon: libraryScript.icon,
-                appliesTo: libraryScript.appliesTo,
-                fileExtensions: libraryScript.fileExtensions,
-                extensionMatchMode: libraryScript.extensionMatchMode,
-                minSelection: libraryScript.minSelection,
-                maxSelection: libraryScript.maxSelection,
-                categoryId: nil
-            )
+            return canonicalScript(from: libraryScript, id: script.id, isEnabled: script.isEnabled)
         }
 
         private func sanitizeForAppStore(_ scripts: [Script]) -> [Script] {

@@ -23,22 +23,6 @@ struct ScriptExecutionResult {
     }
 }
 
-/// Execution request passed via file from extension to host app
-/// (DistributedNotificationCenter strips userInfo between processes)
-struct ExecutionRequest: Codable {
-    let scriptId: UUID
-    let paths: [String]
-    let timestamp: Date
-    let requestId: UUID // Unique ID to prevent duplicate processing
-
-    init(scriptId: UUID, paths: [String], timestamp: Date = Date(), requestId: UUID = UUID()) {
-        self.scriptId = scriptId
-        self.paths = paths
-        self.timestamp = timestamp
-        self.requestId = requestId
-    }
-}
-
 protocol ExecutionRequestFileManaging {
     func fileExists(atPath path: String) -> Bool
     func moveItem(at sourceURL: URL, to destinationURL: URL) throws
@@ -56,9 +40,12 @@ enum PendingExecutionFileConsumer {
     static func consume(
         from pendingURL: URL,
         fileManager: ExecutionRequestFileManaging = FileManager.default,
-        claimID: UUID = UUID()
+        claimID: UUID = UUID(),
+        isOurs: (Data) -> Bool = { _ in true }
     ) throws -> Data? {
         guard fileManager.fileExists(atPath: pendingURL.path) else { return nil }
+        // Another copy of the app (direct or Setapp) claims its own requests.
+        guard try isOurs(fileManager.readData(at: pendingURL)) else { return nil }
 
         // Rename within the App Group directory to atomically claim this request.
         // The Finder extension can safely write the next atomic request without
@@ -144,9 +131,6 @@ final class ScriptExecutor: @unchecked Sendable {
     private var processedRequestIds = Set<UUID>()
     private let processedIdsLock = NSLock()
 
-    /// Maximum age for processed request IDs (10 seconds)
-    private let maxProcessedIdAge: TimeInterval = 10
-
     private init() {
         guard SaneClickTestSession.current == nil else { return }
         NSLog("[ScriptExecutor] Initializing with file-based IPC")
@@ -156,7 +140,9 @@ final class ScriptExecutor: @unchecked Sendable {
         DistributedNotificationCenter.default().addObserver(
             forName: NSNotification.Name("com.saneclick.executeScript"),
             object: nil,
-            queue: .main
+            // Not the main queue: it stays blocked while a "Run…?" question is open, and the
+            // next request would wait there until it was too old to run.
+            queue: nil
         ) { [weak self] _ in
             NSLog("[ScriptExecutor] Received executeScript signal, checking for pending request file...")
             self?.processPendingExecution()
@@ -207,7 +193,9 @@ final class ScriptExecutor: @unchecked Sendable {
         defer { flock(lockFd, LOCK_UN) }
 
         do {
-            guard let data = try PendingExecutionFileConsumer.consume(from: pendingURL) else {
+            guard let data = try PendingExecutionFileConsumer.consume(from: pendingURL, isOurs: {
+                ExecutionRequest.data($0, isMeantFor: Bundle.main.bundleIdentifier)
+            }) else {
                 return
             }
             NSLog("[ScriptExecutor] Claimed pending execution request")
@@ -240,8 +228,7 @@ final class ScriptExecutor: @unchecked Sendable {
                 return
             }
 
-            // Ignore stale requests (older than 10 seconds)
-            if Date().timeIntervalSince(request.timestamp) > maxProcessedIdAge {
+            if request.isStale(arrivingAt: Date()) {
                 NSLog("[ScriptExecutor] Ignoring stale request from \(request.timestamp)")
                 return
             }
@@ -265,9 +252,7 @@ final class ScriptExecutor: @unchecked Sendable {
                             }
                             let failure = ScriptExecutionResult.failure(scriptName: script.name, error: "This action requires a SaneClick purchase. Open Settings > License to buy or restore it.")
                             Self.lastResult = failure
-                            #if APP_STORE
-                                ResultWindowPresenter.shared.present(failure)
-                            #endif
+                            ResultWindowPresenter.shared.present(failure)
                             NotificationCenter.default.post(name: Self.executionCompletedNotification, object: nil)
                         }
                         return
@@ -338,7 +323,7 @@ final class ScriptExecutor: @unchecked Sendable {
         return service
     }
 
-    /// Remove processed request IDs older than maxProcessedIdAge
+    /// Keep the set of processed request IDs small
     private func cleanupOldProcessedIds() {
         // Simple cleanup: if we have too many IDs, clear them all
         // (A more sophisticated approach would track timestamps per ID)
@@ -402,23 +387,27 @@ final class ScriptExecutor: @unchecked Sendable {
     /// Any explicitly chosen mode overrides that suppression and surfaces the
     /// result the way the user asked.
     static func outputSink(for script: Script, result: ScriptExecutionResult) -> OutputSink {
-        #if APP_STORE
+        if !result.success {
+            let error = result.error ?? "The action could not be completed."
+            // The customer pressed Cancel in a chooser or dialog: nothing went wrong.
+            if error.contains("(-128)") { return .none }
             // Finder may be the only visible app, and notification delivery is optional.
-            if !result.success { return .window(result.error ?? "The action could not be completed.") }
-        #endif
+            return .window(error)
+        }
         return switch script.outputMode {
         case .standard:
-            // Keep today's behavior: scripts that raise their own notification
-            // (display notification / osascript -e) stay silent so we don't
-            // double up. Any explicit mode below overrides this suppression.
-            scriptSelfNotifies(script) ? .none : .standardNotification
+            if result.output == AppStoreNativeActionExecutor.noTextFound {
+                .window(result.output)
+            } else {
+                // Scripts that raise their own notification (display notification /
+                // osascript -e) stay silent so we don't double up. Any explicit mode
+                // below overrides this suppression.
+                scriptSelfNotifies(script) ? .none : .standardNotification
+            }
         case .copyResult:
-            // On failure, don't wipe the clipboard with "" and claim success;
-            // surface the real error via the standard notification path.
-            result.success ? .clipboard(result.output) : .standardNotification
+            .clipboard(result.output)
         case .notifyResult:
-            // On failure, surface the real error instead of "Finished (no output)".
-            result.success ? .notification(result.output) : .standardNotification
+            .notification(result.output)
         case .showResult:
             .window(result.output)
         }
@@ -555,17 +544,18 @@ final class ScriptExecutor: @unchecked Sendable {
     }
 
     /// Pure helper: does this script raise its own notification (so SaneClick's
-    /// standard completion notification would be redundant)? On the App Store
-    /// build, native actions run through the executor and never call
-    /// `osascript`, so they are never treated as self-notifying even though their
-    /// library content references it. Used by both `outputSink(.standard)` and
+    /// standard completion notification would be redundant)? Actions that run
+    /// natively never call `osascript`, so they are never treated as self-notifying
+    /// even though their library content references it. Used by both `outputSink(.standard)` and
     /// `shouldNotify`.
     static func scriptSelfNotifies(_ script: Script) -> Bool {
-        #if APP_STORE
-            if AppStoreNativeAction(script: script) != nil {
+        if let nativeAction = AppStoreNativeAction(script: script) {
+            #if APP_STORE
                 return false
-            }
-        #endif
+            #else
+                if nativeAction.requiresNativeRuntime { return false }
+            #endif
+        }
 
         let lowerContent = script.content.lowercased()
         return lowerContent.contains("display notification") || lowerContent.contains("osascript -e")
@@ -625,6 +615,20 @@ final class ScriptExecutor: @unchecked Sendable {
             }
         }
 
+        /// Apps opened from Finder do not see Homebrew's and other tools' usual folders.
+        /// They go last, so the Mac's own tools still win.
+        static func childEnvironment(
+            from environment: [String: String] = ProcessInfo.processInfo.environment
+        ) -> [String: String] {
+            var result = environment
+            var folders = (environment["PATH"] ?? "/usr/bin:/bin:/usr/sbin:/sbin").split(separator: ":").map(String.init)
+            for folder in ["/opt/homebrew/bin", "/usr/local/bin"] where !folders.contains(folder) {
+                folders.append(folder)
+            }
+            result["PATH"] = folders.joined(separator: ":")
+            return result
+        }
+
         static func runProcess(
             executableURL: URL,
             arguments: [String],
@@ -633,6 +637,7 @@ final class ScriptExecutor: @unchecked Sendable {
             let process = Process()
             process.executableURL = executableURL
             process.arguments = arguments
+            process.environment = childEnvironment()
 
             let outputCollector = ProcessPipeCollector()
             let errorCollector = ProcessPipeCollector()

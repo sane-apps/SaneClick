@@ -40,6 +40,7 @@ struct ScriptLibraryView: View {
                     if categories.isEmpty {
                         Text("No matching actions")
                             .font(.body)
+                            .foregroundStyle(.white)
                     }
                     ForEach(categories, id: \.self) { category in
                         categorySection(category)
@@ -65,8 +66,9 @@ struct ScriptLibraryView: View {
         HStack {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Script Library")
-                    .font(.title2)
+                    .font(.title)
                     .fontWeight(.bold)
+                    .foregroundStyle(.white)
 
                 let totalEnabled = enabledCount(for: nil)
                 let totalAvailable = actionableAllScripts.count
@@ -80,7 +82,7 @@ struct ScriptLibraryView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-                .font(.subheadline)
+                .font(.system(size: 13))
             }
 
             Spacer()
@@ -91,7 +93,8 @@ struct ScriptLibraryView: View {
             .buttonStyle(.borderedProminent)
             .tint(.saneAccentDeep)
         }
-        .padding()
+        .padding(.horizontal, 24)
+        .padding(.vertical, 16)
     }
 
     // MARK: - Search Bar
@@ -103,7 +106,7 @@ struct ScriptLibraryView: View {
             TextField("Search scripts...", text: $searchText)
                 .textFieldStyle(.plain)
         }
-        .padding(.horizontal)
+        .padding(.horizontal, 24)
         .padding(.vertical, 10)
         .background(Color.saneCarbon)
     }
@@ -133,11 +136,13 @@ struct ScriptLibraryView: View {
                         Image(systemName: "chevron.right")
                             .font(.system(size: 12, weight: .semibold))
                             .rotationEffect(.degrees(showAllSection ? 90 : 0))
+                            .frame(width: 12)
                             .foregroundStyle(Color.white.opacity(0.9))
 
                         Image(systemName: "square.grid.2x2.fill")
                             .font(.title2)
                             .foregroundStyle(Color.saneAccent)
+                            .frame(width: 28)
 
                         VStack(alignment: .leading, spacing: 2) {
                             Text("All Scripts")
@@ -203,9 +208,9 @@ struct ScriptLibraryView: View {
                 }
             } else if showAllSection, allScripts.isEmpty, !searchText.isEmpty {
                 Text("No matching scripts")
-                    .font(.subheadline)
+                    .font(.system(size: 13))
                     .foregroundStyle(Color.white.opacity(0.9))
-                    .padding(.leading, 44)
+                    .padding(.leading, 64)
             }
         }
         .padding(16)
@@ -257,12 +262,14 @@ struct ScriptLibraryView: View {
                         Image(systemName: "chevron.right")
                             .font(.system(size: 12, weight: .semibold))
                             .rotationEffect(.degrees(isExpanded ? 90 : 0))
+                            .frame(width: 12)
                             .opacity(searchText.isEmpty ? 1 : 0)
                             .foregroundStyle(Color.white.opacity(0.9))
 
                         Image(systemName: category.icon)
                             .font(.title2)
                             .foregroundStyle(categoryColor)
+                            .frame(width: 28)
 
                         VStack(alignment: .leading, spacing: 2) {
                             Text(category.rawValue)
@@ -271,7 +278,7 @@ struct ScriptLibraryView: View {
 
                             if isLocked {
                                 Text("\(totalInCategory) scripts included with SaneClick")
-                                    .font(.subheadline)
+                                    .font(.system(size: 13))
                                     .foregroundStyle(Color.white.opacity(0.9))
                             } else {
                                 HStack(spacing: 4) {
@@ -285,7 +292,7 @@ struct ScriptLibraryView: View {
                         }
                     }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(SteadyHeaderButtonStyle())
                 .disabled(!searchText.isEmpty)
 
                 Spacer()
@@ -373,9 +380,9 @@ struct ScriptLibraryView: View {
                 }
             } else if isExpanded, libraryScripts.isEmpty, !searchText.isEmpty {
                 Text("No matching scripts")
-                    .font(.subheadline)
+                    .font(.system(size: 13))
                     .foregroundStyle(Color.white.opacity(0.9))
-                    .padding(.leading, 44)
+                    .padding(.leading, 64)
             }
         }
         .padding(16)
@@ -498,4 +505,13 @@ private func scriptLibraryPreviewLicenseService() -> LicenseService {
             directCopy: LicenseService.DirectCopy.saneClick
         )
     #endif
+}
+
+/// Keeps a category header at full strength while search turns its expand button off.
+private struct SteadyHeaderButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.75 : 1)
+    }
 }

@@ -362,19 +362,19 @@ struct ScriptExecutorTests {
     }
 
     @Test("Failed copy/notify actions surface the error instead of wiping the clipboard or faking success")
-    func failedCopyAndNotifyFallBackToStandardNotification() {
+    func failedActionsShowTheError() {
         // A failed result must not produce `.clipboard("")` (which would wipe the
         // user's clipboard and post a false "Result copied" success) or
         // `.notification("")` (which would show "Finished (no output)" and hide
-        // the real error). Both should fall back to the standard notification
-        // path, which surfaces the actual error.
+        // the real error). Every mode shows the actual error in a window, because
+        // notifications may be turned off.
         let failure = ScriptExecutionResult.failure(scriptName: "X", error: "boom")
 
         let copy = Script(name: "X", type: .bash, content: "exit 1", outputMode: .copyResult)
-        #expect(ScriptExecutor.outputSink(for: copy, result: failure) == .standardNotification)
+        #expect(ScriptExecutor.outputSink(for: copy, result: failure) == .window("boom"))
 
         let notify = Script(name: "X", type: .bash, content: "exit 1", outputMode: .notifyResult)
-        #expect(ScriptExecutor.outputSink(for: notify, result: failure) == .standardNotification)
+        #expect(ScriptExecutor.outputSink(for: notify, result: failure) == .window("boom"))
     }
 
     @Test("Notification output is trimmed to the limit")
@@ -404,7 +404,10 @@ struct ScriptExecutorTests {
             "Replace Spaces with Underscores",
             "Create Folder from Selection",
             "Delete .DS_Store Files",
-            "Secure Delete",
+            "Delete Immediately",
+            "Remove Empty Folders",
+            "Git Init",
+            "Create .gitignore",
             "Force Close Apps Using File"
         ]
         for name in destructive {
@@ -493,10 +496,11 @@ struct ScriptExecutorTests {
         #expect(!appSource.contains("accessGroup:"))
     }
 
-    @Test("Built-in actions never pre-set a non-standard output mode")
+    @Test("Only Get Image Dimensions opens its result by itself")
     func builtInsKeepStandardOutputMode() {
         for script in ScriptLibrary.allScripts {
-            #expect(script.outputMode == .standard, "\(script.name) should keep .standard output mode")
+            let expected: ScriptOutputMode = script.name == "Get Image Dimensions" ? .showResult : .standard
+            #expect(script.outputMode == expected, "\(script.name) should use \(expected)")
         }
     }
 

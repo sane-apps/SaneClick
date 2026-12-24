@@ -22,10 +22,10 @@ struct ScriptEditorView: View {
     @State private var outputMode: ScriptOutputMode
     @State private var confirmBeforeRun: Bool
     @State private var showingIconPicker = false
-    @State private var showingTestOutput = false
-    @State private var testOutput: String = ""
-    @State private var testError: String?
+    @State private var testResult: TestResult?
     @State private var isRunningTest = false
+    @State private var editorID = UUID()
+    @State private var openedDraft: [AnyHashable]?
 
     @Environment(ScriptStore.self) private var scriptStore
 
@@ -58,19 +58,28 @@ struct ScriptEditorView: View {
             scriptSection
             previewSection
         }
+        .foregroundStyle(.white)
         .formStyle(.grouped)
         .frame(minWidth: 400, minHeight: 400)
         .toolbar {
             toolbarContent
         }
+        .onChange(of: draft, initial: true) { _, current in
+            let opened = openedDraft ?? current
+            openedDraft = opened
+            UnsavedActionEdits.shared.update(editorID, hasChanges: current != opened)
+        }
+        .onDisappear {
+            UnsavedActionEdits.shared.update(editorID, hasChanges: false)
+        }
         .sheet(isPresented: $showingIconPicker) {
             IconPickerView(selectedIcon: $icon)
         }
-        .sheet(isPresented: $showingTestOutput) {
+        .sheet(item: $testResult) { result in
             TestOutputView(
                 scriptName: name.isEmpty ? "Untitled Script" : name,
-                output: testOutput,
-                error: testError
+                output: result.output,
+                error: result.error
             )
         }
     }
@@ -79,19 +88,23 @@ struct ScriptEditorView: View {
 
     private var generalSection: some View {
         Section("Basic Info") {
-            HStack {
-                TextField("Name", text: $name, prompt: Text("Action name"))
-                    .textFieldStyle(.roundedBorder)
-                    .accessibilityIdentifier("scriptNameField")
+            LabeledContent("Name") {
+                HStack(alignment: .center) {
+                    TextField("Name", text: $name, prompt: Text("Action name"))
+                        .labelsHidden()
+                        .textFieldStyle(.roundedBorder)
+                        .frame(maxWidth: .infinity)
+                        .accessibilityIdentifier("scriptNameField")
 
-                Button {
-                    showingIconPicker = true
-                } label: {
-                    Image(systemName: icon)
-                        .frame(width: 30, height: 30)
+                    Button {
+                        showingIconPicker = true
+                    } label: {
+                        Image(systemName: icon)
+                            .frame(width: 24, height: 17)
+                    }
+                    .buttonStyle(.bordered)
+                    .accessibilityIdentifier("iconPickerButton")
                 }
-                .buttonStyle(.bordered)
-                .accessibilityIdentifier("iconPickerButton")
             }
 
             Picker("Type", selection: $type) {
@@ -303,12 +316,22 @@ struct ScriptEditorView: View {
             Button("Save") {
                 save()
             }
+            .buttonStyle(.borderedProminent)
+            .tint(.saneAccentDeep)
             .disabled(name.isEmpty || content.isEmpty)
             .accessibilityIdentifier("saveButton")
         }
     }
 
     // MARK: - Actions
+
+    /// Everything the customer can change, to tell whether Quit would lose work.
+    private var draft: [AnyHashable] {
+        [
+            name, type, content, isEnabled, icon, appliesTo, fileExtensionsText, extensionMatchMode,
+            minSelection, limitSelection ? maxSelection : 0, limitSelection, categoryId, outputMode, confirmBeforeRun
+        ]
+    }
 
     private func save() {
         // Parse file extensions from comma-separated string
@@ -334,6 +357,7 @@ struct ScriptEditorView: View {
             confirmBeforeRun: confirmBeforeRun
         )
         onSave(script)
+        UnsavedActionEdits.shared.update(editorID, hasChanges: false)
 
         dismiss()
     }
@@ -350,8 +374,6 @@ struct ScriptEditorView: View {
         guard panel.runModal() == .OK, !panel.urls.isEmpty else { return }
 
         isRunningTest = true
-        testOutput = ""
-        testError = nil
 
         let paths = panel.urls.map(\.path)
 
@@ -359,17 +381,13 @@ struct ScriptEditorView: View {
             do {
                 let result = try await runTestScript(paths: paths)
                 await MainActor.run {
-                    testOutput = result
-                    testError = nil
                     isRunningTest = false
-                    showingTestOutput = true
+                    testResult = TestResult(output: result, error: nil)
                 }
             } catch {
                 await MainActor.run {
-                    testOutput = ""
-                    testError = error.localizedDescription
                     isRunningTest = false
-                    showingTestOutput = true
+                    testResult = TestResult(output: "", error: error.localizedDescription)
                 }
             }
         }
@@ -443,6 +461,7 @@ struct IconPickerView: View {
         VStack(spacing: 16) {
             Text("Choose Icon")
                 .font(.headline)
+                .foregroundStyle(.white)
 
             LazyVGrid(columns: Array(repeating: GridItem(.fixed(44)), count: 6), spacing: 12) {
                 ForEach(icons, id: \.self) { icon in
@@ -472,6 +491,13 @@ struct IconPickerView: View {
 
 // MARK: - Test Output View
 
+/// One finished test run. The result window opens from this value, so it can never open before its text is set.
+struct TestResult: Identifiable {
+    let id = UUID()
+    let output: String
+    let error: String?
+}
+
 struct TestOutputView: View {
     @Environment(\.dismiss) private var dismiss
     let scriptName: String
@@ -493,6 +519,7 @@ struct TestOutputView: View {
 
                 Text(error == nil ? completedTitle : failedTitle)
                     .font(.headline)
+                    .foregroundStyle(.white)
 
                 Spacer()
             }
@@ -502,7 +529,7 @@ struct TestOutputView: View {
             if let error {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Error")
-                        .font(.subheadline)
+                        .font(.system(size: 13))
                         .foregroundStyle(.white.opacity(0.9))
 
                     ScrollView {
@@ -519,12 +546,13 @@ struct TestOutputView: View {
             } else {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Output")
-                        .font(.subheadline)
+                        .font(.system(size: 13))
                         .foregroundStyle(.white.opacity(0.9))
 
                     ScrollView {
                         Text(output)
                             .font(.system(.body, design: .monospaced))
+                            .foregroundStyle(.white)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .textSelection(.enabled)
                     }

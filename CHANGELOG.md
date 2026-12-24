@@ -4,9 +4,31 @@ All notable changes to SaneClick are documented here.
 
 ---
 
+## [1.3.9] - 2026-12-19
+
+Built-in actions that rename, reorganize or delete files now ask first. Git
+Init and Create .gitignore never replace a file you already have.
+
+- If an action fails, SaneClick tells you what went wrong.
+- Lowercase Filenames works on every Mac disk.
+- Open in VS Code and Open in Cursor need no setup in Terminal.
+- Extract TAR.GZ Here and Open in Xcode appear for the files and projects they
+  are made for.
+- Get Image Dimensions shows the dimensions.
+- Actions on a folder in the Finder sidebar always use that folder, not the
+  files selected in the window.
+- Secure Delete is now called Delete Immediately. It skips the Trash.
+- Importing over an action keeps its "Ask before running" and "When done"
+  settings.
+- Every screen is tidier: text lines up and windows fit their contents.
+- Command-Q now works while a sheet is open, and asks first if you have an
+  unsaved action. The welcome stays open until you close it.
+
+---
+
 ## [1.3.8] - 2026-12-17
 
-This update no longer sends anonymous usage counts. The welcome screen's privacy page now says so.
+This update no longer sends anonymous usage counts.
 
 ---
 
@@ -89,8 +111,7 @@ New per-action settings:
 - Ask before running — get a confirmation before an action that moves, renames,
   or deletes files. It's on by default for those.
 
-Right-click actions can now group into folders once you sort them into
-categories.
+Right-click actions can now group into folders by category.
 
 Your license is now stored in the modern macOS keychain, so the app should stop
 asking for keychain permission after updates. Existing licenses move over

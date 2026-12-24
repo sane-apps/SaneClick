@@ -202,9 +202,9 @@ enum ScriptLibrary {
             type: .bash,
             content: """
             if [ -d "$1" ]; then
-                find "$1" -name '.DS_Store' -type f -delete
+                find "$1" -name '.DS_Store' -type f -delete || exit 1
             else
-                find "$(dirname "$1")" -name '.DS_Store' -type f -delete
+                find "$(dirname "$1")" -name '.DS_Store' -type f -delete || exit 1
             fi
             osascript -e 'display notification "Cleaned up .DS_Store files" with title "SaneClick"'
             """,
@@ -220,6 +220,7 @@ enum ScriptLibrary {
             name: "Duplicate with Timestamp",
             type: .bash,
             content: """
+            STATUS=0
             for f in "$@"; do
                 FILENAME=$(basename -- "$f")
                 EXTENSION="${FILENAME##*.}"
@@ -227,11 +228,12 @@ enum ScriptLibrary {
                 TIMESTAMP=$(date +%Y%m%d_%H%M%S)
                 DIR=$(dirname -- "$f")
                 if [ "$EXTENSION" = "$FILENAME" ]; then
-                    cp -rn -- "$f" "$DIR/${BASENAME}_${TIMESTAMP}"
+                    cp -rn -- "$f" "$DIR/${BASENAME}_${TIMESTAMP}" || STATUS=1
                 else
-                    cp -rn -- "$f" "$DIR/${BASENAME}_${TIMESTAMP}.${EXTENSION}"
+                    cp -rn -- "$f" "$DIR/${BASENAME}_${TIMESTAMP}.${EXTENSION}" || STATUS=1
                 fi
             done
+            exit $STATUS
             """,
             icon: "doc.on.doc",
             appliesTo: .allItems,
@@ -281,9 +283,11 @@ enum ScriptLibrary {
             name: "Make Executable",
             type: .bash,
             content: """
+            STATUS=0
             for f in "$@"; do
-                chmod +x -- "$f"
+                chmod +x -- "$f" || STATUS=1
             done
+            [ "$STATUS" = 0 ] || exit 1
             osascript -e 'display notification "File(s) made executable" with title "SaneClick"'
             """,
             icon: "gearshape.2",
@@ -344,15 +348,20 @@ enum ScriptLibrary {
             name: "Git Init",
             type: .bash,
             content: """
-            (
-                cd "$1" || exit 1
-                git init
-                echo "# $(basename -- "$1")" > README.md
-                echo ".DS_Store" > .gitignore
-                echo "node_modules/" >> .gitignore
-                git add .
-                git commit -m "Initial commit"
-            )
+            cd "$1" || exit 1
+            if [ -e .git ] || [ -L .git ]; then
+                echo "This folder is already a Git repository. Nothing was changed." >&2
+                exit 1
+            fi
+            git init || exit 1
+            # Never replace a file that is already here.
+            if [ ! -e README.md ] && [ ! -L README.md ]; then
+                printf '# %s\\n' "$(basename -- "$1")" > README.md || exit 1
+            fi
+            if [ ! -e .gitignore ] && [ ! -L .gitignore ]; then
+                printf '.DS_Store\\nnode_modules/\\n' > .gitignore || exit 1
+            fi
+            git add . && git commit -m "Initial commit" || exit 1
             osascript -e 'display notification "Git repository initialized" with title "SaneClick"'
             """,
             icon: "arrow.triangle.branch",
@@ -360,12 +369,19 @@ enum ScriptLibrary {
             fileExtensions: [],
             maxSelection: 1,
             category: .developer,
-            description: "Initialize git repo with README and .gitignore"
+            description: "Start a Git repository, adding a README and .gitignore if missing",
+            confirmBeforeRun: true
         ),
         LibraryScript(
             name: "Open in VS Code",
             type: .bash,
-            content: "code -- \"$@\"",
+            content: """
+            # Opens the app itself, so nothing has to be set up in Terminal first.
+            open -a "Visual Studio Code" "$@" 2>/dev/null && exit 0
+            command -v code >/dev/null 2>&1 && exec code "$@"
+            echo "Visual Studio Code is not installed on this Mac." >&2
+            exit 1
+            """,
             icon: "chevron.left.forwardslash.chevron.right",
             appliesTo: .allItems,
             fileExtensions: [],
@@ -375,7 +391,13 @@ enum ScriptLibrary {
         LibraryScript(
             name: "Open in Cursor",
             type: .bash,
-            content: "cursor -- \"$@\"",
+            content: """
+            # Opens the app itself, so nothing has to be set up in Terminal first.
+            open -a "Cursor" "$@" 2>/dev/null && exit 0
+            command -v cursor >/dev/null 2>&1 && exec cursor "$@"
+            echo "Cursor is not installed on this Mac." >&2
+            exit 1
+            """,
             icon: "cursorarrow.rays",
             appliesTo: .allItems,
             fileExtensions: [],
@@ -396,7 +418,11 @@ enum ScriptLibrary {
             name: "Run npm install",
             type: .bash,
             content: """
-            (cd "$1" && npm install)
+            if ! command -v npm >/dev/null 2>&1; then
+                echo "npm was not found. Install Node.js, then try again." >&2
+                exit 1
+            fi
+            cd "$1" && npm install || exit 1
             osascript -e 'display notification "npm install complete" with title "SaneClick"'
             """,
             icon: "shippingbox",
@@ -410,10 +436,20 @@ enum ScriptLibrary {
             name: "Format JSON",
             type: .bash,
             content: """
+            if ! command -v jq >/dev/null 2>&1; then
+                echo "This action needs the jq command, which this Mac does not have. Install jq, then try again." >&2
+                exit 1
+            fi
+            STATUS=0
             for f in "$@"; do
-                TEMP=$(mktemp)
-                jq '.' -- "$f" > "$TEMP" && mv -f -- "$TEMP" "$f"
+                TEMP=$(mktemp) || exit 1
+                if jq '.' "$f" > "$TEMP" && chmod "$(stat -f %Lp -- "$f")" "$TEMP" && mv -f -- "$TEMP" "$f"; then
+                    continue
+                fi
+                rm -f -- "$TEMP"
+                STATUS=1
             done
+            [ "$STATUS" = 0 ] || exit 1
             osascript -e 'display notification "JSON formatted" with title "SaneClick"'
             """,
             icon: "curlybraces",
@@ -426,10 +462,20 @@ enum ScriptLibrary {
             name: "Minify JSON",
             type: .bash,
             content: """
+            if ! command -v jq >/dev/null 2>&1; then
+                echo "This action needs the jq command, which this Mac does not have. Install jq, then try again." >&2
+                exit 1
+            fi
+            STATUS=0
             for f in "$@"; do
-                BASENAME="${f%.*}"
-                jq -c '.' "$f" > "${BASENAME}.min.json"
+                TEMP=$(mktemp) || exit 1
+                if jq -c '.' "$f" > "$TEMP" && chmod "$(stat -f %Lp -- "$f")" "$TEMP" && mv -f -- "$TEMP" "${f%.*}.min.json"; then
+                    continue
+                fi
+                rm -f -- "$TEMP"
+                STATUS=1
             done
+            [ "$STATUS" = 0 ] || exit 1
             osascript -e 'display notification "JSON minified" with title "SaneClick"'
             """,
             icon: "arrow.down.right.and.arrow.up.left",
@@ -460,7 +506,8 @@ enum ScriptLibrary {
             name: "Base64 Encode",
             type: .bash,
             content: """
-            base64 -i "$1" | tr -d '\\n' | pbcopy
+            set -o pipefail
+            base64 -i "$1" | tr -d '\\n' | pbcopy || exit 1
             osascript -e 'display notification "Base64 copied to clipboard" with title "SaneClick"'
             """,
             icon: "doc.text",
@@ -494,27 +541,28 @@ enum ScriptLibrary {
         LibraryScript(
             name: "Create .gitignore",
             type: .bash,
-            content: "cat > \"$1/.gitignore\" << 'EOF'\n# macOS\n.DS_Store\n.AppleDouble\n.LSOverride\n\n# Node\nnode_modules/\nnpm-debug.log*\n\n# Python\n__pycache__/\n*.py[cod]\n.env\nvenv/\n\n# Swift\n.build/\nDerivedData/\n*.xcuserstate\n\n# IDE\n.idea/\n.vscode/\n*.swp\nEOF\nosascript -e 'display notification \".gitignore created\" with title \"SaneClick\"'",
+            content: "if [ -e \"$1/.gitignore\" ] || [ -L \"$1/.gitignore\" ]; then\n    echo \"This folder already has a .gitignore file. Nothing was changed.\" >&2\n    exit 1\nfi\ncat > \"$1/.gitignore\" << 'EOF' || exit 1\n# macOS\n.DS_Store\n.AppleDouble\n.LSOverride\n\n# Node\nnode_modules/\nnpm-debug.log*\n\n# Python\n__pycache__/\n*.py[cod]\n.env\nvenv/\n\n# Swift\n.build/\nDerivedData/\n*.xcuserstate\n\n# IDE\n.idea/\n.vscode/\n*.swp\nEOF\nosascript -e 'display notification \".gitignore created\" with title \"SaneClick\"'",
             icon: "doc.badge.gearshape",
             appliesTo: .foldersOnly,
             fileExtensions: [],
             maxSelection: 1,
             category: .developer,
-            description: "Create comprehensive .gitignore"
+            description: "Create a .gitignore if the folder has none",
+            confirmBeforeRun: true
         ),
         LibraryScript(
             name: "Start Python Server",
             type: .bash,
             content: """
-            (cd "$1" && python3 -m http.server 8000 </dev/null >/dev/null 2>&1) &
-            sleep 1 && open "http://localhost:8000"
+            (cd "$1" && python3 -m http.server 8000 --bind 127.0.0.1 </dev/null >/dev/null 2>&1) &
+            sleep 1 && open "http://127.0.0.1:8000"
             """,
             icon: "network",
             appliesTo: .foldersOnly,
             fileExtensions: [],
             maxSelection: 1,
             category: .developer,
-            description: "Start local HTTP server on port 8000"
+            description: "Share this folder with browsers on this Mac, port 8000"
         )
     ]
 

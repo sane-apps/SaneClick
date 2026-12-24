@@ -52,6 +52,7 @@ struct ScriptCategoryEditorView: View {
                 .padding(.vertical, 4)
             }
         }
+        .foregroundStyle(.white)
         .formStyle(.grouped)
         .frame(minWidth: 300, minHeight: 200)
         .toolbar {
@@ -108,6 +109,7 @@ struct ScriptCategoryIconPickerView: View {
         VStack(spacing: 16) {
             Text("Choose Icon")
                 .font(.headline)
+                .foregroundStyle(.white)
 
             LazyVGrid(columns: Array(repeating: GridItem(.fixed(44)), count: 8), spacing: 12) {
                 ForEach(icons, id: \.self) { icon in

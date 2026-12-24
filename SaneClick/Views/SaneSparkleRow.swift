@@ -99,9 +99,9 @@
 
         var body: some View {
             if let unavailableStatus, !isAvailable {
-                CompactRow("Status") {
+                CompactRow("Status", icon: "exclamationmark.circle", iconColor: .white) {
                     Text(unavailableStatus)
-                        .font(.system(size: 16, weight: .medium))
+                        .font(.system(size: 13, weight: .medium))
                         .multilineTextAlignment(.trailing)
                         .foregroundStyle(.white)
                         .fixedSize(horizontal: false, vertical: true)
@@ -110,7 +110,7 @@
                 CompactDivider()
 
                 if let recoveryActionLabel, let onRecoveryAction {
-                    CompactRow(labels.actionsLabel) {
+                    CompactRow(labels.actionsLabel, icon: "folder", iconColor: .white) {
                         Button(recoveryActionLabel) {
                             onRecoveryAction()
                         }
@@ -122,27 +122,28 @@
                 }
             }
 
-            CompactToggle(label: labels.automaticCheckLabel, isOn: $automaticallyChecks)
+            CompactToggle(label: labels.automaticCheckLabel, icon: "arrow.triangle.2.circlepath", iconColor: .white, isOn: $automaticallyChecks)
                 .help(labels.automaticCheckHelp)
                 .disabled(!isAvailable)
 
             CompactDivider()
 
-            CompactRow(labels.checkFrequencyLabel) {
+            CompactRow(labels.checkFrequencyLabel, icon: "calendar", iconColor: .white) {
                 Picker("", selection: $checkFrequency) {
                     ForEach(SaneSparkleCheckFrequency.allCases) { frequency in
                         Text(frequency.title(labels: labels)).tag(frequency)
                     }
                 }
                 .pickerStyle(.segmented)
-                .frame(width: 170)
+                .labelsHidden()
+                .fixedSize()
                 .disabled(!isAvailable || !automaticallyChecks)
             }
             .help(labels.checkFrequencyHelp)
 
             CompactDivider()
 
-            CompactRow(labels.actionsLabel) {
+            CompactRow(labels.actionsLabel, icon: "arrow.down.circle", iconColor: .white) {
                 Button(isChecking ? labels.checkingLabel : labels.checkNowLabel) {
                     guard !isChecking else { return }
                     isChecking = true

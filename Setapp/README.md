@@ -34,7 +34,7 @@ Build, sign, notarize and check the archive (maintainer only, on the Mini; needs
 the Developer ID key):
 
 ```bash
-./scripts/SaneMaster.rb setapp_package --project "$(pwd)" --app-name SaneClick --scheme SaneClickSetapp --version 1.3.7
+./scripts/SaneMaster.rb setapp_package --project "$(pwd)" --app-name SaneClick --scheme SaneClickSetapp --version 1.3.9
 ```
 
 Setapp release notes are public customer copy. Keep review-team context in the

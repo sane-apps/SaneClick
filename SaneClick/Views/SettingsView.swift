@@ -121,129 +121,113 @@ struct SettingsView: View {
     // MARK: - License Tab
 
     private var licenseTab: some View {
-        ScrollView(.vertical, showsIndicators: true) {
-            VStack(alignment: .leading, spacing: 0) {
-                LicenseSettingsView(licenseService: licenseService, style: .panel)
-                    .frame(maxWidth: 420, alignment: .leading)
-                Spacer(minLength: 0)
-            }
-            .frame(maxWidth: .infinity, alignment: .topLeading)
-            .padding(20)
+        SaneSettingsPage {
+            LicenseSettingsView(licenseService: licenseService, style: .panel)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
     // MARK: - General Tab
 
     private var generalTab: some View {
-        ScrollView(.vertical, showsIndicators: true) {
-            VStack(alignment: .leading, spacing: 16) {
-                CompactSection(SaneClickSettingsCopy.rightClickMenuSectionTitle, icon: "cursorarrow.click.2", iconColor: SaneSettingsIconSemantic.content.color) {
-                    CompactRow(SaneSettingsStrings.statusLabel, icon: displayedStatusIcon, iconColor: displayedStatusColor) {
-                        StatusBadge(displayedStatusText, color: displayedStatusColor)
-                    }
+        SaneSettingsPage {
+            CompactSection(SaneClickSettingsCopy.rightClickMenuSectionTitle, icon: "cursorarrow.click.2", iconColor: SaneSettingsIconSemantic.content.color) {
+                CompactRow(SaneSettingsStrings.statusLabel, icon: displayedStatusIcon, iconColor: displayedStatusColor) {
+                    StatusBadge(displayedStatusText, color: displayedStatusColor)
+                }
 
-                    CompactDivider()
+                CompactDivider()
 
-                    CompactRow(SaneClickSettingsCopy.extensionControlsLabel, icon: "slider.horizontal.3", iconColor: .white) {
-                        ViewThatFits(in: .horizontal) {
-                            HStack(spacing: 8) {
-                                openSystemSettingsButton
-                                refreshStatusButton
-                                if extensionStatus == .enabledNotRunning || extensionStatus == .unconfirmed {
-                                    restartFinderButton
-                                }
+                CompactRow(SaneClickSettingsCopy.extensionControlsLabel, icon: "slider.horizontal.3", iconColor: .white) {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 8) {
+                            openSystemSettingsButton
+                            refreshStatusButton
+                            if extensionStatus == .enabledNotRunning || extensionStatus == .unconfirmed {
+                                restartFinderButton
                             }
+                        }
 
-                            VStack(alignment: .trailing, spacing: 8) {
-                                openSystemSettingsButton
-                                refreshStatusButton
-                                if extensionStatus == .enabledNotRunning || extensionStatus == .unconfirmed {
-                                    restartFinderButton
-                                }
+                        VStack(alignment: .trailing, spacing: 8) {
+                            openSystemSettingsButton
+                            refreshStatusButton
+                            if extensionStatus == .enabledNotRunning || extensionStatus == .unconfirmed {
+                                restartFinderButton
                             }
                         }
                     }
-
-                    CompactDivider()
-
-                    CompactToggle(
-                        label: SaneClickSettingsCopy.foldersInRightClickMenuLabel,
-                        icon: "folder",
-                        iconColor: .white,
-                        isOn: $foldersInRightClickMenu
-                    )
-                    .help(SaneClickSettingsCopy.foldersInRightClickMenuHelp)
-
-                    CompactDivider()
-
-                    CompactToggle(
-                        label: SaneClickSettingsCopy.showOpenMainWindowMenuItemLabel,
-                        icon: "gearshape",
-                        iconColor: .white,
-                        isOn: $showOpenMainWindowMenuItem
-                    )
-                    .help(SaneClickSettingsCopy.showOpenMainWindowMenuItemHelp)
                 }
 
-                CompactSection(SaneClickSettingsCopy.monitoredFoldersSectionTitle, icon: "folder.badge.gearshape", iconColor: SaneSettingsIconSemantic.content.color) {
-                    readableHint(SaneClickSettingsCopy.monitoredFoldersHint)
-                    CompactDivider()
+                CompactDivider()
 
-                    if !monitoredFolderService.folders.isEmpty {
-                        let folders = monitoredFolderService.folders
-                        ForEach(Array(folders.enumerated()), id: \.element.id) { index, folder in
-                            VStack(alignment: .leading, spacing: 6) {
-                                HStack(spacing: 12) {
-                                    Text(folder.name)
-                                        .font(.system(size: 13, weight: .semibold))
-                                        .foregroundStyle(.white)
+                CompactToggle(
+                    label: SaneClickSettingsCopy.foldersInRightClickMenuLabel,
+                    icon: "folder",
+                    iconColor: .white,
+                    isOn: $foldersInRightClickMenu
+                )
+                .help(SaneClickSettingsCopy.foldersInRightClickMenuHelp)
 
-                                    Spacer(minLength: 12)
+                CompactDivider()
 
-                                    Button(SaneClickSettingsCopy.removeButtonTitle) {
-                                        monitoredFolderService.removeFolder(folder)
-                                    }
-                                    .buttonStyle(SaneActionButtonStyle(destructive: true, compact: true))
-                                }
+                CompactToggle(
+                    label: SaneClickSettingsCopy.showOpenMainWindowMenuItemLabel,
+                    icon: "gearshape",
+                    iconColor: .white,
+                    isOn: $showOpenMainWindowMenuItem
+                )
+                .help(SaneClickSettingsCopy.showOpenMainWindowMenuItemHelp)
+            }
 
+            CompactSection(SaneClickSettingsCopy.monitoredFoldersSectionTitle, icon: "folder.badge.gearshape", iconColor: SaneSettingsIconSemantic.content.color) {
+                readableHint(SaneClickSettingsCopy.monitoredFoldersHint)
+                CompactDivider()
+
+                if !monitoredFolderService.folders.isEmpty {
+                    let folders = monitoredFolderService.folders
+                    ForEach(Array(folders.enumerated()), id: \.element.id) { index, folder in
+                        HStack(spacing: 12) {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(folder.name)
+                                    .font(.system(size: 13, weight: .semibold))
                                 Text(folder.path)
                                     .font(.system(size: 13, weight: .medium))
-                                    .foregroundStyle(.white)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 10)
+                            .foregroundStyle(.white)
 
-                            if index < folders.count - 1 {
-                                CompactDivider()
+                            Spacer(minLength: 0)
+
+                            Button(SaneClickSettingsCopy.removeButtonTitle) {
+                                monitoredFolderService.removeFolder(folder)
                             }
+                            .buttonStyle(SaneActionButtonStyle(destructive: true, compact: true))
                         }
-                    }
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 12)
 
-                    if !monitoredFolderService.folders.isEmpty {
-                        CompactDivider()
-                    }
-
-                    CompactRow(SaneSettingsStrings.actionsLabel, icon: "plus.circle.fill", iconColor: .saneAccent) {
-                        Button(SaneClickSettingsCopy.addFolderButtonTitle) {
-                            monitoredFolderService.addFolders()
+                        if index < folders.count - 1 {
+                            CompactDivider()
                         }
-                        .buttonStyle(SaneActionButtonStyle())
-                    }
-
-                    if let lastError = monitoredFolderService.lastError {
-                        CompactDivider()
-                        readableHint(lastError)
                     }
                 }
+
+                if !monitoredFolderService.folders.isEmpty {
+                    CompactDivider()
+                }
+
+                CompactRow(SaneSettingsStrings.actionsLabel, icon: "plus.circle.fill", iconColor: .saneAccent) {
+                    Button(SaneClickSettingsCopy.addFolderButtonTitle) {
+                        monitoredFolderService.addFolders()
+                    }
+                    .buttonStyle(SaneActionButtonStyle())
+                }
+
+                if let lastError = monitoredFolderService.lastError {
+                    CompactDivider()
+                    readableHint(lastError)
+                }
             }
-            .padding(.horizontal, 24)
-            .padding(.top, 14)
-            .padding(.bottom, 20)
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .onAppear {
             monitoredFolderService.refresh()
             refreshExtensionStatus()
@@ -263,78 +247,64 @@ struct SettingsView: View {
     }
 
     private var visibilityTab: some View {
-        ScrollView(.vertical, showsIndicators: true) {
-            VStack(alignment: .leading, spacing: 16) {
-                CompactSection(SaneClickSettingsCopy.appBehaviorSectionTitle, icon: "switch.2", iconColor: SaneSettingsIconSemantic.general.color) {
-                    SaneLoginItemToggle()
-                    CompactDivider()
-                    SaneDockIconToggle(showDockIcon: showDockIconBinding)
-                    CompactDivider()
-                    CompactToggle(
-                        label: SaneClickSettingsCopy.showMenuBarIconLabel,
-                        icon: "menubar.rectangle",
-                        iconColor: .white,
-                        isOn: showMenuBarIconBinding
-                    )
-                    .help(SaneClickSettingsCopy.showMenuBarIconHelp)
-                    CompactDivider()
-                    CompactToggle(
-                        label: SaneClickSettingsCopy.showActionConfirmationsLabel,
-                        icon: "bell.badge.fill",
-                        iconColor: .white,
-                        isOn: $showActionNotifications
-                    )
-                    .help(SaneClickSettingsCopy.showActionConfirmationsHelp)
-                    CompactDivider()
-                    readableHint(SaneClickSettingsCopy.visibleEntryPointHint)
-                }
-
-                SaneLanguageSettingsRow()
+        SaneSettingsPage {
+            CompactSection(SaneClickSettingsCopy.appBehaviorSectionTitle, icon: "switch.2", iconColor: SaneSettingsIconSemantic.general.color) {
+                SaneLoginItemToggle(icon: "power", iconColor: .white)
+                CompactDivider()
+                SaneDockIconToggle(showDockIcon: showDockIconBinding, icon: "dock.rectangle", iconColor: .white)
+                CompactDivider()
+                CompactToggle(
+                    label: SaneClickSettingsCopy.showMenuBarIconLabel,
+                    icon: "menubar.rectangle",
+                    iconColor: .white,
+                    isOn: showMenuBarIconBinding
+                )
+                .help(SaneClickSettingsCopy.showMenuBarIconHelp)
+                CompactDivider()
+                CompactToggle(
+                    label: SaneClickSettingsCopy.showActionConfirmationsLabel,
+                    icon: "bell.badge.fill",
+                    iconColor: .white,
+                    isOn: $showActionNotifications
+                )
+                .help(SaneClickSettingsCopy.showActionConfirmationsHelp)
+                CompactDivider()
+                readableHint(SaneClickSettingsCopy.visibleEntryPointHint)
             }
-            .padding(.horizontal, 24)
-            .padding(.top, 14)
-            .padding(.bottom, 20)
-            .frame(maxWidth: .infinity, alignment: .leading)
+
+            SaneLanguageSettingsRow()
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
     #if !APP_STORE && !SETAPP
         private var updatesTab: some View {
-            ScrollView(.vertical, showsIndicators: true) {
-                VStack(alignment: .leading, spacing: 16) {
-                    CompactSection(SaneSettingsStrings.softwareUpdatesSectionTitle, icon: "arrow.triangle.2.circlepath", iconColor: .saneAccent) {
-                        SaneSparkleRow(
-                            automaticallyChecks: $automaticallyChecksForUpdates,
-                            checkFrequency: $updateCheckFrequency,
-                            isAvailable: updateService.isUpdateChannelEnabled,
-                            unavailableStatus: updateService.updateUnavailableStatus,
-                            recoveryActionLabel: updateService.isMissingApplicationsInstall
-                                ? "Move to Applications"
-                                : nil,
-                            recoveryActionHelp: "Move SaneClick to Applications and reopen it to enable secure updates.",
-                            onRecoveryAction: {
-                                guard updateService.isMissingApplicationsInstall else { return }
-                                _ = SaneAppMover.moveToApplicationsFolderIfNeeded(
-                                    prompt: SaneClickInstallPrompt.standard
-                                )
-                            },
-                            onCheckNow: { updateService.checkForUpdates() }
-                        )
-                        .onChange(of: automaticallyChecksForUpdates) { _, newValue in
-                            updateService.automaticallyChecksForUpdates = newValue
-                        }
-                        .onChange(of: updateCheckFrequency) { _, newValue in
-                            updateService.updateCheckFrequency = newValue
-                        }
+            SaneSettingsPage {
+                CompactSection(SaneSettingsStrings.softwareUpdatesSectionTitle, icon: "arrow.triangle.2.circlepath", iconColor: .saneAccent) {
+                    SaneSparkleRow(
+                        automaticallyChecks: $automaticallyChecksForUpdates,
+                        checkFrequency: $updateCheckFrequency,
+                        isAvailable: updateService.isUpdateChannelEnabled,
+                        unavailableStatus: updateService.updateUnavailableStatus,
+                        recoveryActionLabel: updateService.isMissingApplicationsInstall
+                            ? "Move to Applications"
+                            : nil,
+                        recoveryActionHelp: "Move SaneClick to Applications and reopen it to enable secure updates.",
+                        onRecoveryAction: {
+                            guard updateService.isMissingApplicationsInstall else { return }
+                            _ = SaneAppMover.moveToApplicationsFolderIfNeeded(
+                                prompt: SaneClickInstallPrompt.standard
+                            )
+                        },
+                        onCheckNow: { updateService.checkForUpdates() }
+                    )
+                    .onChange(of: automaticallyChecksForUpdates) { _, newValue in
+                        updateService.automaticallyChecksForUpdates = newValue
+                    }
+                    .onChange(of: updateCheckFrequency) { _, newValue in
+                        updateService.updateCheckFrequency = newValue
                     }
                 }
-                .padding(.horizontal, 24)
-                .padding(.top, 14)
-                .padding(.bottom, 20)
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .onAppear {
                 automaticallyChecksForUpdates = updateService.automaticallyChecksForUpdates
                 updateCheckFrequency = updateService.updateCheckFrequency
@@ -417,8 +387,8 @@ struct SettingsView: View {
             .font(.system(size: 13, weight: .medium))
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
     }
 
     private func valueText(_ text: String) -> some View {
@@ -497,7 +467,7 @@ struct CustomActionsManagerView: View {
                         .foregroundStyle(Color.saneAccent)
                     Text("No Custom Actions").font(.headline)
                     Text("Choose More Options in the sidebar to create or import an action.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.white.opacity(0.9))
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: 340)
                 }
@@ -541,7 +511,6 @@ struct QuickActionRow: View {
         Button(action: action) {
             HStack(spacing: 12) {
                 Image(systemName: icon)
-                    .symbolRenderingMode(.monochrome)
                     .font(.title3)
                     .foregroundStyle(isLocked ? Color.white.opacity(0.9) : color)
                     .frame(width: 24)
@@ -553,17 +522,17 @@ struct QuickActionRow: View {
                         .foregroundStyle(.white)
                     Text(subtitle)
                         .font(.system(size: 13))
-                        .foregroundStyle(.white.opacity(0.9))
+                        .foregroundStyle(isLocked ? Color.saneAccent : Color.white.opacity(0.9))
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
-                Spacer(minLength: 2)
+                Spacer()
 
                 if isLocked {
                     Image(systemName: "lock.fill")
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.system(size: 13))
                         .foregroundStyle(Color.saneAccent)
-                        .accessibilityLabel("Purchase required")
+                        .accessibilityHidden(true)
                 }
             }
             .contentShape(Rectangle())
@@ -578,6 +547,8 @@ struct CategoryRow: View {
     let totalCount: Int
     let activeCount: Int
     var isLocked: Bool = false
+    /// On the solid selection colour, tinted text and icons are hard to read.
+    var isSelected: Bool = false
 
     private var categoryColor: Color {
         switch category.colorName {
@@ -594,36 +565,43 @@ struct CategoryRow: View {
         HStack(spacing: 12) {
             Image(systemName: category.icon)
                 .font(.body)
-                .foregroundStyle(isLocked ? Color.white.opacity(0.9) : categoryColor)
+                .foregroundStyle(isLocked || isSelected ? Color.white : categoryColor)
                 .frame(width: 24)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(category.rawValue)
-                    .font(.body.weight(.medium))
+                    .font(.body)
+                    .fontWeight(.medium)
                     .foregroundStyle(.white)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
 
                 if isLocked {
-                    Text("\(totalCount) actions")
-                        .font(.subheadline)
-                        .foregroundStyle(.white.opacity(0.8))
+                    Text("Purchase required")
+                        .font(.system(size: 13))
+                        .foregroundStyle(isSelected ? Color.white : Color.saneAccent)
                 } else {
-                    Text("\(activeCount) of \(totalCount) enabled")
-                        .accessibilityLabel("\(activeCount) of \(totalCount) enabled")
-                        .font(.subheadline)
-                        .foregroundStyle(.white.opacity(0.9))
+                    Text("\(activeCount) active")
+                        .font(.system(size: 13))
+                        .foregroundStyle(.white)
                 }
             }
-            .layoutPriority(1)
 
-            Spacer(minLength: 2)
+            Spacer()
 
             if isLocked {
                 Image(systemName: "lock.fill")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(Color.saneAccent)
-                    .accessibilityLabel("Purchase required")
+                    .font(.system(size: 13))
+                    .foregroundStyle(isSelected ? Color.white : Color.saneAccent)
+                    .accessibilityHidden(true)
+            } else {
+                Text("\(activeCount)")
+                    .font(.system(size: 13))
+                    .fontWeight(.medium)
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(isSelected ? Color.white.opacity(0.25) : categoryColor.opacity(0.15))
+                    .clipShape(Capsule())
+                    .accessibilityLabel("\(activeCount) of \(totalCount) enabled")
             }
         }
         .padding(.vertical, 4)
@@ -652,9 +630,8 @@ struct ScriptRow: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(script.name)
-                    .font(.body)
-                    .fontWeight(.medium)
-                    .foregroundStyle(script.isEnabled ? Color.saneCloud : Color.white.opacity(0.9))
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(.white)
 
                 if !script.fileExtensions.isEmpty {
                     Text(script.fileExtensions.joined(separator: ", "))
@@ -680,8 +657,8 @@ struct ScriptRow: View {
                     .foregroundStyle(.white)
             }
             .buttonStyle(.plain)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 6)
+            .padding(.horizontal, 10)
+            .frame(height: 30)
             .background(Color.saneSmoke)
             .clipShape(RoundedRectangle(cornerRadius: 7))
             .accessibilityIdentifier("editCustomActionButton")
@@ -693,8 +670,8 @@ struct ScriptRow: View {
                     .foregroundStyle(.white)
             }
             .buttonStyle(.plain)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 6)
+            .padding(.horizontal, 10)
+            .frame(height: 30)
             .background(Color.saneSmoke)
             .clipShape(RoundedRectangle(cornerRadius: 7))
             .accessibilityIdentifier("removeCustomActionButton")

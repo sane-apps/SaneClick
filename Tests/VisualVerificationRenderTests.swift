@@ -172,6 +172,25 @@ struct VisualVerificationRenderTests {
             to: outputDirectory.appendingPathComponent("replace-spaces-row.png")
         )
 
+        // The window that shows what an action returned, and its failure state.
+        let longOutput = (1 ... 14).map { "Invoice-\($0).pdf: 1,204 words, 6 pages" }.joined(separator: "\n")
+        for (name, output, error) in [
+            ("result-window", longOutput, String?.none),
+            ("result-window-error", "", "Get File Info could not read \"Quarterly report.pdf\". The file may have been moved or renamed.")
+        ] {
+            try renderPNG(
+                TestOutputView(
+                    scriptName: "Get File Info", output: output, error: error,
+                    completedTitle: "Action Completed", failedTitle: "Action Failed"
+                )
+                .background(Color(nsColor: .windowBackgroundColor))
+                .preferredColorScheme(.dark),
+                size: CGSize(width: 500, height: 350),
+                to: outputDirectory.appendingPathComponent("\(name).png")
+            )
+            #expect(FileManager.default.fileExists(atPath: outputDirectory.appendingPathComponent("\(name).png").path))
+        }
+
         #expect(FileManager.default.fileExists(atPath: outputDirectory.appendingPathComponent("settings-footer-on.png").path))
         #expect(FileManager.default.fileExists(atPath: outputDirectory.appendingPathComponent("settings-footer-off.png").path))
         #expect(FileManager.default.fileExists(atPath: outputDirectory.appendingPathComponent("content-custom-actions.png").path))
@@ -179,6 +198,42 @@ struct VisualVerificationRenderTests {
         #expect(FileManager.default.fileExists(atPath: outputDirectory.appendingPathComponent("library-all-actions.png").path))
         #expect(FileManager.default.fileExists(atPath: outputDirectory.appendingPathComponent("custom-actions-manager.png").path))
         #expect(FileManager.default.fileExists(atPath: outputDirectory.appendingPathComponent("replace-spaces-row.png").path))
+    }
+
+    @Test("Render the expired trial gate")
+    func renderExpiredTrialGate() throws {
+        try FileManager.default.createDirectory(at: outputDirectory, withIntermediateDirectories: true)
+        let suite = "saneclick-expired-gate-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(Date().addingTimeInterval(-30 * 86400).timeIntervalSince1970, forKey: "saneclick.pro_trial.started_at")
+        let licenseService = LicenseService(
+            appName: "SaneClick",
+            checkoutURL: LicenseService.directCheckoutURL(appSlug: "saneclick"),
+            keychain: EmptyKeychain(),
+            directCopy: LicenseService.DirectCopy.saneClick,
+            proTrial: .init(storageKeyPrefix: "saneclick.pro_trial"),
+            userDefaults: defaults
+        )
+        #expect(licenseService.hasExpiredProTrial)
+        let url = outputDirectory.appendingPathComponent("expired-gate.png")
+        try renderPNG(
+            LicenseGateView(
+                licenseService: licenseService,
+                appIcon: "cursorarrow.click.2",
+                expiredDetail: "Finder actions are off. Buy once to turn them back on.",
+                sinceTrialUpdates: [
+                    "First launch and Settings stay stable",
+                    "Sidebar counts match how many actions are on",
+                    "Cancel unsaved custom-action edits",
+                    "Finder folder guidance stays visible"
+                ]
+            )
+            .preferredColorScheme(.dark),
+            size: LicenseGateLayoutPolicy.frameSize,
+            to: url
+        )
+        #expect(FileManager.default.fileExists(atPath: url.path))
     }
 
     private func resetScripts(in store: ScriptStore, to scripts: [Script]) {
@@ -236,4 +291,13 @@ struct VisualVerificationRenderTests {
             }
         #endif
     }
+}
+
+/// Never reads or writes the real keychain.
+private struct EmptyKeychain: KeychainServiceProtocol {
+    func bool(forKey _: String) throws -> Bool? { nil }
+    func set(_: Bool, forKey _: String) throws {}
+    func string(forKey _: String) throws -> String? { nil }
+    func set(_: String, forKey _: String) throws {}
+    func delete(_: String) throws {}
 }
