@@ -134,6 +134,10 @@ enum ExtensionStatusService {
             oldPhase != .active && newPhase == .active
         }
     #endif
+
+    #if DEBUG
+        static let testRefreshNotification = Notification.Name("com.saneclick.tests.extensionStatusRefresh")
+    #endif
 }
 
 /// Extension status states

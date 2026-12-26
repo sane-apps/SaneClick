@@ -291,7 +291,14 @@ enum MonitoredFolders {
     static let changedNotification = Notification.Name("com.saneclick.monitoredFoldersChanged")
     static let monitoredFoldersConfiguredKey = "monitoredFoldersUserConfigured"
 
+    #if DEBUG
+        @TaskLocal static var testStore: (storage: URL, suite: String, home: URL)?
+    #endif
+
     private static var storageURL: URL {
+        #if DEBUG
+            if let override = testStore?.storage { return override }
+        #endif
         if let session = SaneClickTestSession.current {
             return session.directory.appendingPathComponent("monitored_folders.json")
         }
@@ -308,7 +315,10 @@ enum MonitoredFolders {
     }
 
     private static var userDefaults: UserDefaults? {
-        SaneClickSharedDefaults.userDefaults
+        #if DEBUG
+            if let suite = testStore?.suite { return UserDefaults(suiteName: suite) }
+        #endif
+        return SaneClickSharedDefaults.userDefaults
     }
 
     private static var hasUserConfiguredFolders: Bool {
@@ -369,7 +379,11 @@ enum MonitoredFolders {
 
     @discardableResult
     static func seedInitialDefaultFoldersIfNeeded() -> [MonitoredFolder] {
-        guard SaneClickTestSession.current == nil else { return [] }
+        #if DEBUG
+            guard SaneClickTestSession.current == nil || testStore != nil else { return [] }
+        #else
+            guard SaneClickTestSession.current == nil else { return [] }
+        #endif
 
         if FileManager.default.fileExists(atPath: storageURL.path),
            let data = try? Data(contentsOf: storageURL),
@@ -387,8 +401,15 @@ enum MonitoredFolders {
         return folders
     }
 
+    private static var defaultHomeDirectory: URL {
+        #if DEBUG
+            if let override = testStore?.home { return override }
+        #endif
+        return FileManager.default.homeDirectoryForCurrentUser
+    }
+
     static func initialDefaultFolders(
-        homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser,
+        homeDirectory: URL = defaultHomeDirectory,
         fileManager: FileManager = .default
     ) -> [MonitoredFolder] {
         #if APP_STORE

@@ -323,6 +323,11 @@ final class ScriptExecutor: @unchecked Sendable {
         return service
     }
 
+    #if DEBUG && !APP_STORE && !SETAPP
+        @MainActor
+        func currentLicenseServiceForTesting() -> LicenseService { currentLicenseService() }
+    #endif
+
     /// Keep the set of processed request IDs small
     private func cleanupOldProcessedIds() {
         // Simple cleanup: if we have too many IDs, clear them all

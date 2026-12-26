@@ -475,27 +475,6 @@ struct ScriptExecutorTests {
         #expect(source.contains("itemCount=\\(request.paths.count)"))
     }
 
-    @Test("Direct executor and host app use the legacy service-only keychain")
-    func directExecutorUsesHostAppServiceOnlyKeychain() throws {
-        let projectRoot = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-        let executorSource = try String(
-            contentsOf: projectRoot.appendingPathComponent("SaneClick/Services/ScriptExecutor.swift"),
-            encoding: .utf8
-        )
-        let appSource = try String(
-            contentsOf: projectRoot.appendingPathComponent("SaneClick/SaneClickApp.swift"),
-            encoding: .utf8
-        )
-        let serviceOnlyKeychain = #"keychain: KeychainService(service: "com.saneclick.SaneClick")"#
-
-        #expect(executorSource.components(separatedBy: serviceOnlyKeychain).count - 1 == 2)
-        #expect(appSource.components(separatedBy: serviceOnlyKeychain).count - 1 == 2)
-        #expect(!executorSource.contains("accessGroup:"))
-        #expect(!appSource.contains("accessGroup:"))
-    }
-
     @Test("Only Get Image Dimensions opens its result by itself")
     func builtInsKeepStandardOutputMode() {
         for script in ScriptLibrary.allScripts {

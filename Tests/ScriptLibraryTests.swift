@@ -84,16 +84,6 @@ struct ScriptLibraryTests {
         #expect(names.contains("Open in VS Code"), "Should have Open in VS Code script")
     }
 
-    @Test("Background server detaches standard streams")
-    func backgroundServerDetachesStandardStreams() throws {
-        let script = try #require(
-            ScriptLibrary.developerScripts.first { $0.name == "Start Python Server" }
-        )
-
-        #expect(script.content.contains("</dev/null"))
-        #expect(script.content.contains(">/dev/null 2>&1"))
-    }
-
     @Test("Designer category has image tools")
     func designerHasImageTools() {
         let scripts = ScriptLibrary.designerScripts

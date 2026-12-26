@@ -326,6 +326,9 @@ struct SaneClickApp: App {
             userDefaults: AppPreferences.defaults
         )
     #endif
+    #if DEBUG && !APP_STORE && !SETAPP
+        var directLicenseServiceForTesting: LicenseService { licenseService }
+    #endif
     @State private var showWelcomeGate: Bool
     // Built once at launch when the welcome gate can show: make() runs blocking
     // pluginkit/pgrep checks, which must never execute inside Scene/body evaluation

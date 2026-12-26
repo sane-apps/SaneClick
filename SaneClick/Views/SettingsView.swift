@@ -426,6 +426,9 @@ struct SettingsView: View {
 
     private func refreshExtensionStatus() {
         isCheckingStatus = true
+        #if DEBUG
+            NotificationCenter.default.post(name: ExtensionStatusService.testRefreshNotification, object: nil)
+        #endif
         Task {
             extensionStatus = await ExtensionStatusService.liveStatus()
             hasLoadedStatus = true

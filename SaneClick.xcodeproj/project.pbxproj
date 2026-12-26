@@ -43,6 +43,11 @@
 		4214C45F58D93958090E6AF5 /* Category.swift in Sources */ = {isa = PBXBuildFile; fileRef = 382F183182221315A53A467D /* Category.swift */; };
 		4293100EAB878ED0D89819E4 /* ScriptLibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37DFAFA25A009F3FB7DEDCB9 /* ScriptLibraryView.swift */; };
 		45A7BEE2D7D0A8619446CE10 /* ScriptExecutorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 621E58252D45C086455F4CA1 /* ScriptExecutorTests.swift */; };
+		AB17236AEC84B95FEDE32120 /* BackgroundServerRegressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D220C3153C19C3D74230DA2E /* BackgroundServerRegressionTests.swift */; };
+		80011CE049F3BF3AABC407CB /* ExtensionStatusRefreshRegressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EA57B3721DCCBE059792140 /* ExtensionStatusRefreshRegressionTests.swift */; };
+		306AAF872C8D33435752073F /* LicenseKeychainRegressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7928C66D23CE772160CD4BE5 /* LicenseKeychainRegressionTests.swift */; };
+		522DA9F97F702817E24930F4 /* MonitoredFolderRegressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14B9DD852BDCA932AEFB381F /* MonitoredFolderRegressionTests.swift */; };
+		28CB03346BE821D6EDFD9F38 /* SettingsMenuRegressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C56E56FE7602D554FD49D62 /* SettingsMenuRegressionTests.swift */; };
 		4B0EC0F99E93A24B6D900856 /* CategoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1306B2DA996D2CA07D8026B4 /* CategoryTests.swift */; };
 		4B2D1B9FB3C08954D99AC93A /* ExtensionStatusService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C3B0C60BE7EF0BF925BB1F9 /* ExtensionStatusService.swift */; };
 		4C9949F5496F3CCF5E69CA98 /* ExtensionStatusTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E13D1032CE6C26DB0310BC0 /* ExtensionStatusTests.swift */; };
@@ -243,6 +248,11 @@
 		5C226D17C4307318414FD23A /* SaneClickAppStoreScreenshotTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SaneClickAppStoreScreenshotTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		5D81B2D189A5EFC0EC3937BA /* UnsavedActionEdits.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnsavedActionEdits.swift; sourceTree = "<group>"; };
 		621E58252D45C086455F4CA1 /* ScriptExecutorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScriptExecutorTests.swift; sourceTree = "<group>"; };
+		D220C3153C19C3D74230DA2E /* BackgroundServerRegressionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundServerRegressionTests.swift; sourceTree = "<group>"; };
+		8EA57B3721DCCBE059792140 /* ExtensionStatusRefreshRegressionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionStatusRefreshRegressionTests.swift; sourceTree = "<group>"; };
+		7928C66D23CE772160CD4BE5 /* LicenseKeychainRegressionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LicenseKeychainRegressionTests.swift; sourceTree = "<group>"; };
+		14B9DD852BDCA932AEFB381F /* MonitoredFolderRegressionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonitoredFolderRegressionTests.swift; sourceTree = "<group>"; };
+		5C56E56FE7602D554FD49D62 /* SettingsMenuRegressionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsMenuRegressionTests.swift; sourceTree = "<group>"; };
 		63E8FD8A8DDDAAF6B4D0A5CB /* LegacyLibraryCopies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegacyLibraryCopies.swift; sourceTree = "<group>"; };
 		650CEEF3A8B73D6DD01A0B0A /* SaneClickSetapp.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SaneClickSetapp.entitlements; sourceTree = "<group>"; };
 		66E8F38469A2721677F9A7EC /* AppStoreNativeAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStoreNativeAction.swift; sourceTree = "<group>"; };
@@ -395,6 +405,11 @@
 				4E13D1032CE6C26DB0310BC0 /* ExtensionStatusTests.swift */,
 				4C7561EE54FB03299E609689 /* SavedActionSafetyTests.swift */,
 				621E58252D45C086455F4CA1 /* ScriptExecutorTests.swift */,
+				D220C3153C19C3D74230DA2E /* BackgroundServerRegressionTests.swift */,
+				8EA57B3721DCCBE059792140 /* ExtensionStatusRefreshRegressionTests.swift */,
+				7928C66D23CE772160CD4BE5 /* LicenseKeychainRegressionTests.swift */,
+				14B9DD852BDCA932AEFB381F /* MonitoredFolderRegressionTests.swift */,
+				5C56E56FE7602D554FD49D62 /* SettingsMenuRegressionTests.swift */,
 				07C04403C1E09F0D5028384E /* ScriptLibraryTests.swift */,
 				6B341F823B9E6117E2232E2D /* ScriptStoreTests.swift */,
 				55F2CF6B85D8D243EB9C017C /* ScriptTests.swift */,
@@ -886,6 +901,11 @@
 				4C9949F5496F3CCF5E69CA98 /* ExtensionStatusTests.swift in Sources */,
 				293026D86F35FEDCED97DD7C /* SavedActionSafetyTests.swift in Sources */,
 				45A7BEE2D7D0A8619446CE10 /* ScriptExecutorTests.swift in Sources */,
+				AB17236AEC84B95FEDE32120 /* BackgroundServerRegressionTests.swift in Sources */,
+				80011CE049F3BF3AABC407CB /* ExtensionStatusRefreshRegressionTests.swift in Sources */,
+				306AAF872C8D33435752073F /* LicenseKeychainRegressionTests.swift in Sources */,
+				522DA9F97F702817E24930F4 /* MonitoredFolderRegressionTests.swift in Sources */,
+				28CB03346BE821D6EDFD9F38 /* SettingsMenuRegressionTests.swift in Sources */,
 				B0561246A2A1957E7017B8B1 /* ScriptLibraryTests.swift in Sources */,
 				91FB048A84A797926306E11E /* ScriptStoreTests.swift in Sources */,
 				608EF8B223395F0AAD5C8E7D /* ScriptTests.swift in Sources */,
