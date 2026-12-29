@@ -2,7 +2,39 @@
 <rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
   <channel>
     <title>SaneClick Changelog</title>
-                                                        <item>
+                                                                <item>
+            <title>1.3.9</title>
+            <link>https://saneclick.com/download</link>
+            <pubDate>Tue, 29 Dec 2026 06:03:09 -0500</pubDate>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description>
+                <![CDATA[
+                <h2>What's New</h2>
+                <ul>
+                <li>Built-in actions that rename, reorganize or delete files now ask first.</li>
+                <li>Git Init and Create .gitignore never replace a file you already have.</li>
+                <li>If an action fails, SaneClick tells you what went wrong.</li>
+                <li>Making a ZIP, TAR.GZ or minified JSON file, or extracting a TAR.GZ, never replaces a file you already have.</li>
+                <li>Compress to ZIP works on current macOS versions.</li>
+                <li>If SaneClick can't save an action you are editing, your text stays open.</li>
+                <li>Importing with Replace duplicates keeps every action in the file.</li>
+                <li>Lowercase Filenames works on every Mac disk.</li>
+                <li>Open in VS Code and Open in Cursor need no setup in Terminal.</li>
+                <li>Actions on a folder in the Finder sidebar always use that folder.</li>
+                <li>Secure Delete is now called Delete Immediately. It skips the Trash.</li>
+                <li>Every screen is tidier: text lines up and windows fit their contents.</li>
+                <li>Command-Q now works while a sheet is open, and asks first if you have an unsaved action.</li>
+                </ul>
+                ]]>
+            </description>
+            <enclosure url="https://dist.saneclick.com/updates/SaneClick-1.3.9.zip"
+                       sparkle:version="1310"
+                       sparkle:shortVersionString="1.3.9"
+                       length="2877254"
+                       type="application/octet-stream"
+                       sparkle:edSignature="BhSHA15PQktWaxmHnINgb0U3YgtbiG3HmKTUFnlbMTK47uU1KJbnBl+Ti25M2MEU7+deIaqWgvxT+IhMiX8zCQ=="/>
+        </item>
+<item>
             <title>1.3.8</title>
             <link>https://saneclick.com/download</link>
             <pubDate>Thu, 17 Dec 2026 20:08:11 -0500</pubDate>
