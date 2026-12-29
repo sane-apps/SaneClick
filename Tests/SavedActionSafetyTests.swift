@@ -267,6 +267,85 @@ struct SavedActionSafetyTests {
         #expect(store.scripts.isEmpty)
         #expect(try Data(contentsOf: file) == outside)
     }
+
+    @Test("An old built-in action never runs its old text, even while saving is off")
+    func pausedStoreStillRepairsOldActions() throws {
+        let folder = try folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let gitInit = try #require(ScriptLibrary.libraryScript(named: "Git Init"))
+        // The text 1.3.8 shipped, which replaced README.md and .gitignore.
+        let old = Script(name: "Git Init", type: .bash, content: Self.gitInitFrom138, isEnabled: true)
+        #expect(LegacyLibraryCopies.matches(old, gitInit))
+        try write([old], to: folder)
+        // A folder in its place makes categories.json unreadable.
+        try FileManager.default.createDirectory(at: folder.appendingPathComponent("categories.json"), withIntermediateDirectories: false)
+        let before = try Data(contentsOf: folder.appendingPathComponent("scripts.json"))
+
+        let store = relaunch(folder)
+        #expect(store.editsPaused)
+        let loaded = try #require(store.scripts.first { $0.id == old.id })
+        #expect(loaded.content == gitInit.content)
+        #expect(ScriptExecutor.shouldConfirm(loaded))
+        #expect(try Data(contentsOf: folder.appendingPathComponent("scripts.json")) == before)
+    }
+
+    @Test("A refused save says so and the editor keeps the draft")
+    func refusedSaveKeepsTheDraft() throws {
+        let folder = try folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        var mine = Script(name: "Mine", content: "echo one")
+        try write([mine], to: folder)
+        let store = relaunch(folder)
+        mine.content = "echo two"
+        #expect(store.updateScript(mine))
+        try Data("[ ]".utf8).write(to: folder.appendingPathComponent("scripts.json"))
+        mine.content = "echo three"
+        #expect(!store.updateScript(mine))
+        #expect(!store.addScript(Script(name: "New", content: "echo new")))
+
+        let editor = try String(
+            contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+                .appendingPathComponent("SaneClick/Views/ScriptEditorView.swift"),
+            encoding: .utf8
+        )
+        let save = try #require(editor.range(of: "guard onSave(script) else {"))
+        let clear = try #require(editor.range(of: "update(editorID, hasChanges: false)", range: save.upperBound ..< editor.endIndex))
+        #expect(editor[save.upperBound ..< clear.lowerBound].contains("return"))
+    }
+
+    @Test("Replacing duplicates never drops a renamed or same-named action")
+    func replaceImportKeepsEveryAction() throws {
+        let kept = Script(name: "A", content: "echo old")
+        var renamed = kept
+        renamed.name = "B"
+        let other = Script(name: "A", content: "echo other")
+        for order in [[renamed, other], [other, renamed]] {
+            let folder = try folder()
+            defer { try? FileManager.default.removeItem(at: folder) }
+            try write([kept], to: folder)
+            let file = folder.appendingPathComponent("import.json")
+            try JSONEncoder().encode(order).write(to: file)
+            let store = relaunch(folder)
+            let summary = try store.importScripts(from: file, mode: .replaceDuplicates)
+            #expect(summary.updated == 1)
+            #expect(summary.added == 1)
+            #expect(Set(store.scripts.map(\.name)) == ["A", "B"])
+            #expect(store.scripts.first { $0.name == "A" }?.content == "echo other")
+        }
+    }
+
+    private static let gitInitFrom138 = """
+            (
+                cd "$1" || exit 1
+                git init
+                echo "# $(basename -- "$1")" > README.md
+                echo ".DS_Store" > .gitignore
+                echo "node_modules/" >> .gitignore
+                git add .
+                git commit -m "Initial commit"
+            )
+            osascript -e 'display notification "Git repository initialized" with title "SaneClick"'
+            """
 }
 
 /// The built-in shell actions, run on made-up files.
@@ -289,6 +368,76 @@ struct BuiltInActionBehaviorTests {
     private func isFailure(_ result: Result<String, ScriptError>, saying words: String? = nil) -> Bool {
         guard case let .failure(error) = result else { return false }
         return words.map { error.localizedDescription.contains($0) } ?? true
+    }
+
+    @Test("File actions succeed on ordinary files", arguments: [
+        "Make Executable", "Lock File", "Unlock File", "New Text File", "Duplicate with Timestamp",
+        "Compress to ZIP", "Create TAR.GZ", "Create SHA256 File", "Create Folder from Selection"
+    ])
+    func ordinaryFilesSucceed(name: String) async throws {
+        let folder = try folder()
+        let file = folder.appendingPathComponent("My file.txt")
+        defer {
+            try? FileManager.default.setAttributes([.immutable: false], ofItemAtPath: file.path)
+            try? FileManager.default.removeItem(at: folder)
+        }
+        try "hello".write(to: file, atomically: true, encoding: .utf8)
+        _ = try await run(name, [file]).get()
+        if name == "Lock File" {
+            #expect(try FileManager.default.attributesOfItem(atPath: file.path)[.immutable] as? Bool == true)
+        }
+        if name == "Make Executable" { #expect(FileManager.default.isExecutableFile(atPath: file.path)) }
+    }
+
+    @Test("Extract ZIP Here restores what Compress to ZIP saved")
+    func zipRoundTrip() async throws {
+        let folder = try folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appendingPathComponent("été note.txt")
+        try "hello".write(to: file, atomically: true, encoding: .utf8)
+        _ = try await run("Compress to ZIP", [file]).get()
+        try FileManager.default.removeItem(at: file)
+        _ = try await run("Extract ZIP Here", [folder.appendingPathComponent("été note.txt.zip")]).get()
+        #expect(try text(file) == "hello")
+    }
+
+    @Test("Making an archive or a minified copy never replaces an existing file")
+    func newFilesGetAFreeName() async throws {
+        let folder = try folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let source = folder.appendingPathComponent("data.json")
+        try "{ \"a\": 1 }".write(to: source, atomically: true, encoding: .utf8)
+        var cases = [("Compress to ZIP", "data.json.zip", "data.json 2.zip"), ("Create TAR.GZ", "data.json.tar.gz", "data.json 2.tar.gz")]
+        if case .success = await ScriptExecutor.executeBash(content: "command -v jq", paths: []) {
+            cases.append(("Minify JSON", "data.min.json", "data 2.min.json"))
+        }
+        for (name, existing, made) in cases {
+            let file = folder.appendingPathComponent(existing)
+            try "mine".write(to: file, atomically: true, encoding: .utf8)
+            _ = try await run(name, [source]).get()
+            #expect(try text(file) == "mine", "\(name)")
+            #expect(FileManager.default.fileExists(atPath: folder.appendingPathComponent(made).path), "\(name)")
+        }
+    }
+
+    @Test("Extract TAR.GZ Here never replaces an existing file")
+    func extractKeepsExistingFiles() async throws {
+        let folder = try folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let inner = folder.appendingPathComponent("My notes", isDirectory: true)
+        try FileManager.default.createDirectory(at: inner, withIntermediateDirectories: false)
+        let note = inner.appendingPathComponent("été note.txt")
+        try "archived".write(to: note, atomically: true, encoding: .utf8)
+        _ = try await run("Create TAR.GZ", [inner]).get()
+        let archive = folder.appendingPathComponent("My notes.tar.gz")
+
+        try "newer".write(to: note, atomically: true, encoding: .utf8)
+        #expect(try await isFailure(run("Extract TAR.GZ Here", [archive])))
+        #expect(try text(note) == "newer")
+
+        try FileManager.default.removeItem(at: note)
+        _ = try await run("Extract TAR.GZ Here", [archive]).get()
+        #expect(try text(note) == "archived")
     }
 
     @Test("Create .gitignore never replaces one that is there")

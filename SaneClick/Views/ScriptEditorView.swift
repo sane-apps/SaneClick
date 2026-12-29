@@ -3,7 +3,8 @@ import SwiftUI
 
 struct ScriptEditorView: View {
     let existingScript: Script?
-    let onSave: (Script) -> Void
+    /// Returns false when the action could not be saved.
+    let onSave: (Script) -> Bool
 
     @Environment(\.dismiss) private var dismiss
 
@@ -22,6 +23,7 @@ struct ScriptEditorView: View {
     @State private var outputMode: ScriptOutputMode
     @State private var confirmBeforeRun: Bool
     @State private var showingIconPicker = false
+    @State private var showingSaveFailure = false
     @State private var testResult: TestResult?
     @State private var isRunningTest = false
     @State private var editorID = UUID()
@@ -29,7 +31,7 @@ struct ScriptEditorView: View {
 
     @Environment(ScriptStore.self) private var scriptStore
 
-    init(script: Script?, onSave: @escaping (Script) -> Void) {
+    init(script: Script?, onSave: @escaping (Script) -> Bool) {
         existingScript = script
         self.onSave = onSave
 
@@ -71,6 +73,11 @@ struct ScriptEditorView: View {
         }
         .onDisappear {
             UnsavedActionEdits.shared.update(editorID, hasChanges: false)
+        }
+        .alert("Your action wasn’t saved", isPresented: $showingSaveFailure) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("SaneClick can’t change its saved actions right now. Your action is still open here. Copy anything you need, then quit and open SaneClick to try again.")
         }
         .sheet(isPresented: $showingIconPicker) {
             IconPickerView(selectedIcon: $icon)
@@ -356,7 +363,10 @@ struct ScriptEditorView: View {
             outputMode: outputMode,
             confirmBeforeRun: confirmBeforeRun
         )
-        onSave(script)
+        guard onSave(script) else {
+            showingSaveFailure = true
+            return
+        }
         UnsavedActionEdits.shared.update(editorID, hasChanges: false)
 
         dismiss()
@@ -577,6 +587,6 @@ struct TestOutputView: View {
 }
 
 #Preview {
-    ScriptEditorView(script: nil) { _ in }
+    ScriptEditorView(script: nil) { _ in true }
         .environment(ScriptStore.shared)
 }

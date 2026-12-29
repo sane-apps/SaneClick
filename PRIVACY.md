@@ -34,10 +34,12 @@ SaneClick stores the following locally on your Mac:
 
 ## When SaneClick Uses The Network
 
-SaneClick uses the network only when:
+SaneClick itself uses the network only when:
 
 - It checks for app updates, if update checks are enabled
 - It validates your license key with SaneApps’ license server (`license.saneapps.com`) when you activate, and rechecks periodically afterward (the app keeps working offline for up to 30 days between checks)
+
+Actions you choose to run can use the network themselves. For example, Run npm install downloads packages from the npm registry.
 
 Your files and script contents are not sent to SaneApps.
 

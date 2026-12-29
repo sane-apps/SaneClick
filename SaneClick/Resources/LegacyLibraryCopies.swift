@@ -1,7 +1,8 @@
 import CryptoKit
 import Foundation
 
-/// Fingerprints of every text a built-in action has shipped with, up to and including 1.3.8.
+/// Fingerprints of every text a built-in action has shipped with, up to and including 1.3.8,
+/// plus texts replaced since.
 ///
 /// Customers keep a saved copy of each built-in action they turn on. When we fix an
 /// action's text, its saved copies must still be recognised so they get the fix too.
@@ -31,7 +32,7 @@ enum LegacyLibraryCopies {
     static let fingerprints: [String: Set<String>] = [
         "Base64 Encode": ["507b1c890b62644c", "e3d6fd5082da3ba4"],
         "Combine Images into PDF": ["956f81c05f04441f"],
-        "Compress to ZIP": ["067875aa3233c9bc", "32a2801109357a8d"],
+        "Compress to ZIP": ["067875aa3233c9bc", "25c21458e5dea46f", "32a2801109357a8d"],
         "Convert to JPEG": ["44e4752877042959", "49cdeafeb5db09ca", "644cc8f618792791"],
         "Convert to PNG": ["b8c438f4e0e25364", "c9fcbe43551bafea", "d34a83b8258b83c4"],
         "Copy Filename": ["becaa05a8f769455"],
@@ -46,11 +47,11 @@ enum LegacyLibraryCopies {
         "Create @2x Copy": ["416fb7604ffe01ca", "7bacc2b7ae764640", "9fda3e09ad8a2d07"],
         "Create Folder from Selection": ["50cb10fc06f86bd7", "da290684c5c7ceae"],
         "Create SHA256 File": ["eaaac14f96b8d507"],
-        "Create TAR.GZ": ["058244008fb4a5c8", "5ef9cfb70bbda866"],
+        "Create TAR.GZ": ["058244008fb4a5c8", "5ef9cfb70bbda866", "bc437e2fab91a880"],
         "Create Thumbnail (256px)": ["3bea0b342abbca0a", "5e3496089414eb84", "9ee9d22790590872"],
         "Delete .DS_Store Files": ["54a19a639d95e6b9", "b73b4cee3482a8ba"],
         "Duplicate with Timestamp": ["9e0f8e8573b67c9c"],
-        "Extract TAR.GZ Here": ["c63bef50e7dd6cda"],
+        "Extract TAR.GZ Here": ["18ebd24cff014d76", "c63bef50e7dd6cda"],
         "Extract ZIP Here": ["69b4d5c4b0f9f52c", "a46991c0f67cbce7"],
         "Flatten Folder": ["1d2231536d802c8d", "5efae15b2c2190cb"],
         "Force Close Apps Using File": ["3537516bd45baafc", "488afb49b50a9f52"],
@@ -60,11 +61,11 @@ enum LegacyLibraryCopies {
         "Get Image Dimensions": ["172cdc8a90c3c6af", "5c8b6ea64159a089"],
         "Git Init": ["3e5fcbfbcccab776", "57114c928b6593f3"],
         "HEIC to JPEG": ["2e9d8e1889249251", "636bbc0e7dfaafda", "ecdf4cd3eeca1c33"],
-        "Lock File": ["6ba3dfbfa0c9fb7e", "c50b4ae57d8b38c8"],
+        "Lock File": ["6ba3dfbfa0c9fb7e", "c50b4ae57d8b38c8", "f3845a9e57943572"],
         "Lowercase Filenames": ["433fcabe1d999b77", "71904d0b81e93a84"],
         "MD5 Hash": ["c3fce58063e7ad5f"],
-        "Make Executable": ["2049ce5d1b8f871b", "cf8bcb1b233c3dde"],
-        "Minify JSON": ["bdd17a804e67b385", "f5b1b5d55ccfb41f"],
+        "Make Executable": ["2049ce5d1b8f871b", "cf8bcb1b233c3dde", "f625bc5a132c290e"],
+        "Minify JSON": ["4db23207e4700bb8", "bdd17a804e67b385", "f5b1b5d55ccfb41f"],
         "Move to Folder...": ["870a6a9598a709d9"],
         "New Text File": ["ff9debf82302a2dc"],
         "Open in Cursor": ["b8125c99c312c0be"],
@@ -88,8 +89,8 @@ enum LegacyLibraryCopies {
         "Secure Delete": ["5af951ace5353bb9", "859a6005d92df224"],
         "Show Hidden Files": ["e2302f150c48fc67"],
         "Split PDF into Pages": ["604a337b3f956e5e"],
-        "Start Python Server": ["206daf53730ef4ce", "34a7cd9a2179dc50"],
-        "Unlock File": ["39181864fca82da3", "cb4b4022ae0d7641"],
+        "Start Python Server": ["206daf53730ef4ce", "34a7cd9a2179dc50", "72e3b8aa5ec0d016"],
+        "Unlock File": ["39181864fca82da3", "cb4b4022ae0d7641", "f53c62a8186ca955"],
         "View Raw Data": ["b6511403aa02b2ef"]
     ]
 }

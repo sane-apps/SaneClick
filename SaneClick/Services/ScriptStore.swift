@@ -117,17 +117,20 @@ final class ScriptStore {
 
     // MARK: - CRUD Operations
 
-    func addScript(_ script: Script) {
+    /// False when the action could not be saved, so the editor can keep the draft.
+    @discardableResult
+    func addScript(_ script: Script) -> Bool {
         loadIfNeeded()
-        guard !editsPaused else { return }
+        guard !editsPaused else { return false }
         #if APP_STORE
-            guard let sanitized = sanitizeForAppStore(script) else { return }
+            guard let sanitized = sanitizeForAppStore(script) else { return false }
             scripts.append(sanitized)
         #else
             scripts.append(script)
         #endif
         saveScripts()
         notifyExtension()
+        return !editsPaused
     }
 
     func setLibraryScript(_ libraryScript: ScriptLibrary.LibraryScript, isEnabled: Bool) {
@@ -150,18 +153,21 @@ final class ScriptStore {
         notifyExtension()
     }
 
-    func updateScript(_ script: Script) {
+    /// False when the action could not be saved, so the editor can keep the draft.
+    @discardableResult
+    func updateScript(_ script: Script) -> Bool {
         loadIfNeeded()
-        guard !editsPaused else { return }
-        guard let index = scripts.firstIndex(where: { $0.id == script.id }) else { return }
+        guard !editsPaused else { return false }
+        guard let index = scripts.firstIndex(where: { $0.id == script.id }) else { return false }
         #if APP_STORE
-            guard let sanitized = sanitizeForAppStore(script) else { return }
+            guard let sanitized = sanitizeForAppStore(script) else { return false }
             scripts[index] = sanitized
         #else
             scripts[index] = script
         #endif
         saveScripts()
         notifyExtension()
+        return !editsPaused
     }
 
     func deleteScript(_ script: Script) {
@@ -294,6 +300,7 @@ final class ScriptStore {
             #else
                 scripts = saved
             #endif
+            normalizeLibraryScriptDuplicates()
         } else {
             scripts = []
         }
@@ -332,7 +339,12 @@ final class ScriptStore {
                 scripts = sanitizeForAppStore(scripts)
             #endif
             lastScripts = data
-            guard !editsPaused else { return }
+            // Finder can still run these while saving is off, so an old copy of a
+            // built-in action must never be the one that runs.
+            guard !editsPaused else {
+                normalizeLibraryScriptDuplicates()
+                return
+            }
             let loadedCount = scripts.count
             storeLogger.info("Loaded \(loadedCount) scripts")
             applyLibraryDefaultsIfNeeded()
@@ -655,13 +667,10 @@ final class ScriptStore {
         var updated = 0
         var skipped = 0
 
-        var indexById = [UUID: Int]()
-        var indexByName = [String: Int]()
-
-        for (index, script) in scripts.enumerated() {
-            indexById[script.id] = index
-            indexByName[script.name.lowercased()] = index
-        }
+        // Match against the list as it is now, not as it was before this import. An action
+        // this import has already placed, or will match by ID, is never replaced by name.
+        let importedIDs = Set(scriptsToImport.map(\.id))
+        var placedIDs = Set<UUID>()
 
         for script in scriptsToImport {
             var incoming = script
@@ -675,7 +684,7 @@ final class ScriptStore {
                 }
             }
 
-            if let index = indexById[incoming.id] {
+            if let index = scripts.firstIndex(where: { $0.id == incoming.id }) {
                 if mode == .replaceDuplicates {
                     scripts[index] = incoming
                     updated += 1
@@ -685,7 +694,10 @@ final class ScriptStore {
                 continue
             }
 
-            if let index = indexByName[incoming.name.lowercased()] {
+            if let index = scripts.lastIndex(where: {
+                $0.name.lowercased() == incoming.name.lowercased()
+                    && (mode != .replaceDuplicates || !(importedIDs.contains($0.id) || placedIDs.contains($0.id)))
+            }) {
                 if mode == .replaceDuplicates {
                     let existingId = scripts[index].id
                     let replacement = Script(
@@ -706,7 +718,7 @@ final class ScriptStore {
                         libraryCategory: incoming.libraryCategory
                     )
                     scripts[index] = replacement
-                    indexByName[replacement.name.lowercased()] = index
+                    placedIDs.insert(existingId)
                     updated += 1
                 } else {
                     skipped += 1
@@ -715,9 +727,6 @@ final class ScriptStore {
             }
 
             scripts.append(incoming)
-            let newIndex = scripts.count - 1
-            indexById[incoming.id] = newIndex
-            indexByName[incoming.name.lowercased()] = newIndex
             added += 1
         }
 

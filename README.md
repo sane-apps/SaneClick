@@ -44,7 +44,7 @@ SaneClick gives you **62 ready-to-use actions** — no scripting required. Brows
 - **One-Click Install**: Toggle actions on/off instantly
 - **Smart Filtering**: Actions appear only for matching file types
 - **Image and Media Tools**: Convert, resize, strip metadata, OCR text, and handle common file chores from Finder
-- **PDF and File Workflows**: Merge PDFs, hash files, copy paths, create archives, and clean names without opening extra apps
+- **PDF and File Workflows**: Combine images into a PDF, hash files, copy paths, create archives, and clean names without opening extra apps
 - **Custom Scripts**: Power users can write Bash, AppleScript, or Automator workflows
 - **Categories**: Essentials, Files & Folders, Images & Media, Coding, Advanced
 
@@ -58,7 +58,7 @@ Finder actions process selected files on your Mac. SaneClick does not upload fil
 
 | Feature | Description |
 |---------|-------------|
-| **62 Pre-built Actions** | Copy paths, convert images, open in Terminal, OCR images, merge PDFs, and more |
+| **62 Pre-built Actions** | Copy paths, convert images, open in Terminal, OCR images, combine images into a PDF, and more |
 | **5 Categories** | Essentials, Files & Folders, Images & Media, Coding, Advanced |
 | **Smart Filtering** | Actions appear only for matching file types |
 | **Selection Count Filtering** | Show actions only for single files or multi-select (min/max) |
@@ -66,7 +66,7 @@ Finder actions process selected files on your Mac. SaneClick does not upload fil
 | **One-Click Install** | Toggle actions on/off instantly |
 | **Custom Scripts** | Write Bash, AppleScript, or Automator workflows |
 | **Test Before Save** | Run scripts on real files with output preview before committing |
-| **Import/Export** | Share scripts as JSON (Skip duplicates or Replace duplicates — same-name matches only, the library is never wiped) |
+| **Import/Export** | Share scripts as JSON (Skip duplicates or Replace duplicates — matches the same saved action first, then the same name; the library is never wiped) |
 | **Menu Bar Quick Access** | Status bar icon for quick settings, Finder restart, and updates |
 | **Extension Status Monitor** | Color-coded status (green/orange/red) with one-click Finder restart |
 | **App Visibility** | Show/hide the menu bar icon or Dock icon while always keeping one entry point visible |

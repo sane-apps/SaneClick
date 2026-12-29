@@ -317,7 +317,9 @@ extension ScriptLibrary {
                     PARENT=$(dirname -- "$f")
                     NAME=$(basename -- "$f")
                     cd "$PARENT" || exit 1
-                    zip -r -- "${NAME}.zip" "$NAME"
+                    OUT="${NAME}.zip"; N=2
+                    while [ -e "$OUT" ] || [ -L "$OUT" ]; do OUT="${NAME} $N.zip"; N=$((N + 1)); done
+                    zip -r "./$OUT" -- "$NAME"
                 ) || STATUS=1
             done
             [ "$STATUS" = 0 ] || exit 1
@@ -358,7 +360,9 @@ extension ScriptLibrary {
                     PARENT=$(dirname -- "$f")
                     NAME=$(basename -- "$f")
                     cd "$PARENT" || exit 1
-                    tar -czvf "${NAME}.tar.gz" -- "$NAME"
+                    OUT="${NAME}.tar.gz"; N=2
+                    while [ -e "$OUT" ] || [ -L "$OUT" ]; do OUT="${NAME} $N.tar.gz"; N=$((N + 1)); done
+                    tar -czvf "$OUT" -- "$NAME"
                 ) || STATUS=1
             done
             [ "$STATUS" = 0 ] || exit 1
@@ -376,7 +380,21 @@ extension ScriptLibrary {
             content: """
             STATUS=0
             for f in "$@"; do
-                tar -xzf "$f" -C "$(dirname -- "$f")" || STATUS=1
+                DIR=$(dirname -- "$f")
+                LIST=$(LC_ALL=en_US.UTF-8 tar -tzf "$f") || { STATUS=1; continue; }
+                TAKEN=$(printf '%s\\n' "$LIST" | while IFS= read -r ITEM; do
+                    if [ -L "$DIR/$ITEM" ] || { [ -e "$DIR/$ITEM" ] && [ ! -d "$DIR/$ITEM" ]; }; then
+                        printf '%s' "$ITEM"
+                        break
+                    fi
+                done)
+                if [ -n "$TAKEN" ]; then
+                    echo "$(basename -- "$f") was not extracted because $TAKEN is already here. Move or rename it, then try again." >&2
+                    STATUS=1
+                    continue
+                fi
+                # -k keeps any file that is already here.
+                tar -xkzf "$f" -C "$DIR" || STATUS=1
             done
             [ "$STATUS" = 0 ] || exit 1
             osascript -e 'display notification "TAR.GZ extracted" with title "SaneClick"'
@@ -394,7 +412,7 @@ extension ScriptLibrary {
             content: """
             STATUS=0
             for f in "$@"; do
-                chflags uchg -- "$f" || STATUS=1
+                chflags uchg "$f" || STATUS=1
             done
             [ "$STATUS" = 0 ] || exit 1
             osascript -e 'display notification "File(s) locked" with title "SaneClick"'
@@ -411,7 +429,7 @@ extension ScriptLibrary {
             content: """
             STATUS=0
             for f in "$@"; do
-                chflags nouchg -- "$f" || STATUS=1
+                chflags nouchg "$f" || STATUS=1
             done
             [ "$STATUS" = 0 ] || exit 1
             osascript -e 'display notification "File(s) unlocked" with title "SaneClick"'

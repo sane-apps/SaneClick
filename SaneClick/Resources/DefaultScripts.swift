@@ -285,7 +285,7 @@ enum ScriptLibrary {
             content: """
             STATUS=0
             for f in "$@"; do
-                chmod +x -- "$f" || STATUS=1
+                chmod +x "$f" || STATUS=1
             done
             [ "$STATUS" = 0 ] || exit 1
             osascript -e 'display notification "File(s) made executable" with title "SaneClick"'
@@ -468,8 +468,10 @@ enum ScriptLibrary {
             fi
             STATUS=0
             for f in "$@"; do
+                OUT="${f%.*}.min.json"; N=2
+                while [ -e "$OUT" ] || [ -L "$OUT" ]; do OUT="${f%.*} $N.min.json"; N=$((N + 1)); done
                 TEMP=$(mktemp) || exit 1
-                if jq -c '.' "$f" > "$TEMP" && chmod "$(stat -f %Lp -- "$f")" "$TEMP" && mv -f -- "$TEMP" "${f%.*}.min.json"; then
+                if jq -c '.' "$f" > "$TEMP" && chmod "$(stat -f %Lp -- "$f")" "$TEMP" && mv -n -- "$TEMP" "$OUT" && [ ! -e "$TEMP" ]; then
                     continue
                 fi
                 rm -f -- "$TEMP"
@@ -554,8 +556,25 @@ enum ScriptLibrary {
             name: "Start Python Server",
             type: .bash,
             content: """
-            (cd "$1" && python3 -m http.server 8000 --bind 127.0.0.1 </dev/null >/dev/null 2>&1) &
-            sleep 1 && open "http://127.0.0.1:8000"
+            PORT=8000
+            cd "$1" || exit 1
+            if nc -z 127.0.0.1 "$PORT" >/dev/null 2>&1; then
+                echo "Port $PORT is already in use. Stop the other server, then try again." >&2
+                exit 1
+            fi
+            python3 -m http.server "$PORT" --bind 127.0.0.1 </dev/null >/dev/null 2>&1 &
+            SERVER=$!
+            for TRY in 1 2 3 4 5 6 7 8 9 10; do
+                sleep 1
+                kill -0 "$SERVER" 2>/dev/null || break
+                if nc -z 127.0.0.1 "$PORT" >/dev/null 2>&1; then
+                    open "http://127.0.0.1:$PORT"
+                    exit
+                fi
+            done
+            kill "$SERVER" 2>/dev/null
+            echo "The server did not start. Check that Python 3 is installed on this Mac." >&2
+            exit 1
             """,
             icon: "network",
             appliesTo: .foldersOnly,

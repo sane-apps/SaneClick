@@ -10,7 +10,13 @@ Built-in actions that rename, reorganize or delete files now ask first. Git
 Init and Create .gitignore never replace a file you already have.
 
 - If an action fails, SaneClick tells you what went wrong.
+- Making a ZIP, TAR.GZ or minified JSON file, or extracting a TAR.GZ, never
+  replaces a file you already have.
+- If SaneClick can’t save an action you are editing, your text stays open.
+- Importing with Replace duplicates no longer drops a renamed action.
+- Start Python Server says when port 8000 is already in use.
 - Lowercase Filenames works on every Mac disk.
+- Compress to ZIP works on current macOS versions.
 - Open in VS Code and Open in Cursor need no setup in Terminal.
 - Extract TAR.GZ Here and Open in Xcode appear for the files and projects they
   are made for.
