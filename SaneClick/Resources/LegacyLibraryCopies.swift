@@ -32,7 +32,7 @@ enum LegacyLibraryCopies {
     static let fingerprints: [String: Set<String>] = [
         "Base64 Encode": ["507b1c890b62644c", "e3d6fd5082da3ba4"],
         "Combine Images into PDF": ["956f81c05f04441f"],
-        "Compress to ZIP": ["067875aa3233c9bc", "25c21458e5dea46f", "32a2801109357a8d"],
+        "Compress to ZIP": ["067875aa3233c9bc", "25c21458e5dea46f", "32a2801109357a8d", "e1b02c680dface14"],
         "Convert to JPEG": ["44e4752877042959", "49cdeafeb5db09ca", "644cc8f618792791"],
         "Convert to PNG": ["b8c438f4e0e25364", "c9fcbe43551bafea", "d34a83b8258b83c4"],
         "Copy Filename": ["becaa05a8f769455"],
@@ -47,7 +47,7 @@ enum LegacyLibraryCopies {
         "Create @2x Copy": ["416fb7604ffe01ca", "7bacc2b7ae764640", "9fda3e09ad8a2d07"],
         "Create Folder from Selection": ["50cb10fc06f86bd7", "da290684c5c7ceae"],
         "Create SHA256 File": ["eaaac14f96b8d507"],
-        "Create TAR.GZ": ["058244008fb4a5c8", "5ef9cfb70bbda866", "bc437e2fab91a880"],
+        "Create TAR.GZ": ["058244008fb4a5c8", "0a13449ad8e9d10b", "5ef9cfb70bbda866", "bc437e2fab91a880"],
         "Create Thumbnail (256px)": ["3bea0b342abbca0a", "5e3496089414eb84", "9ee9d22790590872"],
         "Delete .DS_Store Files": ["54a19a639d95e6b9", "b73b4cee3482a8ba"],
         "Duplicate with Timestamp": ["9e0f8e8573b67c9c"],

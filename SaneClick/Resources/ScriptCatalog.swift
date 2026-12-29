@@ -317,9 +317,18 @@ extension ScriptLibrary {
                     PARENT=$(dirname -- "$f")
                     NAME=$(basename -- "$f")
                     cd "$PARENT" || exit 1
-                    OUT="${NAME}.zip"; N=2
-                    while [ -e "$OUT" ] || [ -L "$OUT" ]; do OUT="${NAME} $N.zip"; N=$((N + 1)); done
-                    zip -r "./$OUT" -- "$NAME"
+                    WORK=$(mktemp -d "$PWD/.saneclick.XXXXXX") || exit 1
+                    NEW="$WORK/new.zip"
+                    trap 'rm -f -- "$NEW"; rmdir -- "$WORK"' EXIT
+                    zip -r "$NEW" -- "$NAME" || exit 1
+                    # mv -n never replaces a file, even one that arrived while this ran.
+                    for N in $(seq 1 999); do
+                        OUT="${NAME}.zip"
+                        [ "$N" = 1 ] || OUT="${NAME} $N.zip"
+                        mv -n "$NEW" "./$OUT"
+                        [ -e "$NEW" ] || exit 0
+                    done
+                    exit 1
                 ) || STATUS=1
             done
             [ "$STATUS" = 0 ] || exit 1
@@ -360,9 +369,18 @@ extension ScriptLibrary {
                     PARENT=$(dirname -- "$f")
                     NAME=$(basename -- "$f")
                     cd "$PARENT" || exit 1
-                    OUT="${NAME}.tar.gz"; N=2
-                    while [ -e "$OUT" ] || [ -L "$OUT" ]; do OUT="${NAME} $N.tar.gz"; N=$((N + 1)); done
-                    tar -czvf "$OUT" -- "$NAME"
+                    WORK=$(mktemp -d "$PWD/.saneclick.XXXXXX") || exit 1
+                    NEW="$WORK/new.tar.gz"
+                    trap 'rm -f -- "$NEW"; rmdir -- "$WORK"' EXIT
+                    tar -czvf "$NEW" "./$NAME" || exit 1
+                    # mv -n never replaces a file, even one that arrived while this ran.
+                    for N in $(seq 1 999); do
+                        OUT="${NAME}.tar.gz"
+                        [ "$N" = 1 ] || OUT="${NAME} $N.tar.gz"
+                        mv -n "$NEW" "./$OUT"
+                        [ -e "$NEW" ] || exit 0
+                    done
+                    exit 1
                 ) || STATUS=1
             done
             [ "$STATUS" = 0 ] || exit 1

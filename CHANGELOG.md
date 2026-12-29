@@ -13,7 +13,7 @@ Init and Create .gitignore never replace a file you already have.
 - Making a ZIP, TAR.GZ or minified JSON file, or extracting a TAR.GZ, never
   replaces a file you already have.
 - If SaneClick can’t save an action you are editing, your text stays open.
-- Importing with Replace duplicates no longer drops a renamed action.
+- Importing with Replace duplicates keeps every action in the file.
 - Start Python Server says when port 8000 is already in use.
 - Lowercase Filenames works on every Mac disk.
 - Compress to ZIP works on current macOS versions.

@@ -389,6 +389,19 @@ struct BuiltInActionBehaviorTests {
         if name == "Make Executable" { #expect(FileManager.default.isExecutableFile(atPath: file.path)) }
     }
 
+    @Test("Create TAR.GZ saves a file whose name starts with @, and leaves no work folder")
+    func archiveOfAnAtSignName() async throws {
+        let folder = try folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appendingPathComponent("@notes.txt")
+        try "hello".write(to: file, atomically: true, encoding: .utf8)
+        _ = try await run("Create TAR.GZ", [file]).get()
+        #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted() == ["@notes.txt", "@notes.txt.tar.gz"])
+        try FileManager.default.removeItem(at: file)
+        _ = try await run("Extract TAR.GZ Here", [folder.appendingPathComponent("@notes.txt.tar.gz")]).get()
+        #expect(try text(file) == "hello")
+    }
+
     @Test("Extract ZIP Here restores what Compress to ZIP saved")
     func zipRoundTrip() async throws {
         let folder = try folder()

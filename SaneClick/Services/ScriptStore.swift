@@ -18,7 +18,7 @@ enum ScriptImportMode: String, CaseIterable {
     var detail: String {
         switch self {
         case .skipDuplicates: "Keep existing actions if names match"
-        case .replaceDuplicates: "Overwrite existing actions with same name"
+        case .replaceDuplicates: "Replace the same action, or one with the same name"
         }
     }
 }
