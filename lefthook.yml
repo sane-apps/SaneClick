@@ -1,1 +1,82 @@
-../../infra/SaneProcess/templates/lefthook.yml
+# SaneApps Standard Git Hooks (via Lefthook)
+# Source of truth: infra/SaneProcess/templates/lefthook.yml
+#
+# Install: lefthook install (once per clone, on every machine that clones it)
+# Skip:    LEFTHOOK=0 git commit ...
+#
+# No Bundler required — uses system swiftlint + SaneMaster.rb directly.
+# Projects WITH Bundler can override individual commands in lefthook-local.yml,
+# but that file must stay untracked and machine-local.
+#
+# Every lane here runs on macOS and on Linux (sane-local). The Swift lanes need
+# swiftlint, which is macOS-only, so they announce a skip instead of failing the
+# commit; pre-push routes the build to the Mac mini instead of running locally.
+# Without that, `lefthook install` was unusable on sane-local and its clones had
+# no hooks at all: pushes from there ran nothing.
+
+pre-commit:
+  parallel: true
+  commands:
+    project_files:
+      run: python3 -B "$HOME/SaneApps/infra/SaneProcess/scripts/project_check.py"
+    lint:
+      glob: "*.swift"
+      run: |
+        command -v swiftlint >/dev/null 2>&1 || {
+          echo "⏭️  swiftlint lint SKIPPED: swiftlint is not installed on this host (macOS-only). Swift lint runs on the Mac mini."
+          exit 0
+        }
+        swiftlint lint --fix {staged_files} && git add {staged_files}
+
+    file_size_check:
+      glob: "*.swift"
+      run: |
+        command -v swiftlint >/dev/null 2>&1 || {
+          echo "⏭️  file size check SKIPPED: swiftlint is not installed on this host (macOS-only)."
+          exit 0
+        }
+        swiftlint lint --strict {staged_files} 2>&1 | grep -q "file_length.*error" \
+          && (echo "❌ File exceeds 800 lines. Refactor before committing." && exit 1) \
+          || exit 0
+
+pre-push:
+  parallel: false
+  commands:
+    verify:
+      # macOS: verify builds here, unless this commit already passed, the push
+      # only changes documents, website files, or GitHub workflows, or the app
+      # is approved to run those tests on GitHub after the push.
+      #
+      # env -u BUNDLE_PATH/RUBYOPT: the lefthook shim sets BUNDLE_PATH=vendor/bundle
+      # when a Gemfile.lock exists, but these projects' gems are system-installed
+      # (header above: "No Bundler required"). A partial vendor/bundle then makes
+      # bundler/setup fail with GemNotFound and crashes every push. Strip those
+      # vars so verify resolves gems from the system home.
+      #
+      # Anywhere else: this host has no Xcode, and SaneMaster cannot route verify
+      # to the Mini from here (its routing layer needs a shell the Mini's gate
+      # refuses), so the push hands verify to the Mini through the gate instead.
+      # prepush_verify_on_mini.rb explains the whole route and its limits.
+      run: |
+        if [ "$(uname -s)" = "Darwin" ]; then
+          route="$HOME/SaneApps/infra/SaneProcess/scripts/hooks/prepush_verify_on_mini.rb"
+          refs=$(cat || true)
+          if [ -f "$route" ]; then
+            word=$(printf '%s' "$refs" | ruby "$route" --decide || true)
+            case "$word" in
+              skip|reuse|github) exit 0 ;;
+            esac
+          fi
+          env -u BUNDLE_PATH -u RUBYOPT ./scripts/SaneMaster.rb verify
+          code=$?
+          if [ "$code" -eq 0 ] && [ -f "$route" ]; then
+            printf '%s' "$refs" | ruby "$route" --record-pass || true
+          fi
+          exit "$code"
+        fi
+        route="$HOME/SaneApps/infra/SaneProcess/scripts/hooks/prepush_verify_on_mini.rb"
+        [ -f "$route" ] || {
+          echo "❌ pre-push: no SaneProcess checkout at $route, so verify cannot be routed to the Mac mini."
+          exit 1
+        }
+        exec ruby "$route"
