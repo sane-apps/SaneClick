@@ -165,7 +165,7 @@ appstore:
 
         Files stay on your Mac.
       keywords: "context,menu,batch,rename,ocr,pdf,convert,image,resize,hash,copy,path,terminal,folder,duplicate"
-      whats_new: "This update no longer sends anonymous usage counts. The welcome screen's privacy page now says so."
+      whats_new: "Lowercase Filenames now works on every Mac disk. Rename with Sequence follows Finder's order, so File 2 comes before File 10. Actions on a folder in the Finder sidebar always use that folder, not the files selected in the window. Command-Q works while a sheet is open."
       marketing_url: "https://saneclick.com"
   copyright: "2026 SaneApps"
   content_rights_declaration: "DOES_NOT_USE_THIRD_PARTY_CONTENT"
