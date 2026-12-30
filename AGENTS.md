@@ -41,10 +41,15 @@ Product roster & pricing (canonical): see ~/SaneApps/infra/SaneProcess/docs/FLEE
 5. **Script execution happens in the host app** — the extension sends a notification, the app executes.
 6. **Always live-verify the real Finder menu** after menu changes; a green build is not proof the menu renders.
 
-## Build, Test, Release (Mini-first)
+## Build and test
 
-- Canonical route: run `./scripts/SaneMaster.rb verify` on the Mac Mini (build + tests).
-- Local Xcode builds on the Air are an explicitly-approved fallback only.
+The order is in SaneProcess `docs/AI_RESOURCES.md`. From this checkout, before a Mini build or test:
+
+```bash
+./scripts/SaneMaster.rb github_mac --app SaneClick --commit SHA
+```
+
+Do not prefix that with ruby. `SHA` is the full commit. Call it before the heavy lock. If GitHub's Mac queue is still waiting after 20 minutes, the command cancels that run and exits 75. It does not start the Mini. Exit 75 means the Mini job may start. An app that is not proven yet may still use the Mini queue. A green run does not replace the Mini until three matching test counts are accepted. Release is never refused. The Mini still does signing, notarizing, uploads, Mac screen checks, update checks, and tests that need a real screen, camera or Touch ID. Do not build on the Air.
 - Release: `bash ~/SaneApps/infra/SaneProcess/scripts/release.sh --project <path> --full` (ships ZIPs).
 
 ## Testing Strategy
