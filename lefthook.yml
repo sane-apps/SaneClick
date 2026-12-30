@@ -43,6 +43,7 @@ pre-push:
   parallel: false
   commands:
     verify:
+      use_stdin: true
       # macOS: verify builds here, unless this commit already passed, the push
       # only changes documents, website files, or GitHub workflows, or the app
       # is approved to run those tests on GitHub after the push.
