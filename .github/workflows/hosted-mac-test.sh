@@ -14,6 +14,9 @@ if [[ ! -x "$DEVELOPER_DIR/usr/bin/xcodebuild" ]]; then
   exit 1
 fi
 
+# Tests that run git or python3 use the Mac's selected Xcode, which must match the one running the tests.
+sudo xcode-select -s "$DEVELOPER_DIR"
+
 xcode_ver="$("$DEVELOPER_DIR/usr/bin/xcodebuild" -version | paste -sd ' ' -)"
 echo "XCODE $xcode_ver"
 echo "COMMIT $(git rev-parse HEAD)"
@@ -127,6 +130,11 @@ if [[ "$build_status" -eq 0 ]]; then
   boot_start=$(date +%s)
   wait
   echo "SIMULATOR_WAIT_AFTER_BUILD_S $(( $(date +%s) - boot_start ))"
+  # One test reads SaneUI's source beside the repo, as on our Macs. Link the pinned copy the build downloaded.
+  if [[ -d "$derived/SourcePackages/checkouts/SaneUI" ]]; then
+    mkdir -p ../infra
+    ln -sfn "$derived/SourcePackages/checkouts/SaneUI" ../infra/SaneUI
+  fi
   test_start=$(date +%s)
   set +e
   xcodebuild "${common[@]}" test-without-building -resultBundlePath "$results/unit.xcresult" "${only[@]}" "${signing[@]}" "${cache_args[@]}"
