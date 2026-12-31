@@ -43,10 +43,12 @@ pre-push:
   parallel: false
   commands:
     verify:
+      # Git sends the pushed refs on stdin. Lefthook hides that unless asked.
       use_stdin: true
-      # macOS: verify builds here, unless this commit already passed, the push
-      # only changes documents, website files, or GitHub workflows, or the app
-      # is approved to run those tests on GitHub after the push.
+      # On the Mini: verify builds here, unless this commit already passed, the
+      # push only changes documents, website files, or GitHub workflows, or the
+      # app is approved to run those tests on GitHub after the push. The Air
+      # never builds locally; it uses the Mini route below.
       #
       # env -u BUNDLE_PATH/RUBYOPT: the lefthook shim sets BUNDLE_PATH=vendor/bundle
       # when a Gemfile.lock exists, but these projects' gems are system-installed
@@ -59,8 +61,17 @@ pre-push:
       # refuses), so the push hands verify to the Mini through the gate instead.
       # prepush_verify_on_mini.rb explains the whole route and its limits.
       run: |
+        route="$HOME/SaneApps/infra/SaneProcess/scripts/hooks/prepush_verify_on_mini.rb"
+        # The Air must never run the app build locally. It uses the same
+        # gate-legal Mini route as Linux. The Mini itself keeps the local lane.
+        if [ "$(uname -s)" = "Darwin" ] && ! hostname | grep -qi 'mac-mini'; then
+          [ -f "$route" ] || {
+            echo "❌ pre-push: no SaneProcess checkout at $route, so verify cannot be routed to the Mac mini."
+            exit 1
+          }
+          exec ruby "$route" --force-mini
+        fi
         if [ "$(uname -s)" = "Darwin" ]; then
-          route="$HOME/SaneApps/infra/SaneProcess/scripts/hooks/prepush_verify_on_mini.rb"
           refs=$(cat || true)
           if [ -f "$route" ]; then
             word=$(printf '%s' "$refs" | ruby "$route" --decide || true)
@@ -75,7 +86,6 @@ pre-push:
           fi
           exit "$code"
         fi
-        route="$HOME/SaneApps/infra/SaneProcess/scripts/hooks/prepush_verify_on_mini.rb"
         [ -f "$route" ] || {
           echo "❌ pre-push: no SaneProcess checkout at $route, so verify cannot be routed to the Mac mini."
           exit 1
