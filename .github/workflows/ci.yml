@@ -1,15 +1,9 @@
 name: CI
 
-# Manual only. SaneProcess scripts/validation_report.rb requires
-# workflow_dispatch unless the file documents
-# SANEAPPS_GITHUB_HOSTED_EXCEPTION: <reason>. This trial stays manual.
+# Manual only.
 # No secrets and no code signing. A green run here is not release proof.
 # The Mini keeps the full check until the measured numbers are accepted.
-# SANEAPPS_GITHUB_HOSTED_EXCEPTION: GitHub cannot start a manual workflow that is not on main yet, so a push
-# to this one trial branch starts it. Remove the push trigger before the merge.
 on:
-  push:
-    branches: [trial/github-mac-tests]
   workflow_dispatch:
     inputs:
       cache:
@@ -50,6 +44,10 @@ jobs:
       TEST_DIR: Tests
       CACHE: ${{ inputs.cache }}
       SHARD: ${{ inputs.shard }}
+      LEFT_OUT: |
+        SaneClickTests/AppStoreNativeActionTests/copyTextFromImageRecognizesText()
+        SaneClickTests/AppStoreNativeActionTests/copyTextFromImageHonorsOrientation()
+        SaneClickTests/AppStoreNativeActionTests/saveTextFromImageWritesSidecar()
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -74,6 +72,8 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: test-results
-          path: ${{ runner.temp }}/test-results/*.tests.json
+          path: |
+            ${{ runner.temp }}/test-results/*.tests.json
+            ${{ runner.temp }}/test-results/known-tests.json
           retention-days: 7
           if-no-files-found: error

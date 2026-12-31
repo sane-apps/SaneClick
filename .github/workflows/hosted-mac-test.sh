@@ -86,6 +86,13 @@ if [[ "${UNIT_ONLY:-}" == "yes" && "$SHARD" != "a" ]]; then
   only+=("-only-testing:$TEST_TARGET")
 fi
 
+# LEFT_OUT names the tests that only the Mini can run, one per line. github_mac.rb checks them against its exception list.
+while IFS= read -r name; do
+  [[ -n "$name" ]] || continue
+  echo "LEFT_OUT $name"
+  only+=("-skip-testing:$name")
+done <<< "${LEFT_OUT:-}"
+
 # SIMULATORS lists device models, one per line. Each run makes fresh ones and tests them one at a time.
 # Without it the tests run on the Mac itself.
 targets=(-destination "platform=macOS,arch=arm64")
@@ -141,6 +148,15 @@ if [[ "$build_status" -eq 0 ]]; then
   test_status=$?
   set -e
   test_s=$(( $(date +%s) - test_start ))
+fi
+
+# Every test Xcode knows at this commit, with nothing left out. The caller compares it with the tests that passed.
+if [[ "$build_status" -eq 0 ]]; then
+  list_start=$(date +%s)
+  xcodebuild "${common[@]}" test-without-building -enumerate-tests -test-enumeration-style flat \
+    -test-enumeration-format json -test-enumeration-output-path "$results/known-tests.json" "${signing[@]}" ||
+    rm -f "$results/known-tests.json"
+  echo "KNOWN_TESTS_LIST_S $(( $(date +%s) - list_start ))"
 fi
 
 # The caller reads test names and counts from this file, as the Mini does. No file means no result.
